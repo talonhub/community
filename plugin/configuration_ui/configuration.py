@@ -485,16 +485,17 @@ class Manager:
 
     async def _render_error_copy_buttons(self, error_message: SettingErrorMessage):
         """Render buttons for copying an error message including one that copies the relevant file for added context"""
-        if self._ui_wrapper.button("copy"):
+        if self._ui_wrapper.button("copy error"):
             clip.set_text(error_message.full_text)
-        if self._ui_wrapper.button("copy with setting file"):
-            path: Path = error_message.setting.path
+        path: Path = error_message.setting.path
+        file_name = path.stem + path.suffix
+        if self._ui_wrapper.button(f"copy error and {file_name}"):
             try:
                 file_text = path.read_text(encoding="utf-8")
             except OSError as ex:
                 file_text = f"Error occurred trying to open the file {ex}"
             text = (
-                f"{error_message.full_text}\n\n{path.stem + path.suffix}\n\n{file_text}"
+                f"{error_message.full_text}\n\n{file_name}\n\n{file_text}"
             )
             clip.set_text(text)
 
