@@ -446,11 +446,12 @@ class Manager:
             update_setting(setting, make_comment=setting.is_activated)
         except Exception as ex:
             error_time = compute_current_time()
-            error_description = "Failed to toggle commenting"
-            message_text = f"{error_time} {error_description} {readable_name}"
-            full_text = f"{error_description} {error_representation_of_name}: {ex}"
+            problem_description = "Failed to toggle commenting"
+            message_text = f"{error_time} {problem_description} {readable_name}:\n{ex}"
+            full_text_prefix = f"{problem_description} {error_representation_of_name}"
+            full_text = f"{full_text_prefix}: {ex}"
             self.error_message = SettingErrorMessage(message_text, setting, full_text)
-            logging.exception(message_text)
+            logging.exception(full_text_prefix)
 
     async def _render_error_message(
         self, error_message: SettingErrorMessage, clear_error_callback=None
