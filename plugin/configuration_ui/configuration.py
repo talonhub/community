@@ -285,7 +285,7 @@ class Manager:
                         create_italic_text("setting <number>"),
                         ': use the input for editing the setting, such as by saying "setting one".\n',
                         create_italic_text("comment toggle <number>"),
-                        ': toggle if the setting is configured in a Community .talon file, such as by saying "comment toggle one".',
+                        ': toggle if the setting is customized in a Community .talon file, such as by saying "comment toggle one".',
                     )
                 )
                 scrolling_instructions_text = (
@@ -314,7 +314,7 @@ class Manager:
                     self._ui.label(scrolling_instructions_text)
             self._ui_wrapper.spacing()
             self._ui.label(
-                "* toggle configuring that setting in a Community .talon file"
+                "* toggle customizing that setting in a Community .talon file"
             )
             self._ui.separator()
 
