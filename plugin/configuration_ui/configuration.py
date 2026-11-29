@@ -80,6 +80,7 @@ def compute_readable_name(setting_name: str, page_prefix: str):
 def compute_error_representation_of_name(readable_name, setting):
     return f"{readable_name} ({setting.name})"
 
+
 @dataclass
 class SettingErrorMessage:
     render_text: str
@@ -287,11 +288,16 @@ class Manager:
                         ': toggle if the setting is configured in a Community .talon file, such as by saying "comment toggle one".',
                     )
                 )
-                scrolling_instructions_text = self._ui_wrapper.concatenate_formatted_text(
-                    (" / ", create_italic_text("page up"),
-                        "  / ",
-                        create_italic_text("page down"),
-                        ": scroll this window")
+                scrolling_instructions_text = (
+                    self._ui_wrapper.concatenate_formatted_text(
+                        (
+                            " / ",
+                            create_italic_text("page up"),
+                            "  / ",
+                            create_italic_text("page down"),
+                            ": scroll this window",
+                        )
+                    )
                 )
                 async with self._ui.horizontal_wrapped():
                     self._ui.label(setting_command_instructions_text)
@@ -323,7 +329,9 @@ class Manager:
     async def _render_setting_row(self, setting, page, setting_number):
         """Render the row for a setting"""
         readable_name = compute_readable_name(setting.name, page.prefix)
-        error_representation_of_name = compute_error_representation_of_name(readable_name, setting)
+        error_representation_of_name = compute_error_representation_of_name(
+            readable_name, setting
+        )
         async with self._ui.horizontal():
             await self._render_toggle_commenting_setting_column(
                 setting,
@@ -501,7 +509,9 @@ class Manager:
         if setting.is_tag:
             return
         readable_name = compute_readable_name(setting.name, page.prefix)
-        error_representation_of_name = compute_error_representation_of_name(readable_name, setting)
+        error_representation_of_name = compute_error_representation_of_name(
+            readable_name, setting
+        )
         self._toggle_setting_comment(
             setting, readable_name, error_representation_of_name
         )
