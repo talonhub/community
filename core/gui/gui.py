@@ -539,7 +539,7 @@ class UIWrapper:
         ui = self._ui(ui)
 
         label_color = egui.Color32.black()
-        label_size = self.get_text_size() * 1.5
+        label_size = self.get_text_size() * 1.3
         label_text = egui.RichText(text).strong().color(label_color).size(label_size)
 
         async def draw_label(ui, background_rectangle):
