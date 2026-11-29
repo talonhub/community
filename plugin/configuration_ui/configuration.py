@@ -80,7 +80,6 @@ def compute_readable_name(setting_name: str, page_prefix: str):
 def compute_error_representation_of_name(readable_name, setting):
     return f"{readable_name} ({setting.name})"
 
-
 @dataclass
 class SettingErrorMessage:
     render_text: str
@@ -280,31 +279,33 @@ class Manager:
             self._ui.separator()
             self._ui.add_space(5)
             async with self._ui.group():
-                command_instructions_text = self._ui_wrapper.concatenate_formatted_text(
+                setting_command_instructions_text = self._ui_wrapper.concatenate_formatted_text(
                     (
                         create_italic_text("setting <number>"),
                         ': use the input for editing the setting, such as by saying "setting one".\n',
                         create_italic_text("comment toggle <number>"),
-                        ': toggle if the setting is configured in a Community .talon file, such as by saying "comment toggle one".\n',
-                        create_italic_text("page up"),
-                        " / ",
-                        create_italic_text("page down"),
-                        " /",
+                        ': toggle if the setting is configured in a Community .talon file, such as by saying "comment toggle one".',
                     )
                 )
+                scrolling_instructions_text = self._ui_wrapper.concatenate_formatted_text(
+                    (" / ", create_italic_text("page up"),
+                        "  / ",
+                        create_italic_text("page down"),
+                        ": scroll this window")
+                )
                 async with self._ui.horizontal_wrapped():
-                    self._ui.label(command_instructions_text)
-                    # this section will not wrap properly, but without this the layout gets messed up with some text sizes
-                    # other parts of this window will have to be made more wrapping friendly before this matters
-                    async with self._ui.horizontal():
-                        await self._ui_wrapper.render_key(
-                            "PgUp", "Page Up", "scroll this window up"
-                        )
-                        self._ui.label("/")
-                        await self._ui_wrapper.render_key(
-                            "PgDn", "Page Down", "scroll this window down"
-                        )
-                        self._ui.label(": scroll this window")
+                    self._ui.label(setting_command_instructions_text)
+                # this section will not wrap properly, but without using Oi.horizontal() the layout gets messed up with some text sizes
+                # other parts of this window will have to be made more wrapping friendly before this matters
+                async with self._ui.horizontal():
+                    await self._ui_wrapper.render_key(
+                        "PgUp", "Page Up", "scroll this window up"
+                    )
+                    self._ui.label(" /")
+                    await self._ui_wrapper.render_key(
+                        "PgDn", "Page Down", "scroll this window down"
+                    )
+                    self._ui.label(scrolling_instructions_text)
             self._ui_wrapper.spacing()
             self._ui.label(
                 "* toggle configuring that setting in a Community .talon file"
@@ -322,9 +323,7 @@ class Manager:
     async def _render_setting_row(self, setting, page, setting_number):
         """Render the row for a setting"""
         readable_name = compute_readable_name(setting.name, page.prefix)
-        error_representation_of_name = compute_error_representation_of_name(
-            readable_name, setting
-        )
+        error_representation_of_name = compute_error_representation_of_name(readable_name, setting)
         async with self._ui.horizontal():
             await self._render_toggle_commenting_setting_column(
                 setting,
@@ -502,9 +501,7 @@ class Manager:
         if setting.is_tag:
             return
         readable_name = compute_readable_name(setting.name, page.prefix)
-        error_representation_of_name = compute_error_representation_of_name(
-            readable_name, setting
-        )
+        error_representation_of_name = compute_error_representation_of_name(readable_name, setting)
         self._toggle_setting_comment(
             setting, readable_name, error_representation_of_name
         )
