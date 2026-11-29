@@ -447,13 +447,12 @@ class Manager:
         except Exception as ex:
             error_time = compute_current_time()
             error_description = "Failed to toggle commenting"
-            message_prefix = f"{error_time} {error_description} {readable_name}: "
-            full_text_prefix = f"{error_description} {error_representation_of_name}: "
-            error_string = str(ex)
+            message_text = f"{error_time} {error_description} {readable_name}"
+            full_text = f"{error_description} {error_representation_of_name}: {ex}"
             self.error_message = SettingErrorMessage(
-                message_prefix + error_string, setting, full_text_prefix + error_string
+                message_text, setting, full_text
             )
-            logging.exception(message_prefix)
+            logging.exception(message_text)
 
     async def _render_error_message(
         self, error_message: SettingErrorMessage, clear_error_callback=None
