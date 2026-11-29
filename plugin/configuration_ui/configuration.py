@@ -60,7 +60,7 @@ def _handle_setting_parsing_error(
 ):
     error_message = ""
     if setting.name in parser.get_duplicates(setting.is_tag):
-        error_message = f"It appears more than once in {file_name}."
+        error_message = f"{setting.implementation_type_description} appears more than once in {file_name}."
     setting.handle_value_unavailable(error_message)
 
 
