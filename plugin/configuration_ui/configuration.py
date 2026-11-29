@@ -226,11 +226,11 @@ class Manager:
         async with self._ui.vertical():
             for page in self.pages:
                 if self._ui.selectable_label(
-                    page == self.page, create_italic_text(f"Page {page}")
+                    page == self.page, create_italic_text(f"page {page}".lower())
                 ).clicked():
                     self.update_page(page)
             if self._ui.selectable_label(
-                self.page == MAIN_PAGE_NAME, create_italic_text("Page Main")
+                self.page == MAIN_PAGE_NAME, create_italic_text("page main")
             ).clicked():
                 self.update_page(MAIN_PAGE_NAME)
             self._ui_wrapper.spacing()
