@@ -421,10 +421,14 @@ class Manager:
             self._ui.add_space(checkbox_size + spacing_size + star_width)
         else:
             if self._ui.checkbox(egui.Mutable(setting.is_activated), "*").clicked():
-                self._toggle_setting_comment(setting, readable_name, error_representation_of_name)
+                self._toggle_setting_comment(
+                    setting, readable_name, error_representation_of_name
+                )
         self._ui.add_space(checkbox_size)
 
-    def _toggle_setting_comment(self, setting, readable_name, error_representation_of_name):
+    def _toggle_setting_comment(
+        self, setting, readable_name, error_representation_of_name
+    ):
         try:
             update_setting(setting, make_comment=setting.is_activated)
         except Exception as ex:
@@ -433,7 +437,9 @@ class Manager:
             message_prefix = f"{error_time} {error_description} {readable_name}: "
             full_text_prefix = f"{error_description} {error_representation_of_name}: "
             error_string = str(ex)
-            self.error_message = SettingErrorMessage(message_prefix + error_string, setting, full_text_prefix + error_string)
+            self.error_message = SettingErrorMessage(
+                message_prefix + error_string, setting, full_text_prefix + error_string
+            )
             logging.exception(message_prefix)
 
     async def _render_error_message(
@@ -491,7 +497,9 @@ class Manager:
             return
         readable_name = compute_readable_name(setting.name, page.prefix)
         error_representation_of_name = f"{readable_name} ({setting.name})"
-        self._toggle_setting_comment(setting, readable_name, error_representation_of_name)
+        self._toggle_setting_comment(
+            setting, readable_name, error_representation_of_name
+        )
 
     def _is_setting_number_valid(self, number: int) -> bool:
         if number < 1:
