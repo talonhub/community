@@ -81,7 +81,7 @@ def compute_readable_name(setting_name: str, page_prefix: str):
 class SettingErrorMessage:
     render_text: str
     setting: Setting
-    copy_text: str=""
+    copy_text: str = ""
 
     @property
     def full_text(self):
@@ -347,13 +347,17 @@ class Manager:
     ):
         type_used = setting.implementation_type_description
         render_text_prefix = "Error: "
-        full_text_prefix = f"Error with the {type_used} {error_representation_of_name}: "
+        full_text_prefix = (
+            f"Error with the {type_used} {error_representation_of_name}: "
+        )
         if setting.value_unavailable_error_message:
             error_text = setting.value_unavailable_error_message
         else:
             error_text = f"{type_used} could not be found or could not be parsed."
 
-        error_message = SettingErrorMessage(render_text_prefix + error_text, setting, full_text_prefix + error_text)
+        error_message = SettingErrorMessage(
+            render_text_prefix + error_text, setting, full_text_prefix + error_text
+        )
         await self._render_error_message(error_message)
 
     async def _render_setting_revert_button(self, setting, button_text, revert_value):
@@ -390,9 +394,13 @@ class Manager:
                     )
         except Exception as ex:
             type_used = setting.implementation_type_description
-            full_text_prefix = f"Error in the UI for {type_used} {error_representation_of_name}"
+            full_text_prefix = (
+                f"Error in the UI for {type_used} {error_representation_of_name}"
+            )
 
-            error_message = SettingErrorMessage(f"Error: {ex}", setting, f"{full_text_prefix}: {ex}")
+            error_message = SettingErrorMessage(
+                f"Error: {ex}", setting, f"{full_text_prefix}: {ex}"
+            )
             await self._render_error_message(error_message)
             logging.exception(full_text_prefix)
 
@@ -463,7 +471,9 @@ class Manager:
                 file_text = path.read_text(encoding="utf-8")
             except OSError as ex:
                 file_text = f"Error occurred trying to open the file {ex}"
-            text = f"{error_message.full_text}\n\n{path.stem + path.suffix}\n\n{file_text}"
+            text = (
+                f"{error_message.full_text}\n\n{path.stem + path.suffix}\n\n{file_text}"
+            )
             clip.set_text(text)
 
     def toggle_commenting_setting_by_number(self, number: int):
