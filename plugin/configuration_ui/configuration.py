@@ -79,8 +79,15 @@ def compute_readable_name(setting_name: str, page_prefix: str):
 
 @dataclass
 class SettingErrorMessage:
-    text: str
+    render_text: str
     setting: Setting
+    copy_text: str=""
+
+    @property
+    def full_text(self):
+        if self.copy_text:
+            return self.copy_text
+        return self.render_text
 
 
 def compute_current_time():
@@ -339,13 +346,14 @@ class Manager:
         self, error_representation_of_name, setting
     ):
         type_used = setting.implementation_type_description
-        error_prefix = f"Something went wrong with the {type_used} {error_representation_of_name}: "
+        render_text_prefix = "Error: "
+        full_text_prefix = f"Error with the {type_used} {error_representation_of_name}: "
         if setting.value_unavailable_error_message:
             error_text = setting.value_unavailable_error_message
         else:
-            error_text = "It could not be found or could not be parsed."
+            error_text = f"{type_used} could not be found or could not be parsed."
 
-        error_message = SettingErrorMessage(error_prefix + error_text, setting)
+        error_message = SettingErrorMessage(render_text_prefix + error_text, setting, full_text_prefix + error_text)
         await self._render_error_message(error_message)
 
     async def _render_setting_revert_button(self, setting, button_text, revert_value):
@@ -382,11 +390,11 @@ class Manager:
                     )
         except Exception as ex:
             type_used = setting.implementation_type_description
-            error_prefix = f"Something went wrong in the UI for {type_used} {error_representation_of_name}"
+            full_text_prefix = f"Error in the UI for {type_used} {error_representation_of_name}"
 
-            error_message = SettingErrorMessage(f"{error_prefix}: {ex}", setting)
+            error_message = SettingErrorMessage(f"Error: {ex}", setting, f"{full_text_prefix}: {ex}")
             await self._render_error_message(error_message)
-            logging.exception(error_prefix)
+            logging.exception(full_text_prefix)
 
     async def _render_toggle_commenting_setting_column(
         self,
@@ -411,7 +419,7 @@ class Manager:
             update_setting(setting, make_comment=setting.is_activated)
         except Exception as ex:
             error_time = compute_current_time()
-            message_prefix = f"Something went wrong trying to toggle commenting {error_representation_of_name} (at time {error_time})"
+            message_prefix = f"{error_time} Failed to toggle commenting {error_representation_of_name}"
             self.error_message = SettingErrorMessage(f"{message_prefix}: {ex}", setting)
             logging.exception(message_prefix)
 
@@ -419,7 +427,7 @@ class Manager:
         self, error_message: SettingErrorMessage, clear_error_callback=None
     ):
         async with self._ui.vertical():
-            await self._ui_wrapper.warning_text(error_message.text)
+            await self._ui_wrapper.warning_text(error_message.render_text)
             async with self._ui.horizontal_wrapped():
                 await self._render_error_copy_buttons(error_message)
                 if clear_error_callback and self._ui_wrapper.button(
@@ -448,14 +456,14 @@ class Manager:
     async def _render_error_copy_buttons(self, error_message: SettingErrorMessage):
         """Render buttons for copying an error message including one that copies the relevant file for added context"""
         if self._ui_wrapper.button("copy"):
-            clip.set_text(error_message.text)
+            clip.set_text(error_message.full_text)
         if self._ui_wrapper.button("copy with setting file"):
             path: Path = error_message.setting.path
             try:
                 file_text = path.read_text(encoding="utf-8")
             except OSError as ex:
                 file_text = f"Error occurred trying to open the file {ex}"
-            text = f"{error_message.text}\n\n{path.stem + path.suffix}\n\n{file_text}"
+            text = f"{error_message.full_text}\n\n{path.stem + path.suffix}\n\n{file_text}"
             clip.set_text(text)
 
     def toggle_commenting_setting_by_number(self, number: int):
