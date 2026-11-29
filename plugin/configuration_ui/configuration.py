@@ -494,9 +494,7 @@ class Manager:
                 file_text = path.read_text(encoding="utf-8")
             except OSError as ex:
                 file_text = f"Error occurred trying to open the file {ex}"
-            text = (
-                f"{error_message.full_text}\n\n{file_name}\n\n{file_text}"
-            )
+            text = f"{error_message.full_text}\n\n{file_name}\n\n{file_text}"
             clip.set_text(text)
 
     def toggle_commenting_setting_by_number(self, number: int):
