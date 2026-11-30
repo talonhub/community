@@ -62,11 +62,6 @@ active_word_list = []
 is_selection = False
 
 
-def close_homophones():
-    gui.hide()
-    ctx.tags = []
-
-
 PHONES_FORMATTERS = [
     lambda word: word.capitalize(),
     lambda word: word.upper(),
@@ -191,7 +186,8 @@ def homophones_canonical(m) -> str:
 class Actions:
     def homophones_hide():
         """Hides the homophones display"""
-        close_homophones()
+        gui.hide()
+        ctx.tags = []
 
     def homophones_show(m: str):
         """Show the homophones display"""
