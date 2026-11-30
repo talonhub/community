@@ -173,8 +173,7 @@ async def gui(ui, ui_wrapper):
         number = number + 1
 
     ui_wrapper.spacing()
-    close_button_text = create_italic_text("Phones (hide | exit)")
-    if ui_wrapper.button(close_button_text):
+    if ui_wrapper.command_button("Phones (hide | exit)"):
         actions.user.homophones_hide()
 
 
