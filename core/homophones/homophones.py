@@ -234,12 +234,10 @@ class Actions:
 
     def homophones_close_with_insert(text: str):
         """Close the homophone window and insert the text in the proper window"""
-        current_window = get_current_window()
-        previous_window = get_previous_window()
         window_to_focus = None
         # the current window could be the homophones list or the correct one
         # if the homophones list is the current window, then try the previous one
-        for window in (current_window, previous_window):
+        for window in (get_current_window(), get_previous_window()):
             if window and not (
                 window.title == WINDOW_TITLE and window.app.name == "Talon"
             ):
