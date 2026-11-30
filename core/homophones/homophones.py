@@ -144,6 +144,7 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
         return
 
     ctx.tags = ["user.homophones_open"]
+    gui.refresh()
     gui.show()
 
 
@@ -156,7 +157,7 @@ def create_insert_homophone_lambda(index):
     return lambda: actions.user.homophones_close_with_insert(homophone)
 
 
-@open_gui(y=0, refresh_period="500ms", title=WINDOW_TITLE)
+@open_gui(y=0, title=WINDOW_TITLE)
 async def gui(ui, ui_wrapper):
     global active_word_list
     ui_wrapper.title("Select a homophone")
@@ -175,6 +176,8 @@ async def gui(ui, ui_wrapper):
     ui_wrapper.spacing()
     if ui_wrapper.command_button("Phones (hide | exit)"):
         actions.user.homophones_hide()
+
+    gui.auto_size_next_frame()
 
 
 @mod.capture(rule="{user.homophones_canonicals}")
