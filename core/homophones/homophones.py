@@ -53,6 +53,7 @@ def update_homophones(name, flags):
     global all_homophones
     all_homophones = phones
     ctx.lists["user.homophones_canonicals"] = canonical_list
+    gui.refresh()
 
 
 update_homophones(homophones_file, None)
