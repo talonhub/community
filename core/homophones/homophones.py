@@ -246,7 +246,6 @@ class Actions:
                 window_to_focus = window
                 break
         actions.user.homophones_hide()
-        # because hiding the homophones UI could have unexpected effects on other egui windows with Talon1.0, focus the target window again just to be safe
         if window_to_focus:
             actions.user.switcher_focus_window(window_to_focus)
         actions.insert(text)
