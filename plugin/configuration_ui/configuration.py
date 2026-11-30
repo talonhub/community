@@ -283,7 +283,7 @@ class Manager:
                 setting_command_instructions_text = self._ui_wrapper.concatenate_formatted_text(
                     (
                         create_italic_text("setting <number>"),
-                        ': change (e.g., toggle) the numbered setting, such as by saying "setting one".\n',
+                        ': change the numbered setting, such as by saying "setting one".\n',
                         create_italic_text("comment toggle <number>"),
                         ': toggle if the setting is customized in a Community .talon file, such as by saying "comment toggle one".',
                     )
