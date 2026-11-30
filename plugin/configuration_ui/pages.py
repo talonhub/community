@@ -1,4 +1,8 @@
-from .setting_file_paths import MODE_INDICATOR_PATH, SUBTITLES_PATH, SETTINGS_DOT_TALON_PATH
+from .setting_file_paths import (
+    MODE_INDICATOR_PATH,
+    SETTINGS_DOT_TALON_PATH,
+    SUBTITLES_PATH,
+)
 from .setting_uis import (
     Setting,
 )
@@ -7,7 +11,9 @@ from .setting_uis import (
 class Page:
     __slots__ = ("title", "settings", "path", "prefix", "description")
 
-    def __init__(self, title, description, settings, prefix="", path=SETTINGS_DOT_TALON_PATH):
+    def __init__(
+        self, title, description, settings, prefix="", path=SETTINGS_DOT_TALON_PATH
+    ):
         self.title = title
         self.description = description
         self.settings = settings
