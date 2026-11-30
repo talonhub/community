@@ -1,20 +1,20 @@
-from .setting_file_paths import MODE_INDICATOR_PATH, SUBTITLES_PATH
+from .setting_file_paths import MODE_INDICATOR_PATH, SUBTITLES_PATH, SETTINGS_DOT_TALON_PATH
 from .setting_uis import (
     Setting,
 )
 
 
 class Page:
-    __slots__ = ("title", "settings", "prefix", "description")
+    __slots__ = ("title", "settings", "path", "prefix", "description")
 
-    def __init__(self, title, description, settings, prefix="", path=None):
+    def __init__(self, title, description, settings, prefix="", path=SETTINGS_DOT_TALON_PATH):
         self.title = title
         self.description = description
         self.settings = settings
+        self.path = path
         self.prefix = prefix
-        if path is not None:
-            for setting in self.settings:
-                setting.path = path
+        for setting in self.settings:
+            setting.path = path
 
 
 def create_pages():

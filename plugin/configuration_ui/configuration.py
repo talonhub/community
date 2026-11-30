@@ -165,7 +165,7 @@ class Manager:
             parser = None
 
         for setting in self._get_settings_at_path(path):
-            file_name = setting.path.stem + setting.path.suffix
+            file_name = setting.path.name
             if not parser:
                 setting.handle_value_unavailable(f"{file_name} was not found.")
             elif new_info := parser.get_setting_information(
@@ -284,8 +284,8 @@ class Manager:
                     (
                         create_italic_text("setting <number>"),
                         ': change the numbered setting, such as by saying "setting one".\n',
-                        create_italic_text("comment toggle <number>"),
-                        ': toggle if the setting is customized in a Community .talon file, such as by saying "comment toggle one".',
+                        create_italic_text("customize <number>"),
+                        f': toggle if the setting is customized in {page.path.name}, such as by saying "customize one".',
                     )
                 )
                 scrolling_instructions_text = (
@@ -488,7 +488,7 @@ class Manager:
         if self._ui_wrapper.button("copy error"):
             clip.set_text(error_message.full_text)
         path: Path = error_message.setting.path
-        file_name = path.stem + path.suffix
+        file_name = path.name
         if self._ui_wrapper.button(f"copy error and {file_name}"):
             try:
                 file_text = path.read_text(encoding="utf-8")
