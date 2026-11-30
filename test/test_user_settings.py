@@ -2,10 +2,11 @@ import io
 import warnings
 from pathlib import Path
 
-import pytest
 import talon
 
 if hasattr(talon, "test_mode"):
+    import pytest
+
     # UPDATE THIS IMPORT if your module has a different name
     import core.user_settings  # Imported for monkeypatching module globals
     from core.user_settings import (
