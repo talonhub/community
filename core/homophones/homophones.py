@@ -150,26 +150,26 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
 WINDOW_TITLE = "Community Homophones Window"
 
 
+def create_insert_homophone_lambda(index):
+    """This prevents a bug from how Python handles lambdas defined directly in a loop"""
+    homophone = active_word_list[index]
+    return lambda: actions.user.homophones_close_with_insert(homophone)
+
 @open_gui(y=0, refresh_period="500ms", title=WINDOW_TITLE)
 async def gui(ui, ui_wrapper):
     global active_word_list
     ui_wrapper.title("Select a homophone")
-    index = 1
-
-    def create_lambda(number):
-        # this prevents a bug from how python handles lambdas defined in a loop
-        homophone = active_word_list[number]
-        return lambda: actions.user.homophones_close_with_insert(homophone)
+    number = 1
 
     for word in active_word_list:
         option_text = ui_wrapper.concatenate_formatted_text(
-            (create_italic_text(f"Choose {index}"), f": {word}")
+            (create_italic_text(f"Choose {number}"), f": {word}")
         )
         if ui_wrapper.button(option_text):
-            insert_homophone = create_lambda(index - 1)
+            insert_homophone = create_insert_homophone_lambda(number - 1)
             # call in another thread to prevent freeze
             cron.after("0s", insert_homophone)
-        index = index + 1
+        number = number + 1
 
     ui_wrapper.spacing()
     close_button_text = create_italic_text("Phones (hide | exit)")
@@ -243,6 +243,7 @@ class Actions:
             ):
                 window_to_focus = window
                 break
+        
         actions.user.homophones_hide()
         if window_to_focus:
             actions.user.switcher_focus_window(window_to_focus)
