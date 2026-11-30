@@ -155,6 +155,7 @@ def create_insert_homophone_lambda(index):
     homophone = active_word_list[index]
     return lambda: actions.user.homophones_close_with_insert(homophone)
 
+
 @open_gui(y=0, refresh_period="500ms", title=WINDOW_TITLE)
 async def gui(ui, ui_wrapper):
     global active_word_list
@@ -243,7 +244,7 @@ class Actions:
             ):
                 window_to_focus = window
                 break
-        
+
         actions.user.homophones_hide()
         if window_to_focus:
             actions.user.switcher_focus_window(window_to_focus)
