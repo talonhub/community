@@ -67,8 +67,6 @@ def write_csv_defaults(
     is_spoken_form_first: bool = False,
 ) -> None:
     """Writes a dict of output: spoken form pairs to csv if the file doesn't exist. is_spoken_form_first swaps the order to spoken form: output."""
-    if path.is_file() or default is None:
-        return
     rows = []
     for key, value in default.items():
         if key == value:
