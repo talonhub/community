@@ -56,7 +56,6 @@ def update_homophones(name, flags):
     gui.refresh()
 
 
-update_homophones(homophones_file, None)
 fs.watch(cwd, update_homophones)
 active_word_list = []
 is_selection = False
@@ -262,3 +261,10 @@ class UserActions:
         """Choose the nth homophone"""
         result = actions.user.homophones_select(number_small)
         actions.user.homophones_close_with_insert(result)
+
+
+def on_ready():
+    update_homophones(homophones_file, None)
+
+
+app.register("ready", on_ready)
