@@ -313,7 +313,10 @@ class Manager:
                     )
                     self._ui.label(scrolling_instructions_text)
             self._ui_wrapper.spacing()
-            self._ui.label(f"* check to customize in {page.path.name}")
+            async with self._ui.horizontal_wrapped():
+                self._ui.label(f"* check to customize in {page.path.name}")
+                if self._ui_wrapper.button("open file"):
+                    actions.user.edit_text_file(page.path)
             self._ui.separator()
 
             for i, setting in enumerate(page.settings):
