@@ -146,10 +146,11 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
 WINDOW_TITLE = "Community Homophones Window"
 
 
-def create_insert_homophone_lambda(index):
+def handle_homophone_button_clicked(index):
     """This prevents a bug from how Python handles lambdas defined directly in a loop"""
     homophone = active_word_list[index]
-    return lambda: actions.user.homophones_close_with_insert(homophone)
+    # call in another thread to prevent freeze
+    cron.after("0s", lambda: actions.user.homophones_close_with_insert(homophone))
 
 
 @open_gui(y=0, title=WINDOW_TITLE)
@@ -163,9 +164,7 @@ async def gui(ui, ui_wrapper):
             (create_italic_text(f"Choose {number}"), f": {word}")
         )
         if ui_wrapper.button(option_text):
-            insert_homophone = create_insert_homophone_lambda(number - 1)
-            # call in another thread to prevent freeze
-            cron.after("0s", insert_homophone)
+            handle_homophone_button_clicked(number - 1)
         number = number + 1
 
     ui_wrapper.spacing()
