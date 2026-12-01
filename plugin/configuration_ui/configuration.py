@@ -283,9 +283,9 @@ class Manager:
                 setting_command_instructions_text = self._ui_wrapper.concatenate_formatted_text(
                     (
                         create_italic_text("setting <number>"),
-                        ': change the numbered setting, such as by saying "setting one".\n',
+                        ': change the numbered setting.\n',
                         create_italic_text("customize <number>"),
-                        f': toggle if the setting is customized in {page.path.name}, such as by saying "customize one".',
+                        f': toggle if the setting is customized in {page.path.name}.',
                     )
                 )
                 scrolling_instructions_text = (
@@ -295,7 +295,7 @@ class Manager:
                             create_italic_text("page up"),
                             "  / ",
                             create_italic_text("page down"),
-                            ": scroll this window",
+                            ": scroll this window.",
                         )
                     )
                 )
@@ -314,7 +314,7 @@ class Manager:
                     self._ui.label(scrolling_instructions_text)
             self._ui_wrapper.spacing()
             self._ui.label(
-                "* toggle customizing that setting in a Community .talon file"
+                f"* check to customize in {page.path.name}"
             )
             self._ui.separator()
 
