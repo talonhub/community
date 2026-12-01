@@ -477,11 +477,11 @@ class Manager:
             self._ui.add_space(total_available_height / 4)
             async with self._ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
                 self._ui.heading(
-                    "Welcome to the Community Setting Configuration Window"
+                    "Welcome to the Community Setting Customization Window"
                 )
                 self._ui.add_space(total_available_height / 8)
                 self._ui.label(
-                    "Community provides several .talon files for configuring settings. You can use this window to edit those files without needing to learn TalonScript.\nYou may encounter unexpected behavior if you have chosen to set those settings in your own .talon files.\n\n\nThis window may not always work as intended if you have manually edited those files yourself.\nIf you run into issues with that, feel free to ask for help on the Slack!"
+                    "Community provides several .talon files for customizing settings. You can use this window to edit those files without needing to learn TalonScript.\nYou may encounter unexpected behavior if you have chosen to customize those settings in your own .talon files.\n\n\nThis window may not always work as intended if you have manually edited those files yourself.\nIf you run into issues with that, feel free to ask for help on the Slack!"
                 )
 
     async def _render_error_copy_buttons(self, error_message: SettingErrorMessage):
