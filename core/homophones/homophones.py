@@ -1,7 +1,10 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, clip, fs, imgui, ui
+from talon import Context, Module, actions, app, clip, cron, fs
+
+from ..gui.gui import create_italic_text, open_gui
+from ..gui.previous_window_tracking import get_current_window, get_previous_window
 
 ########################################################################
 # global settings
@@ -26,8 +29,6 @@ mod.tag(
     "homophones_open",
     desc="Tag for enabling homophones commands when the associated gui is open",
 )
-
-main_screen = ui.main_screen()
 
 
 def update_homophones(name, flags):
@@ -54,15 +55,9 @@ def update_homophones(name, flags):
     ctx.lists["user.homophones_canonicals"] = canonical_list
 
 
-update_homophones(homophones_file, None)
 fs.watch(cwd, update_homophones)
 active_word_list = []
 is_selection = False
-
-
-def close_homophones():
-    gui.hide()
-    ctx.tags = []
 
 
 PHONES_FORMATTERS = [
@@ -143,23 +138,39 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
         return
 
     ctx.tags = ["user.homophones_open"]
+    gui.refresh()
     gui.show()
 
 
-@imgui.open(x=main_screen.x + main_screen.width / 2.6, y=main_screen.y)
-def gui(gui: imgui.GUI):
-    global active_word_list
-    gui.text("Select a homophone")
-    gui.line()
-    index = 1
-    for word in active_word_list:
-        if gui.button(f"Choose {index}: {word}"):
-            actions.insert(actions.user.homophones_select(index))
-            actions.user.homophones_hide()
-        index = index + 1
+WINDOW_TITLE = "Community Homophones Window"
 
-    if gui.button("Phones (hide | exit)"):
+
+def handle_homophone_button_clicked(index):
+    """This prevents a bug from how Python handles lambdas defined directly in a loop"""
+    homophone = active_word_list[index]
+    # call in another thread to prevent freeze
+    cron.after("0s", lambda: actions.user.homophones_close_with_insert(homophone))
+
+
+@open_gui(y=0, title=WINDOW_TITLE)
+async def gui(ui, ui_wrapper):
+    global active_word_list
+    ui_wrapper.title("Select a homophone")
+    number = 1
+
+    for word in active_word_list:
+        option_text = ui_wrapper.concatenate_formatted_text(
+            (create_italic_text(f"Choose {number}"), f": {word}")
+        )
+        if ui_wrapper.button(option_text):
+            handle_homophone_button_clicked(number - 1)
+        number = number + 1
+
+    ui_wrapper.spacing()
+    if ui_wrapper.command_button("Phones (hide | exit)"):
         actions.user.homophones_hide()
+
+    gui.auto_size_next_frame()
 
 
 @mod.capture(rule="{user.homophones_canonicals}")
@@ -172,7 +183,8 @@ def homophones_canonical(m) -> str:
 class Actions:
     def homophones_hide():
         """Hides the homophones display"""
-        close_homophones()
+        gui.hide()
+        ctx.tags = []
 
     def homophones_show(m: str):
         """Show the homophones display"""
@@ -217,6 +229,23 @@ class Actions:
             return all_homophones[word]
         return None
 
+    def homophones_close_with_insert(text: str):
+        """Close the homophone window and insert the text in the proper window"""
+        window_to_focus = None
+        # the current window could be the homophones list or the correct one
+        # if the homophones list is the current window, then try the previous one
+        for window in (get_current_window(), get_previous_window()):
+            if window and not (
+                window.title == WINDOW_TITLE and window.app.name == "Talon"
+            ):
+                window_to_focus = window
+                break
+
+        actions.user.homophones_hide()
+        if window_to_focus:
+            actions.user.switcher_focus_window(window_to_focus)
+        actions.insert(text)
+
 
 ctx_homophones_open = Context()
 ctx_homophones_open.matches = """
@@ -229,5 +258,11 @@ class UserActions:
     def choose(number_small: int):
         """Choose the nth homophone"""
         result = actions.user.homophones_select(number_small)
-        actions.insert(result)
-        actions.user.homophones_hide()
+        actions.user.homophones_close_with_insert(result)
+
+
+def on_ready():
+    update_homophones(homophones_file, None)
+
+
+app.register("ready", on_ready)
