@@ -283,9 +283,9 @@ class Manager:
                 setting_command_instructions_text = self._ui_wrapper.concatenate_formatted_text(
                     (
                         create_italic_text("setting <number>"),
-                        ': change the numbered setting.\n',
+                        ": change the numbered setting.\n",
                         create_italic_text("customize <number>"),
-                        f': toggle if the setting is customized in {page.path.name}.',
+                        f": toggle if the setting is customized in {page.path.name}.",
                     )
                 )
                 scrolling_instructions_text = (
@@ -313,9 +313,7 @@ class Manager:
                     )
                     self._ui.label(scrolling_instructions_text)
             self._ui_wrapper.spacing()
-            self._ui.label(
-                f"* check to customize in {page.path.name}"
-            )
+            self._ui.label(f"* check to customize in {page.path.name}")
             self._ui.separator()
 
             for i, setting in enumerate(page.settings):
