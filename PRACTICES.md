@@ -201,5 +201,5 @@ The following practices improve robustness but are not required for every PR giv
 - Test critical changes in your own daily Talon use.
 - Write automated tests for complex pure-Python code.
 - If you believe your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
-- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test what happens when you restart Talon.
+- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
 - If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults. 
