@@ -1,7 +1,7 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, clip, fs, imgui, ui
+from talon import Context, Module, actions, app, fs, imgui, ui
 
 ########################################################################
 # global settings
