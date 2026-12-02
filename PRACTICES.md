@@ -196,6 +196,8 @@ Our automated testing is currently limited to pure Python and some mocked Talon 
 
 ### Practices to Consider
 
+Apply the practices from this list that seem appropriate for the complexity and scope of your PR.
+
 - Test critical changes in your own daily Talon use.
 - Write automated tests for complex pure-Python code.
 - If your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
