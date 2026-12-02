@@ -187,7 +187,7 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 ## Testing
 
 ### Automated Testing
-- Put automated tests for Python code in the `test` directory. Note that our automated testing is currently limited to pure python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
+- Put automated tests for Python code in the `test` directory. Note that our automated testing is currently limited to pure Python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
 - Put tests in an if statement with condition `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
 - Implement unit tests using pytest.
 
