@@ -15,6 +15,66 @@ no space | no-space: user.dictation_format_no_space()
 ^(no space | no-space) that$: user.dictation_reformat_no_space()
 
 # Navigation
+go <number_small> up:
+    edit.up()
+    repeat(number_small - 1)
+
+go <number_small> down:
+    edit.down()
+    repeat(number_small - 1)
+
+go <number_small> right:
+    edit.right()
+    repeat(number_small - 1)
+
+go <number_small> left:
+    edit.left()
+    repeat(number_small - 1)
+
+go <number_small> (word | words) left:
+    edit.word_left()
+    repeat(number_small - 1)
+go <number_small> (word | words) right:
+    edit.word_right()
+    repeat(number_small - 1)
+
+go line start: edit.line_start()
+go line end: edit.line_end()
+
+# Selection
+select <number_small> word left:
+    edit.extend_word_left()
+    repeat(number_small - 1)
+select <number_small> word right:
+    edit.extend_word_right()
+    repeat(number_small - 1)
+select <number_small> left:
+    edit.extend_left()
+    repeat(number_small - 1)
+select <number_small> right:
+    edit.extend_right()
+    repeat(number_small - 1)
+
+# Deletion
+clear <number_small> word left:
+    edit.extend_word_left()
+    repeat(number_small - 1)
+    edit.delete()
+clear <number_small> word right:
+    edit.extend_word_right()
+    repeat(number_small - 1)
+    edit.delete()
+clear <number_small> left:
+    edit.extend_left()
+    repeat(number_small - 1)
+    edit.delete()
+clear <number_small> right:
+    edit.extend_right()
+    repeat(number_small - 1)
+    edit.delete()
+
+# Deprecated commands
+
 go up <number_small> (line | lines):
     edit.up()
     repeat(number_small - 1)
@@ -33,10 +93,7 @@ go left <number_small> (character | characters):
 go right <number_small> (character | characters):
     edit.right()
     repeat(number_small - 1)
-go line start: edit.line_start()
-go line end: edit.line_end()
 
-# Selection
 select left <number_small> (word | words):
     edit.extend_word_left()
     repeat(number_small - 1)
@@ -65,6 +122,8 @@ clear right <number_small> (character | characters):
     edit.extend_right()
     repeat(number_small - 1)
     edit.delete()
+
+# End of deprecated section
 
 # Formatting
 formatted <user.format_text>: user.dictation_insert_raw(format_text)
