@@ -31,10 +31,10 @@ go <number_small> left:
     edit.left()
     repeat(number_small - 1)
 
-go <number_small> (word | words) left:
+go <number_small> word left:
     edit.word_left()
     repeat(number_small - 1)
-go <number_small> (word | words) right:
+go <number_small> word right:
     edit.word_right()
     repeat(number_small - 1)
 
@@ -84,11 +84,11 @@ go down <number_small> (line | lines):
     edit.down()
     repeat(number_small - 1)
 go left <number_small> (word | words):
-    user.deprecate_command("2026-12-01", "go left <number_small> (word | words)", "go <number_small> (word | words) left")
+    user.deprecate_command("2026-12-01", "go left <number_small> (word | words)", "go <number_small> word left")
     edit.word_left()
     repeat(number_small - 1)
 go right <number_small> (word | words):
-    user.deprecate_command("2026-12-01", "go right <number_small> (word | words)", "go <number_small> (word | words) right")
+    user.deprecate_command("2026-12-01", "go right <number_small> (word | words)", "go <number_small> word right")
     edit.word_right()
     repeat(number_small - 1)
 go left <number_small> (character | characters):
