@@ -196,10 +196,10 @@ Our automated testing is currently limited to pure Python and some mocked Talon 
 
 ### Practices to Consider
 
-The following practices improve robustness but are not required for every PR given time constraints. You may decide which are appropriate given PR importance and complexity.
+Consider the following practices based on your time constraints as well as the complexity and importance of your PR.
 
-- Test critical changes in your own daily Talon use.
-- Write automated tests for complex pure-Python code.
-- If you believe your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
-- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
-- If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults. 
+- Consider testing critical changes in your own daily Talon use.
+- Consider writing automated tests for complex pure-Python code.
+- If you believe your code may behave differently across operating systems (OSs), consider testing on all supported OSs you can and list which OSs you tested on in the PR description.
+- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, consider testing behavior on Talon startup.
+- If your PR depends on user configuration (e.g., Talon settings or CSV files), consider testing with multiple configurations including Community's defaults. 
