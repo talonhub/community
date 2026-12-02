@@ -182,3 +182,17 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 - Use singular form instead of plural form for a Talon list or capture name. Example: Our code keywords list is called `user.code_keyword` and not `user.code_keywords`.
 - The name of a capture returning the string representation of a number should end with `_string`. If the capture converts the result of another capture to a string, the name should start with the name of the input capture.
 - The name of a programming-related tag, action, list, or capture that will be used by multiple languages should start with `code_`. If it is intended to be used by a single language, and other languages are unlikely to use it, the name can instead start with the language name.
+
+## Testing
+
+- Put automated tests for Python code in the `test` directory. Note that our automated testing is currently limited to pure python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
+  - Put tests in an if statement with condition `if hasattr(talon, "test_mode"):`.
+  - Use pytest for automated testing.
+
+- The following is a list of things we would ideally do when testing if we had unlimited time. Decide which ones are worthwhile considering PR complexity and importance:
+  - Test critical changes in your own daily Talon use.
+  - If you have reason to believe your code may behave differently on different operating systems, test on all supported operating systems or list which operating system(s) you tested on.
+  - If you have Python code run at the top level (unindented), test what happens when you restart Talon.
+  - Write automated tests for complex pure Python code.
+  - If your code depends on user configuration, such as Talon settings or customizable csv files, test with Community's defaults. 
+  
