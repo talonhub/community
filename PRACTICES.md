@@ -191,15 +191,15 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 Our automated testing is currently limited to pure Python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
 
 - Put automated tests for Python code in the `test` directory.
-- Put testing code in an if statement with condition `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
+- Wrap testing logic with `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
 - Implement unit tests using pytest.
 
 ### Practices to Consider
 
-These practices improve robustness but are not required for every PR given time constraints. Decide which are appropriate given PR importance and complexity.
+The following practices improve robustness but are not required for every PR given time constraints. You may decide which are appropriate given PR importance and complexity.
 
 - Test critical changes in your own daily Talon use.
 - Write automated tests for complex pure-Python code.
 - If you believe your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
 - If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test what happens when you restart Talon.
-- If your PR depends on user configuration, such as Talon settings or customizable csv files, test with multiple configurations including Community's defaults. 
+- If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults. 
