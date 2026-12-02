@@ -187,14 +187,19 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 ## Testing
 
 ### Automated Testing
-- Put automated tests for Python code in the `test` directory. Note that our automated testing is currently limited to pure Python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
-- Put tests in an if statement with condition `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
+
+Our automated testing is currently limited to pure Python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
+
+- Put automated tests for Python code in the `test` directory.
+- Put testing code in an if statement with condition `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
 - Implement unit tests using pytest.
 
 ### Things to Consider
-The following is a list of things we would ideally do when testing if we had unlimited time. Decide which ones are worthwhile considering PR complexity and importance:
+
+The following practices improve robustness but are not always a cost effective use of volunteer time. Decide which ones are worthwhile considering PR complexity and importance:
+
 - Test critical changes in your own daily Talon use.
 - Write automated tests for complex pure-Python code.
-- If you believe your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on.
+- If you believe your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
 - If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test what happens when you restart Talon.
 - If your PR depends on user configuration, such as Talon settings or customizable csv files, test with multiple configurations including Community's defaults. 
