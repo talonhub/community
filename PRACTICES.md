@@ -17,6 +17,7 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [Sleep Practices](#sleep-practices)
 - [GUI Practices](#gui-practices)
 - [Naming Practices](#naming-practices)
+- [Testing Practices](#testing)
 
 ## Directory Structure
 
@@ -185,14 +186,15 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 
 ## Testing
 
+### Automated Testing
 - Put automated tests for Python code in the `test` directory. Note that our automated testing is currently limited to pure python and some mocked Talon constructs. You can run these tests locally with pytest, and the GitHub Action Runner automatically runs them on PRs.
-  - Put tests in an if statement with condition `if hasattr(talon, "test_mode"):`.
-  - Use pytest for automated testing.
+- Put tests in an if statement with condition `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
+- Use pytest for unit tests.
 
-- The following is a list of things we would ideally do when testing if we had unlimited time. Decide which ones are worthwhile considering PR complexity and importance:
-  - Test critical changes in your own daily Talon use.
-  - If you have reason to believe your code may behave differently on different operating systems, test on all supported operating systems or list which operating system(s) you tested on.
-  - If you have Python code run at the top level (unindented), test what happens when you restart Talon.
-  - Write automated tests for complex pure Python code.
-  - If your code depends on user configuration, such as Talon settings or customizable csv files, test with Community's defaults. 
-  
+### Things to Consider
+The following is a list of things we would ideally do when testing if we had unlimited time. Decide which ones are worthwhile considering PR complexity and importance:
+- Test critical changes in your own daily Talon use.
+- Write automated tests for complex pure-Python code.
+- If you believe your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on.
+- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test what happens when you restart Talon.
+- If your PR depends on user configuration, such as Talon settings or customizable csv files, test with multiple configurations including Community's defaults. 
