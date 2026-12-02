@@ -194,9 +194,9 @@ Our automated testing is currently limited to pure Python and some mocked Talon 
 - Put testing code in an if statement with condition `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
 - Implement unit tests using pytest.
 
-### Things to Consider
+### Practices to Consider
 
-The following practices improve robustness but are not always a cost effective use of volunteer time. Decide which ones are worthwhile considering PR complexity and importance:
+These practices improve robustness but are not required for every PR given time constraints. Decide which are appropriate given PR importance and complexity.
 
 - Test critical changes in your own daily Talon use.
 - Write automated tests for complex pure-Python code.
