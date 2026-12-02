@@ -22,7 +22,6 @@ submitted and the time they were reviewed and merged.
     "clear right <number_small> (word | words)" was deprecated in favor of "clear <number_small> word right".
     "clear left <number_small> (character | characters)" was deprecated in favor of "clear <number_small> left".
     "clear right <number_small> (character | characters)" was deprecated in favor of "clear <number_small> right".
-
 * 2026-11-23 Remove deprecated commands `drop down <number_small>` and `drop down up <number_small>` in favor of `choose <number_small>` and `choose up <number_small>`.
 * 2026-11-23 Remove a bunch of deprecated symbol commands to insert delimiter pairs:
     `empty dub string` was removed in favor of `quad`.
