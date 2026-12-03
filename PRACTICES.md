@@ -47,12 +47,12 @@ Defining actions on a tag we do not activate is fine if we advertise to the user
 
 ## Text Insertion Practices
 
-| Insertion action      | Description                                                                                                         | When to use it                                                                                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `insert`              | Types or pastes text depending on the `user.paste_to_insert_threshold` setting       | standard text insertion                                                                                                                                                                                           |
-| `user.paste`          | Pastes text without changing the clipboard                                                                        | Inserting long text, copying from one place to another, or to trigger application-specific behavior that requires pasting. |
-| `user.type_text`      | Always types the text                                                                                               | You need to ensure text is typed                                                                                                                                                                                  |
-| `user.insert_between` | Inserts 2 strings and puts the cursor in between them | You need the cursor inside the inserted text and do not need another insertion action                                                                                                              |
+| Insertion action      | Description                                                                    | When to use it                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `insert`              | Types or pastes text depending on the `user.paste_to_insert_threshold` setting | standard text insertion                                                                                                    |
+| `user.paste`          | Pastes text without changing the clipboard                                     | Inserting long text, copying from one place to another, or to trigger application-specific behavior that requires pasting. |
+| `user.type_text`      | Always types the text                                                          | You need to ensure text is typed                                                                                           |
+| `user.insert_between` | Inserts 2 strings and puts the cursor in between them                          | You need the cursor inside the inserted text and do not need another insertion action                                      |
 
 ### When to Use Snippets
 
