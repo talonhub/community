@@ -47,15 +47,12 @@ Defining actions on a tag we do not activate is fine if we advertise to the user
 
 ## Text Insertion Practices
 
-- You should usually insert text with the `insert` action.
-- You can insert text through pasting with the `user.paste` action for:
-  - long text
-  - copying from one place to another
-  - application-specific behavior that requires pasting
-- Users can use the `user.paste_to_insert_threshold` setting to make the `insert` action paste.
-  - If you want to paste to insert short text faster, use this setting instead of `user.paste`.
-  - If you need to ensure text is typed, use the `user.type_text` action.
-- If you need to put the cursor before part of the inserted text and do not need another insertion action, use the `user.insert_between` action.
+| Insertion action | Description | When to use it |
+|---|---|---|
+| `insert` | types text by default. The `user.paste_to_insert_threshold` setting can make the insert action paste for speed | standard text insertion |
+| `user.paste` | pastes text and then restores the clipboard | long text, copying from one place to another, to trigger application-specific behavior that requires pasting. Use `user.paste_to_insert_threshold` instead if you want to use pasting to insert short text faster |
+| `user.insert_between` | has the string arguments `before` and `after`. Insert `before + after`, leaving cursor between `before` and `after` | you need to put the cursor before part of the inserted text and do not need another insertion action |
+| `user.type_text` | always types the text | you need to ensure text is typed |
 
 ### When to Use Snippets
 
