@@ -45,15 +45,13 @@ We do not leave useless code in Community. This includes commented out code, cod
 
 Defining actions on a tag we do not activate is fine if we advertise to the user that activating that tag will enable some optional functionality.
 
-## Text Insertion Practices
-
-| Action                        | Description                                                                    | When to use it                                                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `insert`                      | Types or pastes text depending on the `user.paste_to_insert_threshold` setting | Standard text insertion                                                                                                   |
-| `user.paste`                  | Pastes text without changing the clipboard                                     | Inserting long text, copying from one place to another, or to trigger application-specific behavior that requires pasting |
-| `user.type_text`              | Types the text                                                                 | You need the text to be typed and not pasted                                                                              |
-| `user.insert_between`         | Inserts 2 strings and puts the cursor in between them                          | You need to put some of the text after the cursor and do not need another insertion action                                |
-| `user.insert_snippet_by_name` | Programmatically inserts a snippet                                             | See [When to Use Snippets](#when-to-use-snippets)                                                                         |
+| Action      | Description                                                                    | When to use it                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `insert`              | Types or pastes text depending on the `user.paste_to_insert_threshold` setting | Standard text insertion                                                                                                   |
+| `user.paste`          | Pastes text without changing the clipboard                                     | You need to insert long text, insert copied text, or use application-specific behavior that requires pasting |
+| `user.type_text`      | Types the text                                                          | You need the text to be typed and not pasted                                                                                         |
+| `user.insert_between` | Inserts 2 strings and puts the cursor in between them                          | You need to put some of the text after the cursor and do not need another insertion action                                |
+| `user.insert_snippet_by_name` | Programmatically inserts a snippet | See [When to Use Snippets](#when-to-use-snippets) |
 
 ### When to Use Snippets
 
