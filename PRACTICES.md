@@ -45,6 +45,8 @@ We do not leave useless code in Community. This includes commented out code, cod
 
 Defining actions on a tag we do not activate is fine if we advertise to the user that activating that tag will enable some optional functionality.
 
+## Text Insertion Practices
+
 | Action                        | Description                                                                    | When to use it                                                                                               |
 | ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `insert`                      | Types or pastes text depending on the `user.paste_to_insert_threshold` setting | Standard text insertion                                                                                      |
