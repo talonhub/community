@@ -28,7 +28,7 @@ mod.setting(
     "homophones_quick_replace",
     type=bool,
     default=True,
-    desc="When a word is selected with a homophone command and only one homophone exists, replace it without bringing up the options",
+    desc="When only one homophone exists for the selected word, the homophone commands will replace it without displaying the options",
 )
 
 main_screen = ui.main_screen()
