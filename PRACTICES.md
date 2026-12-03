@@ -47,12 +47,12 @@ Defining actions on a tag we do not activate is fine if we advertise to the user
 
 ## Text Insertion Practices
 
-| Insertion action | Description | When to use it |
-|---|---|---|
-| `insert` | types text by default. The `user.paste_to_insert_threshold` setting can make the insert action paste for speed | standard text insertion |
-| `user.paste` | pastes text and then restores the clipboard | long text, copying from one place to another, to trigger application-specific behavior that requires pasting. Use `user.paste_to_insert_threshold` instead if you want to use pasting to insert short text faster |
-| `user.insert_between` | has the string arguments `before` and `after`. Insert `before + after`, leaving cursor between `before` and `after` | you need to put the cursor before part of the inserted text and do not need another insertion action |
-| `user.type_text` | always types the text | you need to ensure text is typed |
+| Insertion action      | Description                                                                                                         | When to use it                                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `insert`              | types text by default. The `user.paste_to_insert_threshold` setting can make the insert action paste for speed      | standard text insertion                                                                                                                                                                                           |
+| `user.paste`          | pastes text and then restores the clipboard                                                                         | long text, copying from one place to another, to trigger application-specific behavior that requires pasting. Use `user.paste_to_insert_threshold` instead if you want to use pasting to insert short text faster |
+| `user.insert_between` | has the string arguments `before` and `after`. Insert `before + after`, leaving cursor between `before` and `after` | you need to put the cursor before part of the inserted text and do not need another insertion action                                                                                                              |
+| `user.type_text`      | always types the text                                                                                               | you need to ensure text is typed                                                                                                                                                                                  |
 
 ### When to Use Snippets
 
