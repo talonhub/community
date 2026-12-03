@@ -1,7 +1,7 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, fs, imgui, ui, settings
+from talon import Context, Module, actions, app, fs, imgui, settings, ui
 
 ########################################################################
 # global setting
@@ -28,7 +28,7 @@ mod.setting(
     "homophones_quick_replace",
     type=bool,
     default=True,
-    desc="When a word is selected with a homophone command and only one homophone exists, replace it without bringing up the options"
+    desc="When a word is selected with a homophone command and only one homophone exists, replace it without bringing up the options",
 )
 
 main_screen = ui.main_screen()
