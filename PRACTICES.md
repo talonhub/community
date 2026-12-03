@@ -52,7 +52,7 @@ Defining actions on a tag we do not activate is fine if we advertise to the user
   - long text
   - copying from one place to another
   - application-specific behavior that requires pasting
-- Users can make the `insert` action paste with the `user.paste_to_insert_threshold` setting.
+- Users can use the `user.paste_to_insert_threshold` setting to make the `insert` action paste.
   - If you want to paste to insert short text faster, use this setting instead of `user.paste`.
   - If you need to ensure text is typed, use the `user.type_text` action.
 - If you need to put the cursor before part of the inserted text and do not need another insertion action, use the `user.insert_between` action.
