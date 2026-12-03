@@ -51,7 +51,7 @@ Defining actions on a tag we do not activate is fine if we advertise to the user
 - If you want to use pasting to insert text faster, use the `user.paste_to_insert_threshold` setting to make the `insert` action paste.
 - If you need application-specific behavior that requires pasting instead of typing, use the `user.paste` action.
 - If you need to make sure text is not pasted by the `user.paste_to_insert_threshold` setting, use the `type_text` action.
-- If you need to put the cursor before part of the inserted text and do not need to force pasting or typing, use the `user.insert_between` action.
+- If you need to put the cursor before part of the inserted text and do not need to use another insertion action, use the `user.insert_between` action.
 
 ### When to Use Snippets
 
