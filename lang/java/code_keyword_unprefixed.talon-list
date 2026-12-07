@@ -1,5 +1,5 @@
 list: user.code_keyword_unprefixed
-code.list: java
+code.language: java
 -
 
 abstract: "abstract "
