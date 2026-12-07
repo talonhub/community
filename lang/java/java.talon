@@ -53,7 +53,7 @@ type {user.code_type} array:
     user.code_operator("SUBSCRIPT")
 
 state {user.java_modifier}:
-    user.deprecate_command("2026-12-07", "state {{user.java_modifier}}", "{{user.code_keyword_unprefixed}}+")
+    user.deprecate_command("2026-12-07", "state {{user.java_modifier}}", "[put] {{user.code_keyword_unprefixed}}+")
     insert(user.java_modifier + " ")
 
 op array: user.code_operator("SUBSCRIPT")
