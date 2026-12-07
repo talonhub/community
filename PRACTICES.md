@@ -205,6 +205,8 @@ Our automated testing is currently limited to pure Python and some mocked Talon 
 - Wrap testing logic with `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
 - Implement unit tests using pytest.
 
+See one of our automated test files for examples of how we write tests: [test_dictation.py](test/test_dictation.py).
+
 ### Practices to Consider
 
 Apply the practices from this list that seem appropriate for the complexity and scope of your PR.
