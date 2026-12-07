@@ -1,0 +1,14 @@
+list: user.code_keyword_unprefixed
+code.list: java
+-
+
+abstract: "abstract "
+final: "final "
+interface: "interface "
+private: "private "
+protected: "protected "
+public: "public "
+static: "static "
+synchronized: "synchronized "
+transient: "transient "
+volatile: "volatile "
