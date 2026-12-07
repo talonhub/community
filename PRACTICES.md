@@ -207,6 +207,8 @@ Our automated testing is currently limited to pure Python and some mocked Talon 
 
 See one of our automated test files for examples of how we write tests: [test_dictation.py](test/test_dictation.py).
 
+If you want to run the test suite locally, you just need to install the `pytest` Python package in to a non-Talon Python runtime you want to use for tests (i.e. don't install in the `~/.talon/.venv directory`). You can then just run the `pytest` command from the repository root to execute all the tests.
+
 ### Practices to Consider
 
 Apply the practices from this list that seem appropriate for the complexity and scope of your PR.
