@@ -1,5 +1,6 @@
 import traceback
 from dataclasses import dataclass
+import logging
 
 from skia import Rect
 from talon import actions, screen
@@ -75,7 +76,7 @@ def get_relative_rectangle(id: str) -> RelativeRectangle | None:
         return None
     try:
         text = actions.user.stored_state_get_text(DIRECTORY_NAME, id)
-    except OSError as ex:
+    except Exception as ex:
         report_error(ex, f"trying to load the relative rectangle for {id}")
         return None
     values = list(map(float, text.split(",")))
