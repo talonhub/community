@@ -14,30 +14,7 @@ no space | no-space: user.dictation_format_no_space()
 ^(no cap | no-caps) that$: user.dictation_reformat_no_cap()
 ^(no space | no-space) that$: user.dictation_reformat_no_space()
 
-# Navigation
-go <number_small> up:
-    edit.up()
-    repeat(number_small - 1)
-
-go <number_small> down:
-    edit.down()
-    repeat(number_small - 1)
-
-go <number_small> right:
-    edit.right()
-    repeat(number_small - 1)
-
-go <number_small> left:
-    edit.left()
-    repeat(number_small - 1)
-
-go <number_small> word left:
-    edit.word_left()
-    repeat(number_small - 1)
-go <number_small> word right:
-    edit.word_right()
-    repeat(number_small - 1)
-
+# Line Navigation
 go line start: edit.line_start()
 go line end: edit.line_end()
 
