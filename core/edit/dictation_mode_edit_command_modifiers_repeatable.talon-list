@@ -1,7 +1,7 @@
 list: user.edit_modifier_repeatable
+mode: dictation
 -
 
-word: word
 word left: wordLeft
 word right: wordRight
 up: lineUp
