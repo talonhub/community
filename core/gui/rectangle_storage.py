@@ -30,7 +30,7 @@ class RelativeRectangle:
     y: float
     width: float
     height: float
-    version: int=LATEST_VERSION
+    version: int = LATEST_VERSION
 
     @staticmethod
     def from_rectangle(rect: Rect, input_screen_rect: Rect | None = None):
@@ -93,7 +93,16 @@ def store_relative_rectangle(id: str, rectangle: RelativeRectangle):
     if not rectangle:
         raise ValueError("Tried to store a relative rectangle that was None!")
     text = ",".join(
-        [str(v) for v in (rectangle.version, rectangle.x, rectangle.y, rectangle.width, rectangle.height)]
+        [
+            str(v)
+            for v in (
+                rectangle.version,
+                rectangle.x,
+                rectangle.y,
+                rectangle.width,
+                rectangle.height,
+            )
+        ]
     )
     try:
         actions.user.stored_state_set_value(DIRECTORY_NAME, id, text)
