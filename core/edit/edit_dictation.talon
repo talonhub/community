@@ -1,4 +1,5 @@
 mode: dictation
+and not mode: command
 -
 
 # go one left
