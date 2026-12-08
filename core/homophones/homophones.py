@@ -1,10 +1,9 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, clip, cron, fs
+from talon import Context, Module, actions, app, clip, cron, fs, ui
 
 from ..gui.gui import create_italic_text, open_gui
-from ..gui.previous_window_tracking import get_current_window, get_previous_window
 
 ########################################################################
 # global settings
@@ -29,6 +28,10 @@ mod.tag(
     "homophones_open",
     desc="Tag for enabling homophones commands when the associated gui is open",
 )
+
+# the window that was focused before opening the homophones window
+# focus it before inserting a homophone
+target_window = None
 
 
 def update_homophones(name, flags):
@@ -77,11 +80,10 @@ def find_matching_format_function(word_with_formatting, format_functions):
     return lambda word: word
 
 
+WINDOW_TITLE = "Community Homophones Window"
+
 def raise_homophones(word_to_find_homophones_for, forced=False, selection=False):
-    global quick_replace
-    global active_word_list
-    global force_raise
-    global is_selection
+    global quick_replace, active_word_list, force_raise, is_selection, target_window
 
     force_raise = forced
     is_selection = selection
@@ -137,12 +139,12 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
         actions.edit.paste()
         return
 
+    active_window = ui.active_window()
+    if not active_window or not (active_window.title == WINDOW_TITLE and active_window.app.name == "Talon"):
+        target_window = active_window
     ctx.tags = ["user.homophones_open"]
     gui.refresh()
     gui.show()
-
-
-WINDOW_TITLE = "Community Homophones Window"
 
 
 def handle_homophone_button_clicked(index):
@@ -230,20 +232,10 @@ class Actions:
         return None
 
     def homophones_close_with_insert(text: str):
-        """Close the homophone window and insert the text in the proper window"""
-        window_to_focus = None
-        # the current window could be the homophones list or the correct one
-        # if the homophones list is the current window, then try the previous one
-        for window in (get_current_window(), get_previous_window()):
-            if window and not (
-                window.title == WINDOW_TITLE and window.app.name == "Talon"
-            ):
-                window_to_focus = window
-                break
-
+        """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
         actions.user.homophones_hide()
-        if window_to_focus:
-            actions.user.switcher_focus_window(window_to_focus)
+        if target_window:
+            actions.user.switcher_focus_window(target_window)
         actions.insert(text)
 
 
