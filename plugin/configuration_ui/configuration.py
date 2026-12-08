@@ -539,6 +539,7 @@ def on_close_cleanup():
     title="Community Settings",
     tag="user.community_settings_window_open",
     on_close=on_close_cleanup,
+    id="community settings",
 )
 async def settings_gui(ui, ui_wrapper):
     await manager.render_settings_configuration_gui(ui, ui_wrapper)

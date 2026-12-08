@@ -102,7 +102,7 @@ def update_title():
             update_operators_text()
 
 
-@open_gui(y=0)
+@open_gui(y=0, id=GUI_ID)
 async def gui_formatters(ui, ui_wrapper):
     global formatters_words
     if formatters_reformat:

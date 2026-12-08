@@ -25,7 +25,7 @@ hist_more: bool = False
 history: list[str] = []
 
 
-@open_gui(y=0)
+@open_gui(y=0, id="command history")
 async def gui(ui, ui_wrapper):
     global history
     ui_wrapper.title("Command History")
