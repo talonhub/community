@@ -937,8 +937,7 @@ class GUI:
             cron.after("1ms", self.hide)
             return
 
-        if self._offscreen_render_count is None:
-            self._update_stored_rectangle()
+        self._update_stored_rectangle()
         self._window.close()
 
     def _on_hide_cleanup(self):
@@ -951,7 +950,8 @@ class GUI:
             self._on_close()
 
     def _update_stored_rectangle(self):
-        self._stored_rect = RelativeRectangle.from_rectangle(self._window.rect)
+        if self._offscreen_render_count is None:
+            self._stored_rect = RelativeRectangle.from_rectangle(self._window.rect)
         if self._props.id and self._stored_rect:
             store_relative_rectangle(self._props.id, self._stored_rect)
 
