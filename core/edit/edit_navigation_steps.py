@@ -55,9 +55,9 @@ class Actions:
     def perform_navigation_steps(steps: list[NavigationStep]):
         """Navigate by a series of steps"""
         for step in steps:
-            actions.user.performed_navigation_step(step)
+            actions.user.perform_navigation_step(step)
 
-    def performed_navigation_step(step: NavigationStep):
+    def perform_navigation_step(step: NavigationStep):
         """Perform a navigation step"""
         match step.modifier:
             case "wordLeft":
