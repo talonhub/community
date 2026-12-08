@@ -61,6 +61,7 @@ mode: dictation
 and not mode: command
 """
 
+
 @mod.capture(rule="{user.edit_action}")
 def edit_simple_action(m) -> EditSimpleAction:
     return EditSimpleAction(m.edit_action)
@@ -82,9 +83,11 @@ def edit_format_action(m) -> EditFormatAction:
 def edit_action(m) -> EditAction:
     return m[0]
 
+
 @dictation_mode_ctx.capture("user.edit_action", rule="<user.edit_simple_action>")
 def dictation_mode_edit_action(m) -> EditAction:
     return m[0]
+
 
 simple_action_callbacks: dict[str, Callable] = {
     "select": actions.skip,
