@@ -41,38 +41,6 @@ go <number_small> word right:
 go line start: edit.line_start()
 go line end: edit.line_end()
 
-# Selection
-select <number_small> word left:
-    edit.extend_word_left()
-    repeat(number_small - 1)
-select <number_small> word right:
-    edit.extend_word_right()
-    repeat(number_small - 1)
-select <number_small> left:
-    edit.extend_left()
-    repeat(number_small - 1)
-select <number_small> right:
-    edit.extend_right()
-    repeat(number_small - 1)
-
-# Deletion
-clear <number_small> word left:
-    edit.extend_word_left()
-    repeat(number_small - 1)
-    edit.delete()
-clear <number_small> word right:
-    edit.extend_word_right()
-    repeat(number_small - 1)
-    edit.delete()
-clear <number_small> left:
-    edit.extend_left()
-    repeat(number_small - 1)
-    edit.delete()
-clear <number_small> right:
-    edit.extend_right()
-    repeat(number_small - 1)
-    edit.delete()
-
 # Formatting
 formatted <user.format_text>: user.dictation_insert_raw(format_text)
 ^format selection <user.formatters>$: user.formatters_reformat_selection(formatters)
