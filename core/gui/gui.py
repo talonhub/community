@@ -981,8 +981,8 @@ class GUI:
             self._offscreen_render_count += 1
             # do this in another thread to avoid freezing Talon
             cron.after("0ms", self.refresh)
-        else:
-            self._offscreen_render_count = None
+        elif self._offscreen_render_count == 3:
+            self._offscreen_render_count += 1
             # do this in another thread to avoid freezing Talon
             cron.after("0ms", self._move_window_onto_screen)
 
@@ -1002,6 +1002,7 @@ class GUI:
             self._compute_translated_window_rectangle(x, y), screen_rect
         )
         self._window.rect = self._compute_translated_window_rectangle(x, y)
+        self._offscreen_render_count = None
         self.refresh()
 
     def _apply_theme(self, ui: egui.Ui) -> None:
