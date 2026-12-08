@@ -932,11 +932,8 @@ class GUI:
             cron.after("1ms", self.hide)
             return
 
-        try:
-            self._update_stored_rectangle()
-            self._window.close()
-        finally:
-            self._window = None
+        self._update_stored_rectangle()
+        self._window.close()
 
     def _on_hide_cleanup(self):
         if self.tag:
