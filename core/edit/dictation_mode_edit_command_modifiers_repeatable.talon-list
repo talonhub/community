@@ -1,5 +1,6 @@
 list: user.edit_modifier_repeatable
 mode: dictation
+and not mode: command
 -
 
 word left: wordLeft

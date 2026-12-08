@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Optional, Union
 
-from talon import Module, actions
+from talon import Context, Module, actions
 
 
 @dataclass
@@ -55,6 +55,11 @@ mod.list(
     desc="Edit command actions. Follow an action by an edit modifier to perform the action on the modifier's target.",
 )
 
+dictation_mode_ctx = Context()
+dictation_mode_ctx.matches = r"""
+mode: dictation
+and not mode: command
+"""
 
 @mod.capture(rule="{user.edit_action}")
 def edit_simple_action(m) -> EditSimpleAction:
@@ -77,6 +82,9 @@ def edit_format_action(m) -> EditFormatAction:
 def edit_action(m) -> EditAction:
     return m[0]
 
+@dictation_mode_ctx.capture("user.edit_action", rule="<user.edit_simple_action>")
+def dictation_mode_edit_action(m) -> EditAction:
+    return m[0]
 
 simple_action_callbacks: dict[str, Callable] = {
     "select": actions.skip,
