@@ -144,9 +144,7 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
         return
 
     active_window = ui.active_window()
-    if not active_window or not (
-        active_window.title == WINDOW_TITLE and active_window.app.name == "Talon"
-    ):
+    if active_window.title != WINDOW_TITLE or active_window.app.name != "Talon":
         target_window = active_window
     ctx.tags = ["user.homophones_open"]
     gui.refresh()
