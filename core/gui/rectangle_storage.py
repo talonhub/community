@@ -24,10 +24,13 @@ def compute_clamped_rectangle_coordinates(rect: Rect, input_screen_rect: Rect):
 class RelativeRectangle:
     """The x and y are relative to an absolute rectangle's x and y. The coordinates and dimensions are fractions of the absolute rectangle's relevant dimension.`"""
 
+    LATEST_VERSION = 1
+
     x: float
     y: float
     width: float
     height: float
+    version: int=LATEST_VERSION
 
     @staticmethod
     def from_rectangle(rect: Rect, input_screen_rect: Rect | None = None):
@@ -44,7 +47,7 @@ class RelativeRectangle:
         x = (rect_x - input_screen_rect.x) / input_screen_rect.width
         y = (rect_y - input_screen_rect.y) / input_screen_rect.height
 
-        return RelativeRectangle(x, y, width, height)
+        return RelativeRectangle(x, y, width, height, RelativeRectangle.LATEST_VERSION)
 
     def compute_absolute_rectangle(self, screen_rect: Rect) -> Rect:
         """Create an absolute rectangle by putting it on the screen and scaling it by the screen's dimensions"""
@@ -74,8 +77,10 @@ def get_relative_rectangle(id: str) -> RelativeRectangle | None:
         return None
     try:
         text = actions.user.stored_state_get_text(DIRECTORY_NAME, id)
-        values = list(map(float, text.split(",")))
-        return RelativeRectangle(*values)
+        parts = text.split(",")
+        version = int(parts[0])
+        values = list(map(float, parts[1:]))
+        return RelativeRectangle(*values, version=version)
     except Exception:
         report_error(f"trying to load the relative rectangle for {id}")
         return None
@@ -88,7 +93,7 @@ def store_relative_rectangle(id: str, rectangle: RelativeRectangle):
     if not rectangle:
         raise ValueError("Tried to store a relative rectangle that was None!")
     text = ",".join(
-        [str(v) for v in (rectangle.x, rectangle.y, rectangle.width, rectangle.height)]
+        [str(v) for v in (rectangle.version, rectangle.x, rectangle.y, rectangle.width, rectangle.height)]
     )
     try:
         actions.user.stored_state_set_value(DIRECTORY_NAME, id, text)
