@@ -1,0 +1,16 @@
+list: user.code_restructured_text_field
+-
+
+class: :class:
+function: :func:
+parameter: :param:
+raise: :raise:
+return type: :rtype:
+returns: :return:
+type: :type:
+
+# these are sphinx-specific
+notes: ".. notes:: "
+see also: ".. seealso:: "
+todo: ".. todo:: "
+warning: ".. warning:: "

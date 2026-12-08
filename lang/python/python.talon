@@ -18,6 +18,7 @@ tag(): user.code_operators_assignment
 tag(): user.code_operators_bitwise
 tag(): user.code_operators_lambda
 tag(): user.code_operators_math
+tag(): user.code_restructured_text
 
 settings():
     user.code_private_function_formatter = "SNAKE_CASE"
@@ -42,9 +43,6 @@ state past: "pass"
 [state] except {user.python_exception}: "except {python_exception}:"
 
 dock string: user.code_comment_documentation()
-dock {user.python_docstring_fields}:
-    insert("{python_docstring_fields}")
-    edit.left()
 dock type {user.code_type}: user.insert_between(":type ", ": {code_type}")
 dock returns type {user.code_type}: user.insert_between(":rtype ", ": {code_type}")
 
