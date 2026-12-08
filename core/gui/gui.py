@@ -765,18 +765,18 @@ class GUI:
         )
 
     def _move_window_onto_screen(self):
+        screen_rect = self._get_screen().rect
         if self._stored_rect is not None:
             absolute_stored_rectangle = self._compute_absolute_stored_rectangle()
             x = absolute_stored_rectangle.x
             y = absolute_stored_rectangle.y
         else:
-            screen_rect = self._get_screen().rect
             x = self._props.compute_absolute_x(screen_rect, self._window.rect.width)
             y = self._props.compute_absolute_y(screen_rect, self._window.rect.height)
-            x, y = compute_clamped_rectangle_coordinates(
-                self._compute_translated_window_rectangle(x, y),
-                screen_rect
-            )
+        x, y = compute_clamped_rectangle_coordinates(
+            self._compute_translated_window_rectangle(x, y),
+            screen_rect
+        )
         self._window.rect = self._compute_translated_window_rectangle(x, y)
         self.refresh()
 
