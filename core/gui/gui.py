@@ -13,7 +13,7 @@ from textwrap import wrap
 
 import egui
 from skia import Rect
-from talon import Module, cron, settings, ui
+from talon import Context, Module, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
 
@@ -69,6 +69,25 @@ async def render_row_ui(row, contents, num_columns):
 def compute_table_height(row_size, item_spacing, rows_per_page):
     """Compute how big the table needs to be to hold the given number of rows"""
     return (row_size + item_spacing) * rows_per_page + item_spacing
+
+
+async def let_user_use_page_keys_to_scroll_scroll_area(scroll_ui: egui.Ui):
+    """Let the user use page up and down keys to scroll in the scroll area"""
+    async with scroll_ui.input() as input_state:
+        events = input_state.events()
+        scrolling_delta = None
+        for event in events:
+            if key := event.key():
+                match key.name():
+                    case "PageDown":
+                        scrolling_delta = -1
+                    case "PageUp":
+                        scrolling_delta = 1
+        if scrolling_delta is not None:
+            clip_rect = scroll_ui.clip_rect()
+            scroll_ui.scroll_with_delta(
+                egui.Vec2(0, scrolling_delta * abs(clip_rect.height()))
+            )
 
 
 class PageScroller:
@@ -285,9 +304,9 @@ def _create_table(ui: egui.Ui, id_salt, maximum_height):
     )
 
 
-async def _add_header_to_table(table, column_titles):
+async def _add_header_to_table(table, column_titles, has_a_column_title):
     """Add a header to the table containing the column titles"""
-    header_height = TABLE_HEADER_HEIGHT if any(column_titles) else 0
+    header_height = TABLE_HEADER_HEIGHT if has_a_column_title else 0
     async with table.header(header_height) as header:
         for title in column_titles:
             async with header.col() as column_ui:
@@ -295,7 +314,9 @@ async def _add_header_to_table(table, column_titles):
     return header
 
 
-async def _render_table_rows(header, row_height, table_info) -> int | None:
+async def _render_table_rows(
+    header, row_height, table_info, render_header_line
+) -> int | None:
     """Renders the table rows and returns the index of the first visible row"""
     rows = table_info.rows
     current_row_index = None
@@ -307,10 +328,12 @@ async def _render_table_rows(header, row_height, table_info) -> int | None:
         body_top = min(body_rect.top(), body_rect.bottom())
         async for row in body.rows(row_height, len(rows)):
             # render a line above the row when this condition is True
-            row.set_overline(
+            should_render_overline = (
                 rows[row.index()].should_render_overline()
                 and settings.get("user.community_ui_table_borders")
+                and (render_header_line or row.index() > 0)
             )
+            row.set_overline(should_render_overline)
             await render_row_ui(row, rows, len(table_info.column_titles))
             # if this is the first visible row, update current_row_index
             response = row.response()
@@ -334,14 +357,6 @@ class UIWrapper:
             return ui
         return self.ui
 
-    def compute_text_width(self, text: str, ui=None, font_id=None) -> float:
-        """Compute the width of the text in pixels on the ui"""
-        ui = self._ui(ui)
-        if font_id is None:
-            font_id = egui.FontId(self.get_text_size(ui), egui.FontFamily.Proportional)
-        galley = ui.painter().layout_no_wrap(text, font_id, egui.Color32.black())
-        return galley.size().x
-
     def get_text_size(self, ui=None) -> float:
         """Compute the text size of the ui"""
         ui = self._ui(ui)
@@ -359,7 +374,29 @@ class UIWrapper:
         ui = self._ui(ui)
         return ui.spacing().item_spacing.y
 
-    def title(self, text, subtitle="", ui=None):
+    def concatenate_formatted_text(
+        self, texts: list[str | egui.RichText], ui=None
+    ) -> egui.WidgetText:
+        """Combine text with different formats into a single WidgetText object using the ui's style"""
+        ui = self._ui(ui)
+
+        layout_job = egui.LayoutJob.default()
+        style = ui.style()
+        visuals = style.visuals()
+        text_color = visuals.text_color()
+
+        for text in texts:
+            if isinstance(text, str):
+                text = egui.RichText(text)
+            text.color(text_color).append_to(
+                layout_job, style, egui.FontSelection.Default, egui.Align.Center
+            )
+
+        return egui.WidgetText.LayoutJob(layout_job)
+
+    def title(
+        self, text, subtitle: str | egui.RichText | egui.WidgetText = "", ui=None
+    ):
         """Render a title.
         text: the main title
         subtitle: an optional subtitle rendered in smaller font
@@ -368,8 +405,122 @@ class UIWrapper:
         title = egui.RichText(text).size(compute_text_size() * 1.5).strong()
         ui.label(title)
         if subtitle:
-            ui.strong(subtitle)
+            if isinstance(subtitle, str):
+                subtitle = create_bold_text(subtitle)
+            ui.label(subtitle)
         ui.separator()
+
+    async def render_inside_rectangle(
+        self,
+        draw_function,
+        size: egui.Vec2,
+        corner_radius: egui.CornerRadius,
+        color: egui.Color32,
+        stroke: egui.Stroke | None = None,
+        stroke_kind: egui.StrokeKind = egui.StrokeKind.Outside,
+        shadow_rectangle_translation: egui.Vec2 | None = None,
+        ui=None,
+    ):
+        ui = self._ui(ui)
+        if stroke is None:
+            stroke = egui.Stroke.none()
+
+        # allocate space for the background rectangle
+        size_including_outline = egui.Vec2(
+            size.x + stroke.width * 2, size.y + stroke.width * 2
+        )
+        background_id, background_rectangle = ui.allocate_space(size_including_outline)
+
+        # the optional shadow rectangle is for making the outline thicker for part of the rectangle
+        if shadow_rectangle_translation is not None:
+            shadow_rectangle = background_rectangle.translate(
+                shadow_rectangle_translation
+            )
+            ui.painter().rect(
+                shadow_rectangle,
+                corner_radius,
+                stroke.color,
+                stroke,
+                stroke_kind,
+            )
+
+        # draw the background rectangle
+        ui.painter().rect(
+            background_rectangle,
+            corner_radius,
+            color,
+            stroke,
+            stroke_kind,
+        )
+
+        # call the draw function to draw inside the rectangle
+        async with ui.scope_builder(egui.UiBuilder().max_rect(background_rectangle)):
+            await draw_function(ui, background_rectangle)
+
+        # return response object for handling interaction
+        return ui.interact(background_rectangle, background_id, egui.Sense.click())
+
+    def compute_text_dimensions(
+        self, text: str, ui=None, font_id=None, wrapping_width=None
+    ) -> egui.Vec2:
+        """Return the width and height of the text on the ui"""
+        ui = self._ui(ui)
+        if font_id is None:
+            font_id = egui.FontId.proportional(self.get_text_size(ui))
+        # the specific value does not matter
+        text_color = egui.Color32.black()
+        if wrapping_width is None:
+            galley = ui.painter().layout_no_wrap(text, font_id, text_color)
+        else:
+            galley = ui.painter().layout(text, font_id, text_color, wrapping_width)
+        return galley.size()
+
+    def compute_text_width(self, text: str, ui=None, font_id=None) -> float:
+        return self.compute_text_dimensions(text, ui, font_id).x
+
+    async def render_key(self, text, full_key_name="", description="", ui=None):
+        ui = self._ui(ui)
+
+        # pick colors
+        if ui.visuals().dark_mode:
+            outline_color = egui.Color32.from_gray(119)
+            background_color = egui.Color32.black()
+            text_color = egui.Color32.from_hex(TEXT_COLOR_DARK_MODE)
+        else:
+            outline_color = egui.Color32.from_gray(178)
+            background_color = egui.Color32.from_gray(230)
+            text_color = egui.Color32.black()
+
+        # define rectangle properties and text
+        label_text = egui.RichText(text).strong().color(text_color)
+        outline_thickness = 2.0
+        text_dimensions = self.compute_text_dimensions(text, ui)
+        background_rectangle_dimensions = egui.Vec2(
+            text_dimensions.x + outline_thickness * 2, text_dimensions.y
+        )
+        corner_radius = 4
+
+        async def draw_label(ui, background_rectangle):
+            async with ui.horizontal():
+                # add padding so the label is not right up against the outline
+                ui.add_space(outline_thickness * 2)
+                async with ui.vertical():
+                    ui.label(label_text)
+
+        response = await self.render_inside_rectangle(
+            draw_label,
+            background_rectangle_dimensions,
+            egui.CornerRadius.same(corner_radius),
+            background_color,
+            egui.Stroke(outline_thickness, outline_color),
+            egui.StrokeKind.Inside,
+            shadow_rectangle_translation=egui.Vec2(0, 2),
+            ui=ui,
+        )
+        if full_key_name and description:
+            response.on_hover_text(
+                f"You can press the {full_key_name} key to {description}"
+            )
 
     def header(self, text, ui=None):
         """Render a header"""
@@ -382,10 +533,46 @@ class UIWrapper:
         ui = self._ui(ui)
         return ui.button(text).clicked()
 
+    def command_button(self, text, ui=None) -> bool:
+        """Renders a button with text corresponding to the spoken form of a command"""
+        italic_text = create_italic_text(text)
+        return self.button(italic_text, ui)
+
     def spacing(self, ui=None):
         """Add space based on the default text size"""
         ui = self._ui(ui)
         ui.add_space(compute_text_size())
+
+    async def warning_text(self, text, ui=None):
+        """Formats the text for a warning message"""
+        ui = self._ui(ui)
+
+        label_color = egui.Color32.black()
+        label_size = self.get_text_size() * 1.3
+        label_text = egui.RichText(text).strong().color(label_color).size(label_size)
+
+        async def draw_label(ui, background_rectangle):
+            # the layout makes wrapping work properly
+            async with ui.with_layout(
+                egui.Layout.top_down(egui.Align.TOP).with_main_wrap(True)
+            ):
+                ui.label(label_text)
+            ui.take_available_space()
+
+        wrapping_width = ui.available_width() - INNER_MARGIN
+        size = self.compute_text_dimensions(
+            text, ui, egui.FontId.proportional(label_size), wrapping_width
+        )
+        background_color = egui.Color32.from_rgb(255, 255, 0)  # yellow
+        outline_color = background_color
+        await self.render_inside_rectangle(
+            draw_label,
+            size,
+            egui.CornerRadius.same(0),
+            background_color,
+            egui.Stroke(1.0, outline_color),
+            ui=ui,
+        )
 
     def get_remaining_width_excluding_margin(self, ui=None):
         """Compute the amount of width remaining excluding the padding margin"""
@@ -496,8 +683,13 @@ class UIWrapper:
                 target_row = scroller.compute_target(len(rows) - 1)
                 table = table.scroll_to_row(target_row, egui.Align.TOP)
 
-            header = await _add_header_to_table(table, column_titles)
-            current_row_index = await _render_table_rows(header, row_height, table_info)
+            has_a_column_title = any(column_titles)
+            header = await _add_header_to_table(
+                table, column_titles, has_a_column_title
+            )
+            current_row_index = await _render_table_rows(
+                header, row_height, table_info, has_a_column_title
+            )
 
             # update the scroller's understanding of the scroll area location
             if (
@@ -519,6 +711,9 @@ def open_gui(
     always_on_top: bool = True,
     decorated: bool = False,
     id: str = "",
+    title: str = "",
+    tag: str = "",
+    on_close: Callable | None = None,
 ):
     """Decorator for for an egui callback rendering function.
     screen: the screen to render the gui on.
@@ -526,6 +721,9 @@ def open_gui(
     refresh_period: an optional string giving a cron time period for how often to refresh the gui. egui only updates a ui when the user interacts with it, so setting this causes a periodic refresh. If you only need to update the ui under specific conditions, call .refresh() on the GUI instead.
     always_on_top: decides if the ui should be rendered as the top level.
     decorated: decides if the gui should be rendered with window borders.
+    title: the window title
+    tag: an optional tag to activate when the window is rendered and deactivate when it is closed
+    on_close: a call back to call when the window is closed
     """
 
     def open_inner(render):
@@ -540,6 +738,9 @@ def open_gui(
             always_on_top=always_on_top,
             decorated=decorated,
             id=id,
+            title=title,
+            tag=tag,
+            on_close=on_close,
         )
 
     return open_inner
@@ -558,6 +759,7 @@ class Props:
     always_on_top: bool
     decorated: bool
     id: str
+    title: str
 
     def will_auto_size(self):
         return self.width is None or self.height is None
@@ -565,6 +767,8 @@ class Props:
     def create_window(self, callback):
         """Create a window for rendering the callback on a ui. This allows wrapping the render callable."""
         window = Window()
+        if self.title:
+            window.title = self.title
         window.draggable = True
         window.autosize = self.will_auto_size()
         window.decorated = self.decorated
@@ -635,6 +839,9 @@ class GUI:
         always_on_top: bool,
         decorated: bool,
         id: str,
+        title: str,
+        tag: str,
+        on_close: Callable | None,
     ):
         self._props = Props(
             render=render,
@@ -646,6 +853,7 @@ class GUI:
             always_on_top=always_on_top,
             decorated=decorated,
             id=id,
+            title=title,
         )
         self._window = None
         self._egui = None
@@ -655,6 +863,10 @@ class GUI:
         self._last_height_taken = None
         self._previous_height_taken = None
         self._offscreen_render_count = None
+        self.tag = tag
+        if tag:
+            self.context = Context()
+        self._on_close = on_close
 
     @property
     def showing(self) -> bool:
@@ -662,12 +874,17 @@ class GUI:
 
     def show(self):
         if self.showing:
-            self._window.focus()
+            if not self._props.always_on_top:
+                self._window.focus()
             return
+
+        if self.tag:
+            self.context.tags = [self.tag]
 
         self._cancel_refresh_job()
 
         self._window = self._props.create_window(self._render)
+        self._window.register("on_close", self._on_hide_cleanup)
 
         if self._stored_rect is None:
             self._stored_rect = get_relative_rectangle(self._props.id)
@@ -707,8 +924,6 @@ class GUI:
             self._refresh_job = None
 
     def hide(self):
-        self._cancel_refresh_job()
-
         if self._window is None:
             return
 
@@ -722,6 +937,15 @@ class GUI:
             self._window.close()
         finally:
             self._window = None
+
+    def _on_hide_cleanup(self):
+        if self.tag:
+            self.context.tags = []
+
+        self._cancel_refresh_job()
+        self._window = None
+        if self._on_close:
+            self._on_close()
 
     def _update_stored_rectangle(self):
         self._stored_rect = RelativeRectangle.from_rectangle(self._window.rect)
