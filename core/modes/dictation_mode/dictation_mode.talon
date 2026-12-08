@@ -14,9 +14,17 @@ no space | no-space: user.dictation_format_no_space()
 ^(no cap | no-caps) that$: user.dictation_reformat_no_cap()
 ^(no space | no-space) that$: user.dictation_reformat_no_space()
 
-# Line Navigation
+# Navigation
 go line start: edit.line_start()
 go line end: edit.line_end()
+
+# go one left
+# go five right
+# go two down
+# go 5 up
+# go one word left
+# go 2 words right
+go <user.navigation_step>: user.perform_navigation_step(navigation_step)
 
 # Formatting
 formatted <user.format_text>: user.dictation_insert_raw(format_text)
