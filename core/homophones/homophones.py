@@ -37,9 +37,6 @@ mod.setting(
     desc="When only one homophone exists for the selected word, the homophone commands will replace it without displaying the options",
 )
 
-main_screen = ui.main_screen()
-
-
 def update_homophones(name, flags):
     if name != homophones_file:
         return
