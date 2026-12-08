@@ -65,7 +65,7 @@ class RelativeRectangle:
 
 
 def report_error(context: str):
-    """Give a simple notification to the user and a more detailed message in the log"""
+    """Give a simple notification to the user and a more detailed message in the log. Use this in an exception handling block so that logging.exception works correctly"""
     message_prefix = f"Something went wrong {context}."
     actions.app.notify(message_prefix + " See the log for details.")
     logging.exception(message_prefix)
