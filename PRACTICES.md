@@ -9,6 +9,7 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [Directory Structure](#directory-structure)
 - [Breaking Changes](#breaking-changes)
 - [Useless/Unused Code](#uselessunused-code)
+- [Text Insertion Practices](#text-insertion-practices)
 - [When to Use Snippets](#when-to-use-snippets)
 - [Code Simplicity](#code-simplicity)
 - [Supporting Multiple Operating Systems](#supporting-multiple-operating-systems)
@@ -44,7 +45,17 @@ We do not leave useless code in Community. This includes commented out code, cod
 
 Defining actions on a tag we do not activate is fine if we advertise to the user that activating that tag will enable some optional functionality.
 
-## When to Use Snippets
+## Text Insertion Practices
+
+| Action                                                                         | Description                                                                                                               | When to use it                                                                                                         |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `insert(text: str)`                                                            | Types or pastes text depending on the `user.paste_to_insert_threshold` setting                                            | Standard text insertion                                                                                                |
+| `user.paste(text: str)`                                                        | Pastes text without changing the clipboard                                                                                | You need to insert long text, insert copied text, or use application-specific behavior that requires pasting           |
+| `user.type_text(text: str)`                                                    | Types the text                                                                                                            | You need the text to be typed and not pasted                                                                           |
+| `user.insert_between(before: str, after: str)`                                 | Insert `before + after`, leaving cursor between `before` and `after`. Not entirely reliable if `after` contains newlines. | You want to leave the cursor before part of the text that has no newlines and you do not need another insertion action |
+| `user.insert_snippet_by_name(name: str, substitutions: dict[str, str] = None)` | Programmatically inserts a snippet                                                                                        | See [When to Use Snippets](#when-to-use-snippets)                                                                      |
+
+### When to Use Snippets
 
 A snippet inserts text with placeholders so the user can use a command to go to the next placeholder. Consider using a snippet in the following situations:
 

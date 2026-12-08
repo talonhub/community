@@ -1,12 +1,12 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, clip, cron, fs, ui
+from talon import Context, Module, actions, app, clip, cron, fs, settings, ui
 
 from ..gui.gui import create_italic_text, open_gui
 
 ########################################################################
-# global settings
+# global setting
 ########################################################################
 
 # a list of homophones where each line is a comma separated list
@@ -15,9 +15,6 @@ from ..gui.gui import create_italic_text, open_gui
 # https://github.com/pimentel/homophones
 cwd = os.path.dirname(os.path.realpath(__file__))
 homophones_file = os.path.join(cwd, "homophones.csv")
-# if quick_replace, then when a word is selected and only one homophone exists,
-# replace it without bringing up the options
-quick_replace = True
 ########################################################################
 
 ctx = Context()
@@ -32,6 +29,15 @@ mod.tag(
 # the window that was focused before opening the homophones window
 # focus it before inserting a homophone
 target_window = None
+
+mod.setting(
+    "homophones_quick_replace",
+    type=bool,
+    default=True,
+    desc="When only one homophone exists for the selected word, the homophone commands will replace it without displaying the options",
+)
+
+main_screen = ui.main_screen()
 
 
 def update_homophones(name, flags):
@@ -83,7 +89,7 @@ def find_matching_format_function(word_with_formatting, format_functions):
 WINDOW_TITLE = "Community Homophones Window"
 
 def raise_homophones(word_to_find_homophones_for, forced=False, selection=False):
-    global quick_replace, active_word_list, force_raise, is_selection, target_window
+    global active_word_list, force_raise, is_selection, target_window
 
     force_raise = forced
     is_selection = selection
@@ -127,7 +133,7 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     if (
         is_selection
         and len(active_word_list) == 2
-        and quick_replace
+        and settings.get("user.homophones_quick_replace")
         and not force_raise
     ):
         if word_to_find_homophones_for == active_word_list[0].lower():
@@ -135,8 +141,7 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
         else:
             new = active_word_list[0]
 
-        clip.set(new)
-        actions.edit.paste()
+        actions.insert(new)
         return
 
     active_window = ui.active_window()
