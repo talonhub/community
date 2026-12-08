@@ -1,0 +1,6 @@
+list: user.edit_action
+mode: dictation
+-
+
+select: select
+clear: delete
