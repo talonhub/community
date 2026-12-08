@@ -16,6 +16,7 @@ class NavigationStep:
 
 mod = Module()
 
+
 def _create_navigation_step(m):
     """Create the navigation step from the capture input"""
     count = 1
@@ -29,9 +30,11 @@ def _create_navigation_step(m):
         count=count,
     )
 
+
 @mod.capture(rule="[<number_small>] {user.edit_modifier_repeatable}")
 def navigation_step(m) -> NavigationStep:
     return _create_navigation_step(m)
+
 
 dictation_mode_ctx = Context()
 dictation_mode_ctx.matches = r"""
@@ -39,7 +42,10 @@ mode: dictation
 and not mode: command
 """
 
-@dictation_mode_ctx.capture("user.navigation_step", rule="<number_small> {user.edit_modifier_repeatable}")
+
+@dictation_mode_ctx.capture(
+    "user.navigation_step", rule="<number_small> {user.edit_modifier_repeatable}"
+)
 def dictation_mode_navigation_step(m) -> NavigationStep:
     return _create_navigation_step(m)
 
@@ -50,7 +56,7 @@ class Actions:
         """Navigate by a series of steps"""
         for step in steps:
             actions.user.performed_navigation_step(step)
-    
+
     def performed_navigation_step(step: NavigationStep):
         """Perform a navigation step"""
         match step.modifier:
