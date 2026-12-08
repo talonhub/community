@@ -1,6 +1,5 @@
-import traceback
-from dataclasses import dataclass
 import logging
+from dataclasses import dataclass
 
 from skia import Rect
 from talon import actions, screen
@@ -65,7 +64,7 @@ class RelativeRectangle:
 def report_error(context: str):
     """Give a simple notification to the user and a more detailed message in the log"""
     message_prefix = f"Something went wrong {context}."
-    actions.app.notify(message_prefix + ' See the log for details.')
+    actions.app.notify(message_prefix + " See the log for details.")
     logging.exception(message_prefix)
 
 
