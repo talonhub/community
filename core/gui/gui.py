@@ -937,7 +937,8 @@ class GUI:
             cron.after("1ms", self.hide)
             return
 
-        self._update_stored_rectangle()
+        if self._offscreen_render_count is None:
+            self._update_stored_rectangle()
         self._window.close()
 
     def _on_hide_cleanup(self):
