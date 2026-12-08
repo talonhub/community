@@ -7,6 +7,21 @@ and when the change was applied given the delay between changes being
 submitted and the time they were reviewed and merged.
 
 ---
+* 2026-12-01 Deprecate a bunch of dictation mode edit and navigation commands in favor of the equivalent command mode spoken forms:
+    "go up <number_small> (line | lines)" was deprecated in favor of "go <number_small> up".
+    "go down <number_small> (line | lines)" was deprecated in favor of "go <number_small> down".
+    "go left <number_small> (word | words)" was deprecated in favor of "go <number_small> word left".
+    "go right <number_small> (word | words)" was deprecated in favor of "go <number_small> word right".
+    "go left <number_small> (character | characters)" was deprecated in favor of "go <number_small> left".
+    "go right <number_small> (character | characters)" was deprecated in favor of "go <number_small> right".
+    "select left <number_small> (word | words)" was deprecated in favor of "select <number_small> word left".
+    "select right <number_small> (word | words)" was deprecated in favor of "select <number_small> word right".
+    "select left <number_small> (character | characters)" was deprecated in favor of "select <number_small> left".
+    "select right <number_small> (character | characters)" was deprecated in favor of "select <number_small> right".
+    "clear left <number_small> (word | words)" was deprecated in favor of "clear <number_small> word left".
+    "clear right <number_small> (word | words)" was deprecated in favor of "clear <number_small> word right".
+    "clear left <number_small> (character | characters)" was deprecated in favor of "clear <number_small> left".
+    "clear right <number_small> (character | characters)" was deprecated in favor of "clear <number_small> right".
 * 2026-11-23 Remove deprecated commands `drop down <number_small>` and `drop down up <number_small>` in favor of `choose <number_small>` and `choose up <number_small>`.
 * 2026-11-23 Remove a bunch of deprecated symbol commands to insert delimiter pairs:
     `empty dub string` was removed in favor of `quad`.
