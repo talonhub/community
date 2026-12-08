@@ -843,6 +843,9 @@ class GUI:
         tag: str,
         on_close: Callable | None,
     ):
+        if not id:
+            raise ValueError("You created a GUI with no id! Give it an id so that the position and dimensions can be saved!")
+            
         self._props = Props(
             render=render,
             screen=screen,
