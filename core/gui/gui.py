@@ -621,7 +621,7 @@ class GUI:
     _refresh_period: str | None
     _last_height_taken: float | None
     _previous_height_taken: float | None
-    _offscreen_render_frame: int | None
+    _offscreen_render_count: int | None
 
     def __init__(
         self,
@@ -654,7 +654,7 @@ class GUI:
         self._refresh_job = None
         self._last_height_taken = None
         self._previous_height_taken = None
-        self._offscreen_render_frame = None
+        self._offscreen_render_count = None
 
     @property
     def showing(self) -> bool:
@@ -693,7 +693,7 @@ class GUI:
         return self._stored_rect.compute_absolute_rectangle(screen)
 
     def _move_window_offscreen(self):
-        self._offscreen_render_frame = 0
+        self._offscreen_render_count = 0
         self._window.rect = Rect(
             OFFSCREEN_X,
             self._window.rect.y,
@@ -745,17 +745,17 @@ class GUI:
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
         )
-        if self._offscreen_render_frame is not None:
+        if self._offscreen_render_count is not None:
             self._handle_offscreen_render()
 
     def _handle_offscreen_render(self):
         """The window might get moved offscreen so it can be sized correctly before the user sees it. Make sure the window gets refreshed enough frames for proper auto sizing and then move it onto the screen"""
-        if self._offscreen_render_frame < 3:
-            self._offscreen_render_frame += 1
+        if self._offscreen_render_count < 3:
+            self._offscreen_render_count += 1
             # do this in another thread to avoid freezing Talon
             cron.after("0ms", self.refresh)
         else:
-            self._offscreen_render_frame = None
+            self._offscreen_render_count = None
             # do this in another thread to avoid freezing Talon
             cron.after("0ms", self._move_window_onto_screen)
 
