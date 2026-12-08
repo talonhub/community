@@ -62,12 +62,11 @@ class RelativeRectangle:
         return rectangle
 
 
-def report_error(exception: Exception, context: str):
+def report_error(context: str):
     """Give a simple notification to the user and a more detailed message in the log"""
-    message_prefix = f"Something went wrong {context}: "
-    actions.app.notify(message_prefix + str(exception))
-    print(message_prefix)
-    traceback.print_tb(exception.__traceback__)
+    message_prefix = f"Something went wrong {context}."
+    actions.app.notify(message_prefix + ' See the log for details.')
+    logging.exception(message_prefix)
 
 
 def get_relative_rectangle(id: str) -> RelativeRectangle | None:
@@ -76,11 +75,11 @@ def get_relative_rectangle(id: str) -> RelativeRectangle | None:
         return None
     try:
         text = actions.user.stored_state_get_text(DIRECTORY_NAME, id)
-    except Exception as ex:
-        report_error(ex, f"trying to load the relative rectangle for {id}")
+        values = list(map(float, text.split(",")))
+        return RelativeRectangle(*values)
+    except Exception:
+        report_error(f"trying to load the relative rectangle for {id}")
         return None
-    values = list(map(float, text.split(",")))
-    return RelativeRectangle(*values)
 
 
 def store_relative_rectangle(id: str, rectangle: RelativeRectangle):
@@ -94,5 +93,5 @@ def store_relative_rectangle(id: str, rectangle: RelativeRectangle):
     )
     try:
         actions.user.stored_state_set_value(DIRECTORY_NAME, id, text)
-    except OSError as ex:
-        report_error(ex, f"trying to store the relative rectangle for {id}")
+    except OSError:
+        report_error(f"trying to store the relative rectangle for {id}")
