@@ -1,7 +1,7 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, clip, cron, fs, settings, ui
+from talon import Context, Module, actions, app, cron, fs, settings, ui
 
 from ..gui.gui import create_italic_text, open_gui
 
@@ -88,6 +88,7 @@ def find_matching_format_function(word_with_formatting, format_functions):
 
 WINDOW_TITLE = "Community Homophones Window"
 
+
 def raise_homophones(word_to_find_homophones_for, forced=False, selection=False):
     global active_word_list, force_raise, is_selection, target_window
 
@@ -145,7 +146,9 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
         return
 
     active_window = ui.active_window()
-    if not active_window or not (active_window.title == WINDOW_TITLE and active_window.app.name == "Talon"):
+    if not active_window or not (
+        active_window.title == WINDOW_TITLE and active_window.app.name == "Talon"
+    ):
         target_window = active_window
     ctx.tags = ["user.homophones_open"]
     gui.refresh()
