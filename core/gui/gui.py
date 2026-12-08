@@ -19,9 +19,9 @@ from talon.screen import Screen
 
 from .rectangle_storage import (
     RelativeRectangle,
+    compute_clamped_rectangle_coordinates,
     get_relative_rectangle,
     store_relative_rectangle,
-    compute_clamped_rectangle_coordinates,
 )
 
 mod = Module()
@@ -984,9 +984,7 @@ class GUI:
             cron.after("0ms", self._move_window_onto_screen)
 
     def _compute_translated_window_rectangle(self, x, y):
-        return Rect(
-            x, y, self._window.rect.width, self._window.rect.height
-        )
+        return Rect(x, y, self._window.rect.width, self._window.rect.height)
 
     def _move_window_onto_screen(self):
         screen_rect = self._get_screen().rect
@@ -998,8 +996,7 @@ class GUI:
             x = self._props.compute_absolute_x(screen_rect, self._window.rect.width)
             y = self._props.compute_absolute_y(screen_rect, self._window.rect.height)
         x, y = compute_clamped_rectangle_coordinates(
-            self._compute_translated_window_rectangle(x, y),
-            screen_rect
+            self._compute_translated_window_rectangle(x, y), screen_rect
         )
         self._window.rect = self._compute_translated_window_rectangle(x, y)
         self.refresh()
