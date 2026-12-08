@@ -21,6 +21,9 @@ from .rectangle_storage import (
     RelativeRectangle,
     get_relative_rectangle,
     store_relative_rectangle,
+    compute_clamped_rectangle_coordinates,
+)
+
 mod = Module()
 
 mod.setting(
@@ -756,6 +759,11 @@ class GUI:
             # do this in another thread to avoid freezing Talon
             cron.after("0ms", self._move_window_onto_screen)
 
+    def _compute_translated_window_rectangle(self, x, y):
+        return Rect(
+            x, y, self._window.rect.width, self._window.rect.height
+        )
+
     def _move_window_onto_screen(self):
         if self._stored_rect is not None:
             absolute_stored_rectangle = self._compute_absolute_stored_rectangle()
@@ -765,9 +773,11 @@ class GUI:
             screen_rect = self._get_screen().rect
             x = self._props.compute_absolute_x(screen_rect, self._window.rect.width)
             y = self._props.compute_absolute_y(screen_rect, self._window.rect.height)
-        self._window.rect = Rect(
-            x, y, self._window.rect.width, self._window.rect.height
-        )
+            x, y = compute_clamped_rectangle_coordinates(
+                self._compute_translated_window_rectangle(x, y),
+                screen_rect
+            )
+        self._window.rect = self._compute_translated_window_rectangle(x, y)
         self.refresh()
 
     def _apply_theme(self, ui: egui.Ui) -> None:
