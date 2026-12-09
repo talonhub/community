@@ -56,7 +56,7 @@ class ConfirmationState:
 confirmation = ConfirmationState()
 
 
-@open_gui(y=0)
+@open_gui(y=0, id="are you sure")
 async def gui(ui, ui_wrapper):
     ui_wrapper.title(confirmation.get_message())
     accept_command_text = create_italic_text("Yes I am sure")

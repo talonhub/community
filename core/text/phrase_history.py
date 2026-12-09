@@ -76,7 +76,7 @@ class Actions:
         gui.hide()
 
 
-@open_gui()
+@open_gui(id="recent list")
 async def gui(ui, ui_wrapper):
     ui_wrapper.title("Recent phrases")
     recent_repeat_description = ui_wrapper.concatenate_formatted_text(
