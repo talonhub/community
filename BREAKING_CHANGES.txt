@@ -8,6 +8,40 @@ submitted and the time they were reviewed and merged.
 
 ---
 * 2026-12-08 Deprecate Python list `user.python_docstring_fields` in favor of `user.code_restructured_text_field`.
+* 2026-11-23 Remove deprecated commands `drop down <number_small>` and `drop down up <number_small>` in favor of `choose <number_small>` and `choose up <number_small>`.
+* 2026-11-23 Remove a bunch of deprecated symbol commands to insert delimiter pairs:
+    `empty dub string` was removed in favor of `quad`.
+    `empty escaped (dub string | dub quotes)` was removed in favor of `escaped quad`.
+    `empty string` was removed in favor of `twin`.
+    `empty escaped string` was removed in favor of `escaped twin`.
+    `inside (parens | args)` was removed in favor of `round`.
+    `inside (squares | brackets | square brackets | list)` was removed in favor of `box`.
+    `inside (braces | curly brackets)` was removed in favor of `curly`.
+    `inside percent` was removed in favor of `percentages`.
+    `inside (quotes | string)` was removed in favor of `twin`.
+    `inside (double quotes | dub quotes)` was removed in favor of `quad`.
+    `inside (graves | back ticks)` was removed in favor of `skis`.
+    `angle that` was removed in favor of `diamond that`.
+    `(square | bracket | square bracket) that` was removed in favor of `box that`.
+    `(brace | curly bracket) that` was removed in favor of `curly that`.
+    `(parens | args) that` was removed in favor of `round that`.
+    `percent that` was removed in favor of `percentages that`.
+    `quote that` was removed in favor of `twin that`.
+    `(double quote | dub quote) that` was removed in favor of `quad that`.
+    `(grave | back tick) that` was removed in favor of `skis that`,
+* 2026-11-17 Deprecate `state import` in favor of `snip import`
+* 2026-11-16 Deprecate Python commands `state (def | deaf | deft)`, `state except`, `state raise`, `state past` in favor of `put (deaf | define)`, `put except`, `put raise`, `put pass`.
+* 2026-11-13 Deprecate Java `state var` command in favor of the keyword command `put var`.
+* 2026-11-11 Deprecate Elixir commands `state def`, `state defp`, `state if`, `state else`, `state case`, `state rescue`, `state after`, `state end` in favor of the keyword commands `put def`, `put def p`, `put if`, `put else`, `put case`, `put rescue`, `put after`, `put end`.
+* 2026-11-10 Deprecate Ruby `dock string` command in favor of `dock comment`.
+* 2026-11-10 Deprecate capture `user.vimscript_functions` in favor of `user.code_common_function`.
+* 2026-11-10 Deprecate `state {user.scala_keyword}` and `state {user.scala_modifier}` commands in favor `(keyword | put) (<user.code_keyword>+)`.
+* 2026-11-10 Deprecate `user.scala_keyword` and `user.scala_modifier` lists in favor of the `user.code_keyword` list.
+* 2026-11-09 Deprecate Ruby commands `state end`, `state begin`, `state rescue`, `state module` in favor of `put end`, `put begin`, `put rescue`, `put module`.
+* 2026-11-06 Remove deprecated Javascript commands `state map`, `state filter`, `state reduce` in favor of `dot map`, `dot filter`, `dot reduce`.
+* 2026-10-26 List `user.code_macros` as defined by the Rust language support has been removed. Use the `user.code_macro_like` list and capture instead.
+* 2026-10-23 Rust macros are no longer part of list `user.code_common_function` due to further generalization of macro-like syntax.
+* 2026-10-19 Deprecate rust-specific macro actions in favor of the new macro-like implementation in `macro_like.py` and `macro_like.talon`; see those files and PR #2381 for more info.
 * 2026-10-08 Deprecate r programming language command `^function define <user.text>$` in favor of the `funky <user.text>` command associated with the `user.code_functions` tag.
 * 2026-08-20 `snip block comment` now inserts a multiline comment. Use `snip inline comment` for the old behavior of inserting an inline comment.
 * 2026-08-30 Tmux shell commands are now considered UNIX utilities and need to be enabled with the user.unix_utilities tag.
