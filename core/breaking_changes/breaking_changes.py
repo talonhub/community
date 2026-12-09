@@ -4,9 +4,10 @@
 
 import pathlib
 
-from talon import Context, Module, actions
+from talon import Module, actions
 
 mod = Module()
+
 
 @mod.action_class
 class Actions:
@@ -20,4 +21,3 @@ class Actions:
         """Opens the breaking changes file"""
         path = actions.user.breaking_changes_path()
         actions.user.edit_text_file(path)
-
