@@ -3,6 +3,7 @@
 This folder contains `edit_settings.talon`, which has a command to open various [settings](https://github.com/talonhub/community?tab=readme-ov-file#settings) files. As an overview of what commands the subfolders contain:
 
 - `abbreviate` has a command for the use of abbreviations
+- `breaking_changes` supports opening the breaking changes file and getting its path.
 - `app_switcher` does not have commands but has the implementation of functions that allow for switching between applications
 - `command_client` has the client code for communicating with the VSCode command server
 - `contacts` has captures for inserting contact information including name and email.
