@@ -913,7 +913,7 @@ class GUI:
     def _compute_absolute_stored_rectangle(self):
         """Convert the stored relative rectangle to an absolute rectangle on the current screen"""
         screen = self._get_screen()
-        return self._stored_rect.compute_absolute_rectangle(screen)
+        return self._stored_rect.compute_absolute_rectangle(screen.rect)
 
     def _move_window_offscreen(self):
         self._offscreen_render_count = 0
