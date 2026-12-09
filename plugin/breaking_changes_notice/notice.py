@@ -1,8 +1,4 @@
 # notifies the user if the breaking changes document has updated
-# this expects the breaking changes document to be two directory levels above the current one
-# if the breaking changes file is moved or renamed, update the compute_breaking_changes_path_from_current_directory function
-
-import pathlib
 
 from talon import Context, Module, actions, app, fs
 
@@ -36,7 +32,7 @@ async def notice_gui(ui, ui_wrapper):
 
 def on_ready():
     show_breaking_changes_message_if_needed()
-    fs.watch(compute_breaking_changes_path(), on_breaking_changes_file_change)
+    fs.watch(actions.user.breaking_changes_path(), on_breaking_changes_file_change)
 
 
 def on_breaking_changes_file_change(path, flags):
@@ -83,7 +79,7 @@ def should_not_show_breaking_changes_notice():
 
 def get_current_breaking_changes_file_size():
     """Gets the current size of the breaking changes file"""
-    breaking_changes_path = compute_breaking_changes_path_from_current_directory()
+    breaking_changes_path = actions.user.breaking_changes_path()
     stats = breaking_changes_path.stat()
     return stats.st_size
 
@@ -116,17 +112,6 @@ def save_breaking_changes_file_size(file_name, size):
     )
 
 
-def compute_breaking_changes_path():
-    return compute_breaking_changes_path_from_current_directory()
-
-
-def compute_breaking_changes_path_from_current_directory():
-    """Compute the path to the breaking changes file"""
-    current_directory = pathlib.Path(__file__).parent
-    grandparent = current_directory.parent.parent
-    return grandparent / "BREAKING_CHANGES.txt"
-
-
 mod = Module()
 
 mod.tag(
@@ -151,7 +136,7 @@ class Actions:
 
     def breaking_changes_open():
         """Opens the breaking changes file"""
-        path = compute_breaking_changes_path()
+        path = actions.user.breaking_changes_path()
         actions.user.edit_text_file(path)
 
 
