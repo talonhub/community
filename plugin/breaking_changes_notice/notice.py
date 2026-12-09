@@ -134,10 +134,4 @@ class Actions:
             STORED_STATE_SUBDIRECTORY_NAME, DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME
         )
 
-    def breaking_changes_open():
-        """Opens the breaking changes file"""
-        path = actions.user.get_breaking_changes_path()
-        actions.user.edit_text_file(path)
-
-
 app.register("ready", on_ready)
