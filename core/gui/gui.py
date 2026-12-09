@@ -865,6 +865,7 @@ class GUI:
         self._stored_rect = None
         self._refresh_period = refresh_period
         self._refresh_job = None
+        self._offscreen_render_job = None
         self._last_height_taken = None
         self._previous_height_taken = None
         self._offscreen_render_count = None
@@ -928,6 +929,12 @@ class GUI:
             cron.cancel(self._refresh_job)
             self._refresh_job = None
 
+    def _cancel_offscreen_render(self):
+        if self._offscreen_render_job:
+            cron.cancel(self._offscreen_render_job)
+        self._offscreen_render_count = None
+        self._offscreen_render_job = None
+
     def hide(self):
         if self._window is None:
             return
@@ -944,6 +951,7 @@ class GUI:
         if self.tag:
             self.context.tags = []
 
+        self._cancel_offscreen_render()
         self._cancel_refresh_job()
         self._window = None
         if self._on_close:
@@ -980,10 +988,10 @@ class GUI:
         self._offscreen_render_count += 1
         if self._offscreen_render_count < 3:
             # do this in another thread to avoid freezing Talon
-            cron.after("0ms", self.refresh)
+            self._offscreen_render_job = cron.after("0ms", self.refresh)
         elif self._offscreen_render_count == 3:
             # do this in another thread to avoid freezing Talon
-            cron.after("0ms", self._move_window_onto_screen)
+            self._offscreen_render_job = cron.after("0ms", self._move_window_onto_screen)
 
     def _compute_translated_window_rectangle(self, x, y):
         return Rect(x, y, self._window.rect.width, self._window.rect.height)
@@ -1002,6 +1010,7 @@ class GUI:
         )
         self._window.rect = self._compute_translated_window_rectangle(x, y)
         self._offscreen_render_count = None
+        self._offscreen_render_job = None
         self.refresh()
 
     def _apply_theme(self, ui: egui.Ui) -> None:
