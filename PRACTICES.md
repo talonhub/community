@@ -6,8 +6,10 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 
 ## Table of Contents
 
+- [Directory Structure](#directory-structure)
 - [Breaking Changes](#breaking-changes)
 - [Useless/Unused Code](#uselessunused-code)
+- [Text Insertion Practices](#text-insertion-practices)
 - [When to Use Snippets](#when-to-use-snippets)
 - [Code Simplicity](#code-simplicity)
 - [Supporting Multiple Operating Systems](#supporting-multiple-operating-systems)
@@ -16,6 +18,19 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [Sleep Practices](#sleep-practices)
 - [GUI Practices](#gui-practices)
 - [Naming Practices](#naming-practices)
+- [Testing Practices](#testing)
+
+## Directory Structure
+
+- `core` contains dependencies required by other parts of Community and essential features.
+- `apps` contains application-specific functionality. Each subdirectory is for a different application. Commands intended to be used by multiple applications with certain properties typically reside in `tags`.
+- `tags` contains general commands requiring context-specific implementations. Each subdirectory defines a command set associated with a Talon tag. A relevant application or context can use one of these command sets by activating its tag and implementing the associated Talon constructs. See [Generalizing Commands](#generalizing-commands) for more information.
+- `plugin` contains self-contained features. Deleting any of its subdirectories will not affect the rest of Community.
+- `lang` contains programming language commands. `lang/tags` provides functionality used by multiple languages while the other subdirectories each support a specific language.
+- `test` contains unit tests run automatically on pull requests through GitHub Actions. Because of licensing restrictions, these tests cannot run Talon, so they can only test pure Python and some mocked Talon constructs.
+- `migration_helpers` contains utilities for helping users migrate from older versions.
+
+Most of these directories have a README.md file providing more information.
 
 ## Breaking Changes
 
@@ -31,7 +46,17 @@ We do not leave useless code in Community. This includes commented out code, cod
 
 Defining actions on a tag we do not activate is fine if we advertise to the user that activating that tag will enable some optional functionality.
 
-## When to Use Snippets
+## Text Insertion Practices
+
+| Action                                                                         | Description                                                                                                               | When to use it                                                                                                         |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `insert(text: str)`                                                            | Types or pastes text depending on the `user.paste_to_insert_threshold` setting                                            | Standard text insertion                                                                                                |
+| `user.paste(text: str)`                                                        | Pastes text without changing the clipboard                                                                                | You need to insert long text, insert copied text, or use application-specific behavior that requires pasting           |
+| `user.type_text(text: str)`                                                    | Types the text                                                                                                            | You need the text to be typed and not pasted                                                                           |
+| `user.insert_between(before: str, after: str)`                                 | Insert `before + after`, leaving cursor between `before` and `after`. Not entirely reliable if `after` contains newlines. | You want to leave the cursor before part of the text that has no newlines and you do not need another insertion action |
+| `user.insert_snippet_by_name(name: str, substitutions: dict[str, str] = None)` | Programmatically inserts a snippet                                                                                        | See [When to Use Snippets](#when-to-use-snippets)                                                                      |
+
+### When to Use Snippets
 
 A snippet inserts text with placeholders so the user can use a command to go to the next placeholder. Consider using a snippet in the following situations:
 
@@ -132,18 +157,64 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 
 - Please add a screenshot showing GUI changes to the PR description to make review easier.
 - Manually activate a `tag` if you want a context to match whether a GUI element is visible.
+- Try to avoid having multiple spoken forms for the same button. If you must, show alternatives using TalonScript syntax (e.g. `(foo | bar) [baz]`).
 
 ### imgui Practices
 
+- Community will stop using imgui except for version incompatibility warnings for old Talon versions because imgui is deprecated in favour of egui. imgui practices are preserved to support maintenance.
 - Keep operations in an imgui drawing function (decorated by `imgui.open`) efficient and limited because the imgui framework will frequently and repeatedly call the function. For example, cache displayed information in a global variable.
 - Create a button and voice command for closing each imgui window.
 - For each option in a list of options, provide a button and voice command. Either make the buttons show the exact spoken forms for selecting the corresponding options or explain the spoken forms elsewhere in the UI.
-- Keep the "new user message" description consistent with new UI. Update the description if you have a good reason to not follow the patterns it documents.
 - If your imgui window is too tall for some screens, consider using pagination buttons like the help system.
-- Try to avoid having multiple spoken forms for the same button. If you must, show alternatives using TalonScript syntax (e.g. `(foo | bar) [baz]`).
+
+### egui Practices
+
+#### Code Style
+
+- Use the reusable code in [gui.py](./core/gui/gui.py) — especially for window management.
+- In identifiers and code comments, use the word render in place of other words like draw and display.
+
+#### Layout
+
+- For each option in a list of options, provide a button and voice command. Either make the buttons show the exact spoken forms for selecting the corresponding options in italics or explain the spoken forms elsewhere in the window.
+- If your egui window is too tall for some screens, consider using an egui table or scroll area. Ensure that users can scroll these scrollable containers through voice commands and mouse.
+- Create a button and voice command for closing each egui window. Each egui window should include at least one button that renders the close command's spoken form.
+
+#### Format
+
+- Always and only use italics for voice command spoken forms.
+- Use the [gui.py](./core/gui/gui.py) render_key method for rendering key command keys.
+
+#### Consistency
+
+- Keep the "new user message" description consistent with egui windows. Update the description if you have a good reason to not follow the patterns it documents.
 
 ## Naming Practices
 
 - Use singular form instead of plural form for a Talon list or capture name. Example: Our code keywords list is called `user.code_keyword` and not `user.code_keywords`.
 - The name of a capture returning the string representation of a number should end with `_string`. If the capture converts the result of another capture to a string, the name should start with the name of the input capture.
 - The name of a programming-related tag, action, list, or capture that will be used by multiple languages should start with `code_`. If it is intended to be used by a single language, and other languages are unlikely to use it, the name can instead start with the language name.
+
+## Testing
+
+### Automated Testing
+
+Our automated testing is currently limited to pure Python and some mocked Talon constructs [as explained in the project README](README.md#automated-tests). You can run these tests locally with [pytest](https://pytest.org), and the GitHub Action Runner automatically runs them on PRs.
+
+- Put automated tests for Python code in the [test directory](./test/).
+- Wrap testing logic with `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
+- Implement unit tests using [pytest](https://pytest.org).
+
+Example tests: [test_dictation.py](test/test_dictation.py).
+
+If you want to run the test suite locally, you just need to install the `pytest` Python package in to a non-Talon Python runtime you want to use for tests (i.e. don't install in the `~/.talon/.venv directory`). You can then just run the `pytest` command from the repository root to execute all the tests.
+
+### Practices to Consider
+
+Apply the practices from this list that seem appropriate for the complexity and scope of your PR.
+
+- Test critical changes in your own daily Talon use.
+- Write automated tests for complex pure-Python code.
+- If your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
+- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
+- If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults.

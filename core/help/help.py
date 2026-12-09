@@ -14,7 +14,6 @@ from ...core.gui.gui import (
     create_bold_text,
     create_italic_text,
     open_gui,
-    pad_title_for_two_column_rows,
 )
 
 mod = Module()
@@ -72,6 +71,18 @@ current_list_page = 1
 page_scroller: PageScroller | None = None
 # this is being used for the egui migrated guis
 current_gui = None
+minimum_column_sizes = None
+
+
+def update_minimum_column_sizes(table: Table, ui_wrapper):
+    global minimum_column_sizes
+    old = minimum_column_sizes
+    minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
+    # if the width changes, then auto size again
+    # the last attempt at having the GUI internally auto size on encountering a width change failed
+    if old != minimum_column_sizes and current_gui:
+        current_gui.auto_size_next_frame()
+    return minimum_column_sizes
 
 
 def update_title():
@@ -88,23 +99,33 @@ def update_title():
             update_operators_text()
 
 
-@imgui.open(y=0)
-def gui_formatters(gui: imgui.GUI):
+@open_gui(y=0)
+async def gui_formatters(ui, ui_wrapper):
     global formatters_words
     if formatters_reformat:
-        gui.text("re-formatters help")
+        ui_wrapper.title("re-formatters help")
     else:
-        gui.text("formatters help")
-    gui.line()
+        ui_wrapper.title("formatters help")
 
-    for key, val in formatters_words.items():
-        gui.text(f"{val}: {key}")
+    row_size = ui_wrapper.get_label_row_size()
+    column_titles = ["Spoken Form", "Example"]
+    table = Table(column_titles, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
+    table.add_text_rows(list(formatters_words.items()))
+    minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
 
-    gui.spacer()
-    gui.text("* prose formatter")
-    gui.spacer()
-    if gui.button("Help close"):
-        gui_formatters.hide()
+    if table.has_rows():
+        await ui_wrapper.render_table(
+            table,
+            row_height=row_size,
+            id_salt="help_list",
+            minimum_column_sizes=minimum_column_sizes,
+            minimum_width=ui_wrapper.get_remaining_width_excluding_margin(),
+        )
+
+    ui_wrapper.spacing()
+    ui.label("* prose formatter")
+    ui_wrapper.spacing()
+    add_help_close_button(ui_wrapper)
 
 
 OPERATORS_MAX_COLUMN_LENGTH = 40
@@ -163,7 +184,7 @@ def update_operators_text():
         names_with_prefix = _compute_operator_list_names_with_prefixes()
 
         # Fill in the table by iterating over the operator lists
-        table = Table(OPERATORS_MAX_COLUMN_LENGTH)
+        table = Table([""] * 2, OPERATORS_MAX_COLUMN_LENGTH)
         has_operator_without_text_implementation = False
         for name, prefix in names_with_prefix:
             operators_list = actions.user.talon_get_active_registry_list(
@@ -211,15 +232,10 @@ def add_page_navigation_buttons(ui_wrapper, scroller):
 @open_gui(y=0, refresh_period="500ms")
 async def gui_operators(ui, ui_wrapper):
     global operators_text
-    # use horizontal layout to prevent wrapping
-    async with ui.horizontal():
-        title = "Help: Operators"
-        if operators_text:
-            # add padding so the auto sizing creates enough width
-            title = pad_title_for_two_column_rows(title, OPERATORS_MAX_COLUMN_LENGTH)
-        ui_wrapper.header(title)
+    title = "Help: Operators"
+    ui_wrapper.header(title)
 
-    if operators_text is None:
+    if operators_text is None or not operators_text.has_rows():
         ui.separator()
         ui.label(
             "There is no active programming language when you opened this menu\nor the language does not have operator support."
@@ -229,14 +245,16 @@ async def gui_operators(ui, ui_wrapper):
         maximum_height = compute_table_height(
             row_size, ui_wrapper.get_item_spacing(), page_scroller.page_size
         )
+        minimum_column_sizes = update_minimum_column_sizes(operators_text, ui_wrapper)
 
         await ui_wrapper.render_table(
-            headers=["", ""],
-            table=operators_text,
+            table_info=operators_text,
             maximum_height=maximum_height,
             row_height=row_size,
             id_salt="help_operators",
             scroller=page_scroller,
+            minimum_column_sizes=minimum_column_sizes,
+            minimum_width=ui_wrapper.get_remaining_width_excluding_margin(),
         )
 
     ui_wrapper.spacing()
@@ -710,7 +728,7 @@ def hide_all_help_guis():
     gui_operators.hide()
 
 
-MAX_COLUMN_LENGTH_FOR_HELP_LIST = 20
+MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
 LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
 
@@ -727,8 +745,6 @@ async def gui_list_help(ui, ui_wrapper):
 
     # show list name and description for the title
     title = f"List: {selected_list}"
-    # use the title to claim enough width: add enough padding to show columns with the maximum length
-    title = pad_title_for_two_column_rows(title, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
 
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
     if (desc := registry.decls.lists[selected_list].desc) is not None:
@@ -748,19 +764,22 @@ async def gui_list_help(ui, ui_wrapper):
 
     # get the list
     talon_list = actions.user.talon_get_active_registry_list(selected_list)
-    table = Table(MAX_COLUMN_LENGTH_FOR_HELP_LIST)
+    headers = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
+    table = Table(headers, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
     table.add_text_rows(list(talon_list.items()))
+    minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
 
     # show the rows in a table
     if table.has_rows():
         headers = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
         await ui_wrapper.render_table(
-            headers,
             table,
             maximum_height=maximum_height,
             row_height=row_size,
             id_salt="help_list",
             scroller=page_scroller,
+            minimum_column_sizes=minimum_column_sizes,
+            minimum_width=ui_wrapper.get_remaining_width_excluding_margin(),
         )
 
     ui_wrapper.spacing()
@@ -790,10 +809,11 @@ class Actions:
     def help_formatters(ab: dict, reformat: bool):
         """Provides the list of formatter keywords"""
         # what you say is stored as a trigger
-        global formatters_words, formatters_reformat
+        global formatters_words, formatters_reformat, current_gui
         formatters_words = ab
         formatters_reformat = reformat
         reset()
+        current_gui = gui_formatters
         hide_all_help_guis()
         gui_formatters.show()
         register_events(False)
