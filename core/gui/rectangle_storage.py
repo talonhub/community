@@ -12,10 +12,10 @@ def compute_clamped_rectangle_coordinates(rect: Rect, input_screen_rect: Rect):
     rect_y = rect.y
 
     # clamp rectangle coordinates to the screen
-    rect_x = max(input_screen_rect.x, rect_x)
     rect_x = min(input_screen_rect.x + input_screen_rect.width - rect.width, rect_x)
-    rect_y = max(input_screen_rect.y, rect_y)
+    rect_x = max(input_screen_rect.x, rect_x)
     rect_y = min(input_screen_rect.y + input_screen_rect.height - rect.height, rect_y)
+    rect_y = max(input_screen_rect.y, rect_y)
 
     return rect_x, rect_y
 
