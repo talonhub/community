@@ -16,6 +16,8 @@ ctx.matches = r"""
 code.language: python
 """
 
+# python_docstring_fields list is deprecated as of 2026-12-08
+
 """a set of fields used in python docstrings that will follow the
 reStructuredText format"""
 docstring_fields = {
@@ -33,8 +35,13 @@ docstring_fields = {
     "todo": ".. todo:: ",
 }
 
-mod.list("python_docstring_fields", desc="python docstring fields")
+mod.list(
+    "python_docstring_fields",
+    desc="python docstring fields (deprecated 2026-12-08 in favor of user.code_restructured_text_field)",
+)
 ctx.lists["user.python_docstring_fields"] = docstring_fields
+
+# end of deprecated section
 
 exception_list = [
     "BaseException",
