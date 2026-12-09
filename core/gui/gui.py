@@ -944,7 +944,6 @@ class GUI:
             cron.after("1ms", self.hide)
             return
 
-        self._update_stored_rectangle()
         self._window.close()
 
     def _on_hide_cleanup(self):
@@ -982,6 +981,21 @@ class GUI:
         )
         if self._offscreen_render_count is not None:
             self._handle_offscreen_render()
+        else:
+            cron.after("0ms", self._handle_successful_onscreen_render)
+
+    def _handle_successful_onscreen_render(self):
+        if not self._window:
+            return
+
+        try:
+            rectangle = self._window.rect
+        except RuntimeError:
+            # a runtime error occurs the frame this is closed
+            return
+        relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
+        if relative_rectangle != self._stored_rect:
+            self._update_stored_rectangle()
 
     def _handle_offscreen_render(self):
         """The window might get moved offscreen so it can be sized correctly before the user sees it. Make sure the window gets refreshed enough frames for proper auto sizing and then move it onto the screen"""
