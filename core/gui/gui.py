@@ -991,7 +991,9 @@ class GUI:
             self._offscreen_render_job = cron.after("0ms", self.refresh)
         elif self._offscreen_render_count == 3:
             # do this in another thread to avoid freezing Talon
-            self._offscreen_render_job = cron.after("0ms", self._move_window_onto_screen)
+            self._offscreen_render_job = cron.after(
+                "0ms", self._move_window_onto_screen
+            )
 
     def _compute_translated_window_rectangle(self, x, y):
         return Rect(x, y, self._window.rect.width, self._window.rect.height)
