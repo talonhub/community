@@ -32,7 +32,7 @@ async def notice_gui(ui, ui_wrapper):
 
 def on_ready():
     show_breaking_changes_message_if_needed()
-    fs.watch(actions.user.breaking_changes_path(), on_breaking_changes_file_change)
+    fs.watch(actions.user.get_breaking_changes_path(), on_breaking_changes_file_change)
 
 
 def on_breaking_changes_file_change(path, flags):
@@ -79,8 +79,8 @@ def should_not_show_breaking_changes_notice():
 
 def get_current_breaking_changes_file_size():
     """Gets the current size of the breaking changes file"""
-    breaking_changes_path = actions.user.breaking_changes_path()
-    stats = breaking_changes_path.stat()
+    get_breaking_changes_path = actions.user.get_breaking_changes_path()
+    stats = get_breaking_changes_path.stat()
     return stats.st_size
 
 
@@ -136,7 +136,7 @@ class Actions:
 
     def breaking_changes_open():
         """Opens the breaking changes file"""
-        path = actions.user.breaking_changes_path()
+        path = actions.user.get_breaking_changes_path()
         actions.user.edit_text_file(path)
 
 
