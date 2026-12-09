@@ -35,7 +35,10 @@ docstring_fields = {
     "todo": ".. todo:: ",
 }
 
-mod.list("python_docstring_fields", desc="python docstring fields (deprecated 2026-12-08 in favor of user.code_restructured_text_field)")
+mod.list(
+    "python_docstring_fields",
+    desc="python docstring fields (deprecated 2026-12-08 in favor of user.code_restructured_text_field)",
+)
 ctx.lists["user.python_docstring_fields"] = docstring_fields
 
 # end of deprecated section
