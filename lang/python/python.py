@@ -16,10 +16,29 @@ ctx.matches = r"""
 code.language: python
 """
 
-mod.list(
-    "python_docstring_fields",
-    desc="python docstring fields that will follow the reStructuredText format",
-)
+# python_docstring_fields list is deprecated as of 2026-12-08
+
+"""a set of fields used in python docstrings that will follow the
+reStructuredText format"""
+docstring_fields = {
+    "class": ":class:",
+    "function": ":func:",
+    "parameter": ":param:",
+    "raise": ":raise:",
+    "returns": ":return:",
+    "type": ":type:",
+    "return type": ":rtype:",
+    # these are sphinx-specific
+    "see also": ".. seealso:: ",
+    "notes": ".. notes:: ",
+    "warning": ".. warning:: ",
+    "todo": ".. todo:: ",
+}
+
+mod.list("python_docstring_fields", desc="python docstring fields (deprecated 2026-12-08 in favor of user.code_restructured_text_field)")
+ctx.lists["user.python_docstring_fields"] = docstring_fields
+
+# end of deprecated section
 
 exception_list = [
     "BaseException",
