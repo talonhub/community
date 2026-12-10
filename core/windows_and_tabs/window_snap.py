@@ -220,7 +220,9 @@ def _is_switchable_window_for_snap(window: ui.Window) -> bool:
 
 def _recent_windows():
     """Return switchable windows in ui.windows() order, preferring the active window first."""
-    windows = [window for window in ui.windows() if _is_switchable_window_for_snap(window)]
+    windows = [
+        window for window in ui.windows() if _is_switchable_window_for_snap(window)
+    ]
     active_window = ui.active_window()
     if active_window in windows:
         windows.remove(active_window)
