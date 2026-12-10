@@ -10,6 +10,8 @@ from typing import Optional
 from talon import Context, Module, actions, app, registry, settings, ui
 from talon.ui import Window
 
+from .windows_and_tabs import is_window_valid
+
 mod = Module()
 mod.list(
     "window_snap_positions",
@@ -30,6 +32,20 @@ mod.setting(
   "size aware": Preserve position relative to the screen, but keep absolute size the same, except if window is full-height or -width, keep it so.
 """,
 )
+
+_WINDOWS_EXCLUDED_APP_NAMES = {
+    "LockApp.exe",
+    "SearchHost.exe",
+    "Talon",
+    "TextInputHost.exe",
+    "Windows Start Experience Host",
+}
+_WINDOWS_EXCLUDED_WINDOW_TITLES = {
+    "Jump List for Access",
+    "Search",
+    "Start",
+    "Windows Default Lock Screen",
+}
 
 
 def _set_window_pos(window, x, y, width, height):
@@ -190,6 +206,127 @@ def _move_to_screen(
         window.maximized = True
 
 
+def _is_switchable_window_for_snap(window: ui.Window) -> bool:
+    if not is_window_valid(window):
+        return False
+    if app.platform != "windows":
+        return True
+
+    return (
+        window.app.name not in _WINDOWS_EXCLUDED_APP_NAMES
+        and window.title not in _WINDOWS_EXCLUDED_WINDOW_TITLES
+    )
+
+
+def _recent_windows():
+    """Return switchable windows in ui.windows() order, preferring the active window first."""
+    windows = [
+        window for window in ui.windows() if _is_switchable_window_for_snap(window)
+    ]
+    active_window = ui.active_window()
+    if active_window in windows:
+        windows.remove(active_window)
+        windows.insert(0, active_window)
+    return windows
+
+
+def _debug_window_order() -> None:
+    """Print Talon's returned window order and valid-window filter output."""
+
+    def describe(window):
+        if window is None:
+            return "<no active window>"
+        try:
+            rect = window.rect
+            bounds = f"({rect.left}, {rect.top}, {rect.width}, {rect.height})"
+        except Exception as error:
+            bounds = f"<unavailable: {error}>"
+        try:
+            screen = str(window.screen)
+        except Exception as error:
+            screen = f"<unavailable: {error}>"
+        try:
+            app_name = window.app.name
+        except Exception as error:
+            app_name = f"<unavailable: {error}>"
+        try:
+            pid = window.app.pid
+        except Exception:
+            pid = "?"
+        try:
+            valid = is_window_valid(window)
+        except Exception as error:
+            valid = f"<error: {error}>"
+        return (
+            f"id={window.id} pid={pid} app={app_name!r} "
+            f"title={window.title!r} valid={valid} screen={screen} rect={bounds}"
+        )
+
+    windows = list(ui.windows(hidden=False))
+    print("\n========== WINDOW ORDER DIAGNOSTIC ==========")
+    print(f"Active window: {describe(ui.active_window())}")
+    print(f"ui.windows(hidden=False): {len(windows)} window(s), in returned order")
+    for index, window in enumerate(windows):
+        print(f"TALON {index:02d}: {describe(window)}")
+
+    valid_windows = [window for window in windows if is_window_valid(window)]
+    print(f"\nTALON VALID FILTER: {len(valid_windows)} window(s)")
+    for index, window in enumerate(valid_windows):
+        print(
+            f"VALID {index:02d}: id={window.id} title={window.title!r} app={window.app.name!r}"
+        )
+    switchable_windows = [
+        window for window in windows if _is_switchable_window_for_snap(window)
+    ]
+    print(f"\nSNAP SWITCHABLE FILTER: {len(switchable_windows)} window(s)")
+    for index, window in enumerate(switchable_windows):
+        print(
+            f"SWITCHABLE {index:02d}: id={window.id} title={window.title!r} app={window.app.name!r}"
+        )
+    print("========== END WINDOW ORDER DIAGNOSTIC ==========\n")
+
+
+def _move_windows(
+    count: int, offset: Optional[int] = None, screen_number: Optional[int] = None
+) -> None:
+    """Move recent valid windows to another screen."""
+    print(f"Moving {count} window(s) to screen {screen_number} with offset {offset}")
+    if count < 1:
+        return
+
+    windows = _recent_windows()
+    moved_window_ids = set()
+
+    print(f"Found {len(windows)} eligible window(s) in ui.windows() order")
+    for window in windows[:count]:
+        moved_window_ids.add(window.id)
+        print(
+            f"Moving window id={window.id}, title={window.title!r}, "
+            f"app={window.app.name!r}, screen={window.screen} "
+            f"to screen {screen_number} with offset {offset}"
+        )
+        _move_to_screen(window, offset=offset, screen_number=screen_number)
+
+    for _ in range(max(0, count - len(moved_window_ids))):
+        actions.sleep("60ms")
+        actions.user.switcher_focus_last()
+        actions.sleep("60ms")
+
+        fallback_window = ui.active_window()
+        if not _is_switchable_window_for_snap(fallback_window):
+            continue
+        if fallback_window.id in moved_window_ids:
+            continue
+
+        moved_window_ids.add(fallback_window.id)
+        print(
+            f"Fallback moving window id={fallback_window.id}, title={fallback_window.title!r}, "
+            f"app={fallback_window.app.name!r}, screen={fallback_window.screen} "
+            f"to screen {screen_number} with offset {offset}"
+        )
+        _move_to_screen(fallback_window, offset=offset, screen_number=screen_number)
+
+
 def _snap_window_helper(window, pos):
     screen = window.screen.visible_rect
 
@@ -290,6 +427,10 @@ ctx.lists["user.window_snap_positions"] = _snap_positions.keys()
 
 @mod.action_class
 class Actions:
+    def debug_window_order(self) -> None:
+        """Log Talon's returned window order and valid-window filter output."""
+        _debug_window_order()
+
     def snap_window(
         position: RelativeScreenPos, window: Optional[Window] = None
     ) -> None:
@@ -321,17 +462,26 @@ class Actions:
             else:
                 raise KeyError(position_name)
 
-    def move_window_next_screen() -> None:
-        """Move the active window to a specific screen."""
-        _move_to_screen(ui.active_window(), offset=1)
+    def move_window_next_screen(count: int = 1) -> None:
+        """Move the most recently used window(s) to the next screen."""
+        _move_windows(count, offset=1)
 
-    def move_window_previous_screen() -> None:
-        """Move the active window to the previous screen."""
-        _move_to_screen(ui.active_window(), offset=-1)
+    def move_window_previous_screen(count: int = 1) -> None:
+        """Move the most recently used window(s) to the previous screen."""
+        print(f"Moving {count} window(s) to the previous screen")
+        _move_windows(count, offset=-1)
 
-    def move_window_to_screen(screen_number: int) -> None:
-        """Move the active window leftward by one."""
-        _move_to_screen(ui.active_window(), screen_number=screen_number)
+    def move_windows(screen_number: int, count: int) -> None:
+        """Move the specified number of most recently used windows to a screen."""
+        print(f"Moving {count} window(s) to screen {screen_number}")
+        _move_windows(count, screen_number=screen_number)
+
+    def move_window_to_screen(screen_number: int, count: Optional[int] = None) -> None:
+        """Move the active window, or the specified number of recent windows, to a screen."""
+        if count is None:
+            _move_to_screen(ui.active_window(), screen_number=screen_number)
+        else:
+            _move_windows(count, screen_number=screen_number)
 
     def snap_app(app_name: str, position: RelativeScreenPos):
         """Snap a specific application to another screen."""
