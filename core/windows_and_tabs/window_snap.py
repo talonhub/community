@@ -33,6 +33,20 @@ mod.setting(
 """,
 )
 
+_WINDOWS_EXCLUDED_APP_NAMES = {
+    "LockApp.exe",
+    "SearchHost.exe",
+    "Talon",
+    "TextInputHost.exe",
+    "Windows Start Experience Host",
+}
+_WINDOWS_EXCLUDED_WINDOW_TITLES = {
+    "Jump List for Access",
+    "Search",
+    "Start",
+    "Windows Default Lock Screen",
+}
+
 
 def _set_window_pos(window, x, y, width, height):
     """Helper to set the window position."""
@@ -192,77 +206,30 @@ def _move_to_screen(
         window.maximized = True
 
 
-def _windows_in_z_order():
-    """Return Talon windows in native Windows z-order.
-
-    Talon's ui.windows() collection is not ordered by z-order on Windows.
-    Match native HWNDs back to Talon Window objects using Window.id.
-    """
+def _is_switchable_window_for_snap(window: ui.Window) -> bool:
+    if not is_window_valid(window):
+        return False
     if app.platform != "windows":
-        return [window for window in ui.windows() if is_window_valid(window)]
+        return True
 
-    import ctypes
+    return (
+        window.app.name not in _WINDOWS_EXCLUDED_APP_NAMES
+        and window.title not in _WINDOWS_EXCLUDED_WINDOW_TITLES
+    )
 
-    user32 = ctypes.windll.user32
-    get_top_window = user32.GetTopWindow
-    get_top_window.argtypes = [ctypes.c_void_p]
-    get_top_window.restype = ctypes.c_void_p
 
-    get_window = user32.GetWindow
-    get_window.argtypes = [ctypes.c_void_p, ctypes.c_uint]
-    get_window.restype = ctypes.c_void_p
-    is_window_visible = user32.IsWindowVisible
-    is_window_visible.argtypes = [ctypes.c_void_p]
-    is_window_visible.restype = ctypes.c_bool
-
-    get_window_long = getattr(user32, "GetWindowLongPtrW", user32.GetWindowLongW)
-    get_window_long.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    get_window_long.restype = ctypes.c_ssize_t
-
-    gw_hwndnext = 2
-    gwl_exstyle = -20
-    ws_ex_toolwindow = 0x00000080
-    excluded_apps = {
-        "Talon",
-        "TextInputHost.exe",
-        "SearchHost.exe",
-        "Windows Start Experience Host",
-    }
-
-    talon_windows = {
-        int(window.id): window for window in ui.windows() if is_window_valid(window)
-    }
-
-    ordered = []
-    hwnd = get_top_window(None)
-    visited = set()
-
-    while hwnd:
-        hwnd_value = int(hwnd)
-        if hwnd_value in visited:
-            break
-        visited.add(hwnd_value)
-
-        window = talon_windows.get(hwnd_value)
-        if (
-            window is not None
-            and is_window_visible(hwnd)
-            and not (get_window_long(hwnd, gwl_exstyle) & ws_ex_toolwindow)
-            and window.app.name not in excluded_apps
-        ):
-            ordered.append(window)
-
-        hwnd = get_window(hwnd, gw_hwndnext)
-
-    return ordered
+def _recent_windows():
+    """Return switchable windows in ui.windows() order, preferring the active window first."""
+    windows = [window for window in ui.windows() if _is_switchable_window_for_snap(window)]
+    active_window = ui.active_window()
+    if active_window in windows:
+        windows.remove(active_window)
+        windows.insert(0, active_window)
+    return windows
 
 
 def _debug_window_order() -> None:
-    """Print Talon's window order alongside native Windows top-level z-order.
-
-    This action is diagnostic only: it does not focus, move, resize or otherwise
-    change any windows. Native enumeration is Windows-only.
-    """
+    """Print Talon's returned window order and valid-window filter output."""
 
     def describe(window):
         if window is None:
@@ -294,10 +261,7 @@ def _debug_window_order() -> None:
         )
 
     windows = list(ui.windows(hidden=False))
-    by_id = {int(window.id): window for window in windows}
-
     print("\n========== WINDOW ORDER DIAGNOSTIC ==========")
-    print(f"Platform: {app.platform}")
     print(f"Active window: {describe(ui.active_window())}")
     print(f"ui.windows(hidden=False): {len(windows)} window(s), in returned order")
     for index, window in enumerate(windows):
@@ -309,105 +273,56 @@ def _debug_window_order() -> None:
         print(
             f"VALID {index:02d}: id={window.id} title={window.title!r} app={window.app.name!r}"
         )
-
-    if app.platform != "windows":
-        print("Native Windows z-order comparison skipped (non-Windows platform).")
-        print("========== END WINDOW ORDER DIAGNOSTIC ==========\n")
-        return
-
-    import ctypes
-
-    user32 = ctypes.windll.user32
-    get_top_window = user32.GetTopWindow
-    get_top_window.argtypes = [ctypes.c_void_p]
-    get_top_window.restype = ctypes.c_void_p
-    get_window = user32.GetWindow
-    get_window.argtypes = [ctypes.c_void_p, ctypes.c_uint]
-    get_window.restype = ctypes.c_void_p
-    is_window_visible = user32.IsWindowVisible
-    is_window_visible.argtypes = [ctypes.c_void_p]
-    is_window_visible.restype = ctypes.c_bool
-    get_window_text = user32.GetWindowTextW
-    get_window_text.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
-    get_window_text.restype = ctypes.c_int
-    get_class_name = user32.GetClassNameW
-    get_class_name.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
-    get_class_name.restype = ctypes.c_int
-    get_window_thread_process_id = user32.GetWindowThreadProcessId
-    get_window_thread_process_id.argtypes = [
-        ctypes.c_void_p,
-        ctypes.POINTER(ctypes.c_ulong),
+    switchable_windows = [
+        window for window in windows if _is_switchable_window_for_snap(window)
     ]
-    get_window_thread_process_id.restype = ctypes.c_ulong
-
-    native_ids = []
-    hwnd = get_top_window(None)
-    visited = set()
-    while hwnd:
-        hwnd_value = int(hwnd)
-        if hwnd_value in visited:
-            print("Native enumeration stopped: repeated HWND detected.")
-            break
-        visited.add(hwnd_value)
-
-        if is_window_visible(hwnd):
-            title_buffer = ctypes.create_unicode_buffer(1024)
-            class_buffer = ctypes.create_unicode_buffer(256)
-            get_window_text(hwnd, title_buffer, len(title_buffer))
-            get_class_name(hwnd, class_buffer, len(class_buffer))
-            pid = ctypes.c_ulong()
-            get_window_thread_process_id(hwnd, ctypes.byref(pid))
-            window = by_id.get(hwnd_value)
-            native_ids.append(hwnd_value)
-            if window is not None:
-                print(
-                    f"NATIVE {len(native_ids) - 1:02d}: HWND={hwnd_value} "
-                    f"TALON-MATCH valid={is_window_valid(window)} "
-                    f"pid={pid.value} class={class_buffer.value!r} "
-                    f"title={title_buffer.value!r}"
-                )
-            else:
-                print(
-                    f"NATIVE {len(native_ids) - 1:02d}: HWND={hwnd_value} "
-                    f"NO-TALON-MATCH pid={pid.value} "
-                    f"class={class_buffer.value!r} title={title_buffer.value!r}"
-                )
-
-        hwnd = get_window(hwnd, 2)  # GW_HWNDNEXT
-
-    talon_ids = [
-        int(window.id) for window in windows if int(window.id) in set(native_ids)
-    ]
-    native_talon_ids = [hwnd for hwnd in native_ids if hwnd in by_id]
-    print("\nORDER COMPARISON (windows represented by both APIs):")
-    print(f"Talon order:  {talon_ids}")
-    print(f"Native order: {native_talon_ids}")
-    print(f"Orders match: {talon_ids == native_talon_ids}")
+    print(f"\nSNAP SWITCHABLE FILTER: {len(switchable_windows)} window(s)")
+    for index, window in enumerate(switchable_windows):
+        print(
+            f"SWITCHABLE {index:02d}: id={window.id} title={window.title!r} app={window.app.name!r}"
+        )
     print("========== END WINDOW ORDER DIAGNOSTIC ==========\n")
 
 
 def _move_windows(
     count: int, offset: Optional[int] = None, screen_number: Optional[int] = None
 ) -> None:
-    """Move the most recently used valid windows to another screen.
-
-    Windows are selected in native z-order, with hidden, owned and tool
-    windows excluded. Take a snapshot before moving anything because moving
-    a window can change the z-order.
-    """
+    """Move recent valid windows to another screen."""
     print(f"Moving {count} window(s) to screen {screen_number} with offset {offset}")
     if count < 1:
         return
 
-    windows = _windows_in_z_order()
-    print(f"Found {len(windows)} eligible window(s) in z-order")
+    windows = _recent_windows()
+    moved_window_ids = set()
+
+    print(f"Found {len(windows)} eligible window(s) in ui.windows() order")
     for window in windows[:count]:
+        moved_window_ids.add(window.id)
         print(
             f"Moving window id={window.id}, title={window.title!r}, "
             f"app={window.app.name!r}, screen={window.screen} "
             f"to screen {screen_number} with offset {offset}"
         )
         _move_to_screen(window, offset=offset, screen_number=screen_number)
+
+    for _ in range(max(0, count - len(moved_window_ids))):
+        actions.sleep("60ms")
+        actions.user.switcher_focus_last()
+        actions.sleep("60ms")
+
+        fallback_window = ui.active_window()
+        if not _is_switchable_window_for_snap(fallback_window):
+            continue
+        if fallback_window.id in moved_window_ids:
+            continue
+
+        moved_window_ids.add(fallback_window.id)
+        print(
+            f"Fallback moving window id={fallback_window.id}, title={fallback_window.title!r}, "
+            f"app={fallback_window.app.name!r}, screen={fallback_window.screen} "
+            f"to screen {screen_number} with offset {offset}"
+        )
+        _move_to_screen(fallback_window, offset=offset, screen_number=screen_number)
 
 
 def _snap_window_helper(window, pos):
@@ -511,7 +426,7 @@ ctx.lists["user.window_snap_positions"] = _snap_positions.keys()
 @mod.action_class
 class Actions:
     def debug_window_order(self) -> None:
-        """Log Talon's window order and the native Windows z-order without moving anything."""
+        """Log Talon's returned window order and valid-window filter output."""
         _debug_window_order()
 
     def snap_window(
@@ -547,7 +462,6 @@ class Actions:
 
     def move_window_next_screen(count: int = 1) -> None:
         """Move the most recently used window(s) to the next screen."""
-        print(f"Moving {count} window(s) to the next screen")
         _move_windows(count, offset=1)
 
     def move_window_previous_screen(count: int = 1) -> None:
@@ -557,6 +471,7 @@ class Actions:
 
     def move_windows(screen_number: int, count: int) -> None:
         """Move the specified number of most recently used windows to a screen."""
+        print(f"Moving {count} window(s) to screen {screen_number}")
         _move_windows(count, screen_number=screen_number)
 
     def move_window_to_screen(screen_number: int, count: Optional[int] = None) -> None:
