@@ -18,6 +18,7 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [Sleep Practices](#sleep-practices)
 - [GUI Practices](#gui-practices)
 - [Naming Practices](#naming-practices)
+- [Testing Practices](#testing)
 
 ## Directory Structure
 
@@ -193,3 +194,27 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 - Use singular form instead of plural form for a Talon list or capture name. Example: Our code keywords list is called `user.code_keyword` and not `user.code_keywords`.
 - The name of a capture returning the string representation of a number should end with `_string`. If the capture converts the result of another capture to a string, the name should start with the name of the input capture.
 - The name of a programming-related tag, action, list, or capture that will be used by multiple languages should start with `code_`. If it is intended to be used by a single language, and other languages are unlikely to use it, the name can instead start with the language name.
+
+## Testing
+
+### Automated Testing
+
+Our automated testing is currently limited to pure Python and some mocked Talon constructs [as explained in the project README](README.md#automated-tests). You can run these tests locally with [pytest](https://pytest.org), and the GitHub Action Runner automatically runs them on PRs.
+
+- Put automated tests for Python code in the [test directory](./test/).
+- Wrap testing logic with `if hasattr(talon, "test_mode"):` so that the code only runs during testing.
+- Implement unit tests using [pytest](https://pytest.org).
+
+Example tests: [test_dictation.py](test/test_dictation.py).
+
+If you want to run the test suite locally, you just need to install the `pytest` Python package in to a non-Talon Python runtime you want to use for tests (i.e. don't install in the `~/.talon/.venv directory`). You can then just run the `pytest` command from the repository root to execute all the tests.
+
+### Practices to Consider
+
+Apply the practices from this list that seem appropriate for the complexity and scope of your PR.
+
+- Test critical changes in your own daily Talon use.
+- Write automated tests for complex pure-Python code.
+- If your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
+- If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
+- If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults.
