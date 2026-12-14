@@ -1,6 +1,6 @@
 tag: user.code_restructured_text
 -
 
-dock {user.code_restructured_text_field}:
+dock {user.restructured_text_directive}:
     insert("{code_restructured_text_field}")
     edit.left()

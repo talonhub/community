@@ -37,7 +37,7 @@ docstring_fields = {
 
 mod.list(
     "python_docstring_fields",
-    desc="python docstring fields (deprecated 2026-12-08 in favor of user.code_restructured_text_field)",
+    desc="python docstring fields (deprecated 2026-12-08 in favor of user.restructured_text_directive)",
 )
 ctx.lists["user.python_docstring_fields"] = docstring_fields
 
