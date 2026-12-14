@@ -263,6 +263,7 @@ class Actions:
     def homophones_insert_last():
         """Insert the last chosen homophone"""
         if not last_homophone_option:
+            app.notify("Could not insert last homophone: you have not chosen a homophone to insert yet")
             return
 
         if gui.showing:
