@@ -246,11 +246,11 @@ class Actions:
     def homophones_close_with_insert(text: str):
         """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
         global last_homophone_option
+        last_homophone_option = text
         actions.user.homophones_hide()
         if target_window:
             actions.user.switcher_focus_window(target_window)
         actions.insert(text)
-        last_homophone_option = text
 
     def homophones_insert_last():
         """Insert the last chosen homophone again"""
