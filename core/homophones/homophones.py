@@ -254,7 +254,7 @@ class Actions:
             actions.user.switcher_focus_window(target_window)
         except Exception:
             app.notify(
-                "Failed to focus on window to insert homophone, manually focus intended destination and say 'phones last' to insert the homophone"
+                "Failed to focus original window, to insert homophone manually focus intended destination and say 'phones last'"
             )
             return
 
