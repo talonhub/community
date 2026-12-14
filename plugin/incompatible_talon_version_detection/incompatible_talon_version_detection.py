@@ -79,7 +79,7 @@ class Actions:
 
     def open_zero_point_four_compatible_community_download_page():
         """Open the page for downloading a Talon 0.4 compatible version of Community"""
-        actions.user.open_url("https://github.com/talonhub/community/releases/tag/v0.4")
+        actions.user.open_url("https://github.com/talonhub/community/releases/tag/v0_4")
 
 
 app.register("ready", on_ready)
