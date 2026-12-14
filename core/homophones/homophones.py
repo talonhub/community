@@ -247,9 +247,17 @@ class Actions:
         """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
         global last_homophone_option
         last_homophone_option = text
+
         actions.user.homophones_hide()
-        if target_window:
+
+        try:
             actions.user.switcher_focus_window(target_window)
+        except Exception:
+            app.notify(
+                "Failed to focus on window to insert homophone, manually focus intended destination and say 'phones last' to insert the homophone"
+            )
+            return
+
         actions.insert(text)
 
     def homophones_insert_last():
