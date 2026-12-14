@@ -1,4 +1,4 @@
-tag: user.code_restructured_text
+tag: user.restructured_text
 -
 
 dock {user.restructured_text_directive}:
