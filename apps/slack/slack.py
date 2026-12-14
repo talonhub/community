@@ -136,6 +136,9 @@ def submit_to_dialog(text: str):
     delay = dialog_delay()
     actions.sleep(delay)
     actions.edit.select_line()
+    # Let the modifier keys of the selection be released, otherwise the first
+    # character can be swallowed as a shortcut (e.g. "f" as cmd-f)
+    actions.sleep("100ms")
     actions.insert(text)
     actions.sleep(delay)
     actions.key("enter")
@@ -146,7 +149,10 @@ class UserActions:
     def messaging_search_messages_from(name: str):
         actions.key("escape")
         actions.user.messaging_open_search()
-        # This also replaces the "in:#channel" filter that Slack prefills
+        # This also replaces the "in:#channel" filter that Slack prefills.
+        # Best effort: Slack does not reliably recognize a typed name as a
+        # person, especially a name with spaces. If the search comes back
+        # empty, pick the person from Slack's suggestions instead.
         submit_to_dialog(f"from:@{name}")
 
 
