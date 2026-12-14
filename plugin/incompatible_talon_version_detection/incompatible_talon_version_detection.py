@@ -31,7 +31,17 @@ ctx = Context()
 
 def on_ready():
     global incompatible_version_gui
-    if compute_version_number() < 1:
+
+    try:
+        import egui  # noqa: F401
+        import skia  # noqa: F401
+
+        has_version_one_modules = True
+    except ImportError:
+        has_version_one_modules = False
+
+    # mostly version 1 compatible beta versions have the version 1 modules, but do not work with our 0.4 tag, so do not show the message for those versions of Talon
+    if compute_version_number() < 1 and not has_version_one_modules:
         from talon import imgui
 
         # define this inside the if statement so that future Talon versions that remove imgui do not throw an exception
@@ -69,7 +79,7 @@ class Actions:
 
     def open_zero_point_four_compatible_community_download_page():
         """Open the page for downloading a Talon 0.4 compatible version of Community"""
-        actions.user.open_url("https://github.com/talonhub/community/releases/tag/v0.4")
+        actions.user.open_url("https://github.com/talonhub/community/releases/tag/v0_4")
 
 
 app.register("ready", on_ready)

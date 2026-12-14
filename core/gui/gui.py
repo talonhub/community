@@ -13,7 +13,7 @@ from textwrap import wrap
 
 import egui
 from skia import Rect
-from talon import Module, cron, settings, ui
+from talon import Context, Module, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
 
@@ -33,18 +33,7 @@ VERTICAL_ITEM_SPACING = 1.0
 INNER_MARGIN = 16.0
 
 DEFAULT_TEXT_SIZE = 12.0 / 1.3
-
-# We must account for the space taken up for the column separation. This number was determined empirically.
-TWO_COLUMN_EXTRA_PADDING = 9
-
-
-def pad_title_for_two_column_rows(title, max_length_per_column):
-    required_total_width = max_length_per_column * 2 + TWO_COLUMN_EXTRA_PADDING
-    padding_width = max(0, required_total_width - len(title))
-    if padding_width > 0:
-        padding = " " * padding_width
-        title = f"{title}{padding}"
-    return title
+TABLE_HEADER_HEIGHT = 20
 
 
 def wrap_with_subsequent_indent(text, width):
@@ -71,6 +60,25 @@ async def render_row_ui(row, contents, num_columns):
 def compute_table_height(row_size, item_spacing, rows_per_page):
     """Compute how big the table needs to be to hold the given number of rows"""
     return (row_size + item_spacing) * rows_per_page + item_spacing
+
+
+async def let_user_use_page_keys_to_scroll_scroll_area(scroll_ui: egui.Ui):
+    """Let the user use page up and down keys to scroll in the scroll area"""
+    async with scroll_ui.input() as input_state:
+        events = input_state.events()
+        scrolling_delta = None
+        for event in events:
+            if key := event.key():
+                match key.name():
+                    case "PageDown":
+                        scrolling_delta = -1
+                    case "PageUp":
+                        scrolling_delta = 1
+        if scrolling_delta is not None:
+            clip_rect = scroll_ui.clip_rect()
+            scroll_ui.scroll_with_delta(
+                egui.Vec2(0, scrolling_delta * abs(clip_rect.height()))
+            )
 
 
 class PageScroller:
@@ -157,6 +165,10 @@ class Row(ABC):
     def get_num_columns(self) -> int:
         """Returns the number of columns"""
 
+    @abstractmethod
+    def get_column_width(self, column_number, ui_wrapper) -> float:
+        """Returns the width of the column in pixels"""
+
 
 class TextRow(Row):
     def __init__(self, columns, render_overline=True, rich_text_functions=None):
@@ -181,6 +193,10 @@ class TextRow(Row):
 
     def get_num_columns(self):
         return len(self.columns)
+
+    def get_column_width(self, column_number, ui_wrapper) -> float:
+        column = self.columns[column_number]
+        return ui_wrapper.compute_text_width(column)
 
     @classmethod
     def _split_across_rows(
@@ -214,9 +230,12 @@ class TextRow(Row):
 class Table:
     """Helps manage row creation and normalization"""
 
-    def __init__(self, max_column_length: int | None):
+    def __init__(self, column_titles: list[str], max_column_length: int | None):
+        """column_titles: titles for the columns. There should be one title for every column of the table.
+        max_column_length: the maximum character length of the columns"""
         self.rows: list[Row] = []
         self.max_column_length = max_column_length
+        self.column_titles = column_titles
 
     def add_row(self, row: Row):
         rows = row.split_lines()
@@ -239,6 +258,81 @@ class Table:
 
     def __len__(self) -> int:
         return len(self.rows)
+
+    def get_max_column_width(self, column_number, ui_wrapper) -> float:
+        """Compute the max width of any row in this column"""
+        # compute the width of the column title
+        title = self.column_titles[column_number]
+        width = ui_wrapper.compute_text_width(title)
+        if self.rows:
+            # compute the max width of any row. If a row is empty in this column, treat its width as 0
+            max_ordinary_column_width = max(
+                0
+                if r.get_num_columns() <= column_number
+                else r.get_column_width(column_number, ui_wrapper)
+                for r in self.rows
+            )
+            width = max(width, max_ordinary_column_width)
+        return width
+
+    def get_max_column_widths(self, ui_wrapper) -> list[float]:
+        """Returns a list with the biggest row width for each column"""
+        num_columns = len(self.column_titles)
+        return [self.get_max_column_width(i, ui_wrapper) for i in range(num_columns)]
+
+
+def _create_table(ui: egui.Ui, id_salt, maximum_height):
+    """Create an egui extras table. This still needs a header and rows added to it"""
+    if maximum_height is None:
+        maximum_height = ui.available_height()
+    return (
+        egui.TableBuilder(ui)
+        .cell_layout(egui.Layout.left_to_right(egui.Align.Center).with_main_wrap(False))
+        .min_scrolled_height(0.0)
+        .max_scroll_height(maximum_height)
+        .animate_scrolling(False)
+        .id_salt(id_salt)
+    )
+
+
+async def _add_header_to_table(table, column_titles, has_a_column_title):
+    """Add a header to the table containing the column titles"""
+    header_height = TABLE_HEADER_HEIGHT if has_a_column_title else 0
+    async with table.header(header_height) as header:
+        for title in column_titles:
+            async with header.col() as column_ui:
+                column_ui.strong(title)
+    return header
+
+
+async def _render_table_rows(
+    header, row_height, table_info, render_header_line
+) -> int | None:
+    """Renders the table rows and returns the index of the first visible row"""
+    rows = table_info.rows
+    current_row_index = None
+    async with header.table().body() as body:
+        # track the top of the rectangle to help determine the first visible row
+        # this still gets called for some rows that are not visible, but those can be filtered out because they are considered above the scroll area
+        body_rect = body.max_rect()
+        # .top() and .bottom() could be swapped according to the egui rectangle API, so taking the minimum is necessary
+        body_top = min(body_rect.top(), body_rect.bottom())
+        async for row in body.rows(row_height, len(rows)):
+            # render a line above the row when this condition is True
+            should_render_overline = (
+                rows[row.index()].should_render_overline()
+                and settings.get("user.community_ui_table_borders")
+                and (render_header_line or row.index() > 0)
+            )
+            row.set_overline(should_render_overline)
+            await render_row_ui(row, rows, len(table_info.column_titles))
+            # if this is the first visible row, update current_row_index
+            response = row.response()
+            rect = response.rect
+            top = min(rect.top(), rect.bottom()) - body_top
+            if current_row_index is None and top >= 0:
+                current_row_index = row.index()
+    return current_row_index
 
 
 class UIWrapper:
@@ -271,7 +365,29 @@ class UIWrapper:
         ui = self._ui(ui)
         return ui.spacing().item_spacing.y
 
-    def title(self, text, subtitle="", ui=None):
+    def concatenate_formatted_text(
+        self, texts: list[str | egui.RichText], ui=None
+    ) -> egui.WidgetText:
+        """Combine text with different formats into a single WidgetText object using the ui's style"""
+        ui = self._ui(ui)
+
+        layout_job = egui.LayoutJob.default()
+        style = ui.style()
+        visuals = style.visuals()
+        text_color = visuals.text_color()
+
+        for text in texts:
+            if isinstance(text, str):
+                text = egui.RichText(text)
+            text.color(text_color).append_to(
+                layout_job, style, egui.FontSelection.Default, egui.Align.Center
+            )
+
+        return egui.WidgetText.LayoutJob(layout_job)
+
+    def title(
+        self, text, subtitle: str | egui.RichText | egui.WidgetText = "", ui=None
+    ):
         """Render a title.
         text: the main title
         subtitle: an optional subtitle rendered in smaller font
@@ -280,62 +396,264 @@ class UIWrapper:
         title = egui.RichText(text).size(compute_text_size() * 1.5).strong()
         ui.label(title)
         if subtitle:
-            ui.strong(subtitle)
+            if isinstance(subtitle, str):
+                subtitle = create_bold_text(subtitle)
+            ui.label(subtitle)
         ui.separator()
-        ui.add_space(8)
+
+    async def render_inside_rectangle(
+        self,
+        draw_function,
+        size: egui.Vec2,
+        corner_radius: egui.CornerRadius,
+        color: egui.Color32,
+        stroke: egui.Stroke | None = None,
+        stroke_kind: egui.StrokeKind = egui.StrokeKind.Outside,
+        shadow_rectangle_translation: egui.Vec2 | None = None,
+        ui=None,
+    ):
+        ui = self._ui(ui)
+        if stroke is None:
+            stroke = egui.Stroke.none()
+
+        # allocate space for the background rectangle
+        size_including_outline = egui.Vec2(
+            size.x + stroke.width * 2, size.y + stroke.width * 2
+        )
+        background_id, background_rectangle = ui.allocate_space(size_including_outline)
+
+        # the optional shadow rectangle is for making the outline thicker for part of the rectangle
+        if shadow_rectangle_translation is not None:
+            shadow_rectangle = background_rectangle.translate(
+                shadow_rectangle_translation
+            )
+            ui.painter().rect(
+                shadow_rectangle,
+                corner_radius,
+                stroke.color,
+                stroke,
+                stroke_kind,
+            )
+
+        # draw the background rectangle
+        ui.painter().rect(
+            background_rectangle,
+            corner_radius,
+            color,
+            stroke,
+            stroke_kind,
+        )
+
+        # call the draw function to draw inside the rectangle
+        async with ui.scope_builder(egui.UiBuilder().max_rect(background_rectangle)):
+            await draw_function(ui, background_rectangle)
+
+        # return response object for handling interaction
+        return ui.interact(background_rectangle, background_id, egui.Sense.click())
+
+    def compute_text_dimensions(
+        self, text: str, ui=None, font_id=None, wrapping_width=None
+    ) -> egui.Vec2:
+        """Return the width and height of the text on the ui"""
+        ui = self._ui(ui)
+        if font_id is None:
+            font_id = egui.FontId.proportional(self.get_text_size(ui))
+        # the specific value does not matter
+        text_color = egui.Color32.black()
+        if wrapping_width is None:
+            galley = ui.painter().layout_no_wrap(text, font_id, text_color)
+        else:
+            galley = ui.painter().layout(text, font_id, text_color, wrapping_width)
+        return galley.size()
+
+    def compute_text_width(self, text: str, ui=None, font_id=None) -> float:
+        return self.compute_text_dimensions(text, ui, font_id).x
+
+    async def render_key(self, text, full_key_name="", description="", ui=None):
+        ui = self._ui(ui)
+
+        # pick colors
+        if ui.visuals().dark_mode:
+            outline_color = egui.Color32.from_gray(119)
+            background_color = egui.Color32.black()
+            text_color = egui.Color32.from_hex(TEXT_COLOR_DARK_MODE)
+        else:
+            outline_color = egui.Color32.from_gray(178)
+            background_color = egui.Color32.from_gray(230)
+            text_color = egui.Color32.black()
+
+        # define rectangle properties and text
+        label_text = egui.RichText(text).strong().color(text_color)
+        outline_thickness = 2.0
+        text_dimensions = self.compute_text_dimensions(text, ui)
+        background_rectangle_dimensions = egui.Vec2(
+            text_dimensions.x + outline_thickness * 2, text_dimensions.y
+        )
+        corner_radius = 4
+
+        async def draw_label(ui, background_rectangle):
+            async with ui.horizontal():
+                # add padding so the label is not right up against the outline
+                ui.add_space(outline_thickness * 2)
+                async with ui.vertical():
+                    ui.label(label_text)
+
+        response = await self.render_inside_rectangle(
+            draw_label,
+            background_rectangle_dimensions,
+            egui.CornerRadius.same(corner_radius),
+            background_color,
+            egui.Stroke(outline_thickness, outline_color),
+            egui.StrokeKind.Inside,
+            shadow_rectangle_translation=egui.Vec2(0, 2),
+            ui=ui,
+        )
+        if full_key_name and description:
+            response.on_hover_text(
+                f"You can press the {full_key_name} key to {description}"
+            )
 
     def header(self, text, ui=None):
         """Render a header"""
         ui = self._ui(ui)
         header = egui.RichText(text).size(compute_text_size() * 1.5).strong()
         ui.label(header)
-        ui.add_space(8)
 
     def button(self, text, ui=None) -> bool:
         """Render a button and return True if the button was clicked this frame"""
         ui = self._ui(ui)
         return ui.button(text).clicked()
 
+    def command_button(self, text, ui=None) -> bool:
+        """Renders a button with text corresponding to the spoken form of a command"""
+        italic_text = create_italic_text(text)
+        return self.button(italic_text, ui)
+
     def spacing(self, ui=None):
         """Add space based on the default text size"""
         ui = self._ui(ui)
         ui.add_space(compute_text_size())
 
+    async def warning_text(self, text, ui=None):
+        """Formats the text for a warning message"""
+        ui = self._ui(ui)
+
+        label_color = egui.Color32.black()
+        label_size = self.get_text_size() * 1.3
+        label_text = egui.RichText(text).strong().color(label_color).size(label_size)
+
+        async def draw_label(ui, background_rectangle):
+            # the layout makes wrapping work properly
+            async with ui.with_layout(
+                egui.Layout.top_down(egui.Align.TOP).with_main_wrap(True)
+            ):
+                ui.label(label_text)
+            ui.take_available_space()
+
+        wrapping_width = ui.available_width() - INNER_MARGIN
+        size = self.compute_text_dimensions(
+            text, ui, egui.FontId.proportional(label_size), wrapping_width
+        )
+        background_color = egui.Color32.from_rgb(255, 255, 0)  # yellow
+        outline_color = background_color
+        await self.render_inside_rectangle(
+            draw_label,
+            size,
+            egui.CornerRadius.same(0),
+            background_color,
+            egui.Stroke(1.0, outline_color),
+            ui=ui,
+        )
+
+    def get_remaining_width_excluding_margin(self, ui=None):
+        """Compute the amount of width remaining excluding the padding margin"""
+        ui = self._ui(ui)
+        return max(ui.available_width() - INNER_MARGIN, 0)
+
+    def get_scrollbar_width(self, ui=None):
+        """Compute the amount of width in pixels needed to render a scrollbar"""
+        ui = self._ui(ui)
+        scroll_style = ui.spacing().scroll
+        return (
+            scroll_style.bar_width
+            + scroll_style.bar_inner_margin
+            + scroll_style.bar_outer_margin
+            + scroll_style.content_margin.right
+        )
+
+    def _size_table_columns(
+        self, minimum_width, minimum_column_sizes, column_titles, table, ui=None
+    ):
+        ui = self._ui(ui)
+
+        if minimum_width:
+            # the width needs to be reduced by the width of the scroll bar to make room for it
+            minimum_width -= self.get_scrollbar_width(ui)
+
+        # if minimum column sizes are available and the sum is less than the minimum width
+        # scale them to fill the width
+        if minimum_column_sizes and minimum_width:
+            total_width = sum(minimum_column_sizes)
+            if total_width < minimum_width:
+                minimum_column_sizes = [
+                    (s / total_width) * minimum_width for s in minimum_column_sizes
+                ]
+        # size the columns
+        if minimum_column_sizes:
+            if len(minimum_column_sizes) != len(column_titles):
+                raise ValueError(
+                    f"minimum_column_sizes had length {len(minimum_column_sizes)} != {len(column_titles)}, the number of columns"
+                )
+            for size in minimum_column_sizes:
+                table = table.column(egui.Column.exact(size).clip(True))
+        else:
+            # divide the available width equally among the columns
+            available_width = ui.available_width()
+            if minimum_width:
+                available_width = max(available_width, minimum_width)
+            for _ in range(len(column_titles)):
+                table = table.column(
+                    egui.Column.exact(available_width / len(column_titles)).clip(True)
+                )
+
+        return table
+
+    async def _pad_enough_width_for_columns(self, ui: egui.Ui, minimum_column_sizes):
+        """Add enough horizontal space to render the columns. This workarounds the fact that egui extras tables do not always claim enough width for proper auto sizing."""
+        padding_size = sum(minimum_column_sizes) + self.get_scrollbar_width()
+        async with ui.horizontal():
+            ui.add_space(padding_size)
+
     async def render_table(
         self,
-        headers,
-        table,
+        table_info,
         row_height=None,
-        render_row=None,
-        auto_size_columns=False,
+        minimum_column_sizes: list[float] | None = None,
         maximum_height=None,
         id_salt=None,
         scroller=None,
         ui=None,
+        minimum_width=None,
     ):
         """Render a table with consistent row height. Assumes each row is at most the given row height. Uses the interact_size of the ui for the default row height, which may be excessive for your application. This assumes that each row has a single line.
-        headers: the headers to render at the top of the table. The length of the headers should equal the column size of the rows.
-        table: provides the rows to render in the table.
+        table_info: provides the rows and column titles to render in the table.
         row_height: each row should be at most this big.
-        render_row: a callback for rendering the row.
-        auto_size_columns: decides if the column width should be based on the item sizes. Otherwise, each column takes an equal portion of the available width.
+        minimum_column_sizes: optional minimum sizes for the columns in pixels. If not provided, the columns evenly divide the ui.
         maximum_height: the maximum height of the scroll area for the table. Setting this is recommended if you need to leave room for widgets after the table.
         id_salt: used to distinguish between this table and other tables in the ui. The default used by this function is str(rows), which may be expensive.
         scroller: handles programmatic scrolling.
+        minimum_width: make the table at least this wide
         """
         ui = self._ui(ui)
 
-        rows = table.rows
+        rows = table_info.rows
+        column_titles = table_info.column_titles
 
         # use defaults when needed
         if id_salt is None:
             id_salt = str(rows)
-        if maximum_height is None:
-            maximum_height = ui.available_height()
         if row_height is None:
             row_height = ui.spacing().interact_size.y
-        if render_row is None:
-            render_row = render_row_ui
 
         async with ui.scope() as scope, scope.style_mut() as style:
             # make scrollbar always visible when a scroll area is needed
@@ -343,61 +661,27 @@ class UIWrapper:
             spacing.scroll = egui.ScrollStyle.solid()
             style.spacing = spacing
 
-            # set up the table
-            column_width = ui.available_width() / len(headers)
-            table = (
-                egui.TableBuilder(ui)
-                .cell_layout(
-                    egui.Layout.left_to_right(egui.Align.Center).with_main_wrap(False)
-                )
-                .min_scrolled_height(0.0)
-                .max_scroll_height(maximum_height)
-                .animate_scrolling(False)
-                .id_salt(id_salt)
+            if minimum_column_sizes:
+                await self._pad_enough_width_for_columns(ui, minimum_column_sizes)
+
+            table = _create_table(ui, id_salt, maximum_height)
+            table = self._size_table_columns(
+                minimum_width, minimum_column_sizes, column_titles, table, ui
             )
-            # set column sizes
-            for _ in range(len(headers)):
-                if auto_size_columns:
-                    table = table.column(egui.Column.auto())
-                else:
-                    table = table.column(
-                        egui.Column.remainder().at_most(column_width).clip(True)
-                    )
+
             # scroll programmatically if needed
             if scroller and scroller.is_scrolling():
                 target_row = scroller.compute_target(len(rows) - 1)
                 table = table.scroll_to_row(target_row, egui.Align.TOP)
 
-            # add the headers
-            header_size = 20 if any(headers) else 0
+            has_a_column_title = any(column_titles)
+            header = await _add_header_to_table(
+                table, column_titles, has_a_column_title
+            )
+            current_row_index = await _render_table_rows(
+                header, row_height, table_info, has_a_column_title
+            )
 
-            async with table.header(header_size) as header:
-                for h in headers:
-                    async with header.col() as header_ui:
-                        header_ui.strong(h)
-
-            current_row_index = None
-
-            # render the visible rows
-            async with header.table().body() as body:
-                # track the top of the rectangle to help determine the first visible row
-                # this still gets called for some rows that are not visible, but those can be filtered out because they are considered above the scroll area
-                body_rect = body.max_rect()
-                body_top = min(body_rect.top(), body_rect.bottom())
-                async for row in body.rows(row_height, len(rows)):
-                    # render lines above each row with a value for the first column
-                    row.set_overline(
-                        rows[row.index()].should_render_overline()
-                        and settings.get("user.community_ui_table_borders")
-                    )
-                    # let the call back decide how to render the row
-                    await render_row(row, rows, len(headers))
-                    # if this is the first visible row, update current_row_index
-                    response = row.response()
-                    rect = response.rect
-                    top = min(rect.top(), rect.bottom()) - body_top
-                    if current_row_index is None and top >= 0:
-                        current_row_index = row.index()
             # update the scroller's understanding of the scroll area location
             if (
                 scroller
@@ -417,6 +701,9 @@ def open_gui(
     refresh_period: str | None = None,
     always_on_top: bool = True,
     decorated: bool = False,
+    title: str = "",
+    tag: str = "",
+    on_close: Callable | None = None,
 ):
     """Decorator for for an egui callback rendering function.
     screen: the screen to render the gui on.
@@ -424,6 +711,9 @@ def open_gui(
     refresh_period: an optional string giving a cron time period for how often to refresh the gui. egui only updates a ui when the user interacts with it, so setting this causes a periodic refresh. If you only need to update the ui under specific conditions, call .refresh() on the GUI instead.
     always_on_top: decides if the ui should be rendered as the top level.
     decorated: decides if the gui should be rendered with window borders.
+    title: the window title
+    tag: an optional tag to activate when the window is rendered and deactivate when it is closed
+    on_close: a call back to call when the window is closed
     """
 
     def open_inner(render):
@@ -437,6 +727,9 @@ def open_gui(
             refresh_period=refresh_period,
             always_on_top=always_on_top,
             decorated=decorated,
+            title=title,
+            tag=tag,
+            on_close=on_close,
         )
 
     return open_inner
@@ -454,6 +747,7 @@ class Props:
     height: float | None
     always_on_top: bool
     decorated: bool
+    title: str
 
     def will_auto_size(self):
         return self.width is None or self.height is None
@@ -461,6 +755,8 @@ class Props:
     def create_window(self, callback):
         """Create a window for rendering the callback on a ui. This allows wrapping the render callable."""
         window = Window()
+        if self.title:
+            window.title = self.title
         window.draggable = True
         window.autosize = self.will_auto_size()
         window.decorated = self.decorated
@@ -491,6 +787,9 @@ class GUI:
         refresh_period: str | None,
         always_on_top: bool,
         decorated: bool,
+        title: str,
+        tag: str,
+        on_close: Callable | None,
     ):
         self._props = Props(
             render=render,
@@ -501,6 +800,7 @@ class GUI:
             height=height,
             always_on_top=always_on_top,
             decorated=decorated,
+            title=title,
         )
         self._window = None
         self._egui = None
@@ -509,6 +809,10 @@ class GUI:
         self._refresh_job = None
         self._last_height_taken = None
         self._previous_height_taken = None
+        self.tag = tag
+        if tag:
+            self.context = Context()
+        self._on_close = on_close
 
     @property
     def showing(self) -> bool:
@@ -516,12 +820,17 @@ class GUI:
 
     def show(self):
         if self.showing:
-            self._window.focus()
+            if not self._props.always_on_top:
+                self._window.focus()
             return
+
+        if self.tag:
+            self.context.tags = [self.tag]
 
         self._cancel_refresh_job()
 
         self._window = self._props.create_window(self._render)
+        self._window.register("on_close", self._on_hide_cleanup)
 
         if self._stored_rect is not None and not self._props.will_auto_size():
             self._window.show()
@@ -544,8 +853,6 @@ class GUI:
             self._refresh_job = None
 
     def hide(self):
-        self._cancel_refresh_job()
-
         if self._window is None:
             return
 
@@ -554,11 +861,17 @@ class GUI:
             cron.after("1ms", self.hide)
             return
 
-        try:
-            self._stored_rect = self._window.rect
-            self._window.close()
-        finally:
-            self._window = None
+        self._stored_rect = self._window.rect
+        self._window.close()
+
+    def _on_hide_cleanup(self):
+        if self.tag:
+            self.context.tags = []
+
+        self._cancel_refresh_job()
+        self._window = None
+        if self._on_close:
+            self._on_close()
 
     async def _render(self, ui: egui.Ui) -> None:
         self._apply_theme(ui)
@@ -666,3 +979,9 @@ class GUI:
                         )
                 self._previous_height_taken = self._last_height_taken
             self._window.refresh()
+
+    def auto_size_next_frame(self):
+        self._last_height_taken = None
+        self._previous_height_taken = None
+        if self._window:
+            self._window.autosize = True
