@@ -29,6 +29,8 @@ mod.tag(
 # the window that was focused before opening the homophones window
 # focus it before inserting a homophone
 target_window = None
+# the last homophone option chosen
+last_homophone_option = None
 
 mod.setting(
     "homophones_quick_replace",
@@ -88,7 +90,7 @@ WINDOW_TITLE = "Community Homophones Window"
 
 
 def raise_homophones(word_to_find_homophones_for, forced=False, selection=False):
-    global active_word_list, force_raise, is_selection, target_window
+    global active_word_list, force_raise, is_selection, target_window, last_homophone_option
 
     force_raise = forced
     is_selection = selection
@@ -141,6 +143,7 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
             new = active_word_list[0]
 
         actions.insert(new)
+        last_homophone_option = new
         return
 
     active_window = ui.active_window()
@@ -237,10 +240,22 @@ class Actions:
 
     def homophones_close_with_insert(text: str):
         """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
+        global last_homophone_option
         actions.user.homophones_hide()
         if target_window:
             actions.user.switcher_focus_window(target_window)
         actions.insert(text)
+        last_homophone_option = text
+
+    def homophones_insert_last():
+        """Insert the last chosen homophone again"""
+        if not last_homophone_option:
+            return 
+
+        if gui.showing:
+            actions.user.homophones_close_with_insert(last_homophone_option)
+        else:
+            actions.insert(last_homophone_option)
 
 
 ctx_homophones_open = Context()
