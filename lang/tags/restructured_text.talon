@@ -2,5 +2,5 @@ tag: user.restructured_text
 -
 
 dock {user.restructured_text_directive}:
-    insert("{code_restructured_text_field}")
+    insert("{restructured_text_field}")
     edit.left()
