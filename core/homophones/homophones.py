@@ -261,7 +261,7 @@ class Actions:
         actions.insert(text)
 
     def homophones_insert_last():
-        """Insert the last chosen homophone again"""
+        """Insert the last chosen homophone"""
         if not last_homophone_option:
             return
 
