@@ -90,7 +90,12 @@ WINDOW_TITLE = "Community Homophones Window"
 
 
 def raise_homophones(word_to_find_homophones_for, forced=False, selection=False):
-    global active_word_list, force_raise, is_selection, target_window, last_homophone_option
+    global \
+        active_word_list, \
+        force_raise, \
+        is_selection, \
+        target_window, \
+        last_homophone_option
 
     force_raise = forced
     is_selection = selection
@@ -250,7 +255,7 @@ class Actions:
     def homophones_insert_last():
         """Insert the last chosen homophone again"""
         if not last_homophone_option:
-            return 
+            return
 
         if gui.showing:
             actions.user.homophones_close_with_insert(last_homophone_option)
