@@ -264,7 +264,7 @@ class Actions:
         """Insert the last chosen homophone"""
         if not last_homophone_option:
             app.notify(
-                "Could not insert last homophone: you have not chosen a homophone to insert yet"
+                "Could not insert the last homophone: you have not chosen a homophone to insert yet"
             )
             return
 
