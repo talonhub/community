@@ -55,25 +55,21 @@ class Actions:
     def perform_navigation_steps(steps: list[NavigationStep]):
         """Navigate by a series of steps"""
         for step in steps:
-            actions.user.perform_navigation_step(step)
-
-    def perform_navigation_step(step: NavigationStep):
-        """Perform a navigation step"""
-        match step.modifier:
-            case "wordLeft":
-                repeat_action(actions.edit.word_left, step.count, True)
-            case "wordRight":
-                repeat_action(actions.edit.word_right, step.count, True)
-            case "word":
-                repeat_action(actions.edit.word_right, step.count, True)
-            case "left":
-                repeat_action(actions.edit.left, step.count)
-            case "right":
-                repeat_action(actions.edit.right, step.count)
-            case "lineUp":
-                repeat_action(actions.edit.up, step.count)
-            case "lineDown":
-                repeat_action(actions.edit.down, step.count)
+            match step.modifier:
+                case "wordLeft":
+                    repeat_action(actions.edit.word_left, step.count, True)
+                case "wordRight":
+                    repeat_action(actions.edit.word_right, step.count, True)
+                case "word":
+                    repeat_action(actions.edit.word_right, step.count, True)
+                case "left":
+                    repeat_action(actions.edit.left, step.count)
+                case "right":
+                    repeat_action(actions.edit.right, step.count)
+                case "lineUp":
+                    repeat_action(actions.edit.up, step.count)
+                case "lineDown":
+                    repeat_action(actions.edit.down, step.count)
 
 
 def repeat_action(action: Callable[[], None], count: int, delay: bool = False):

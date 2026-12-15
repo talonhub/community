@@ -2,6 +2,10 @@ mode: dictation
 mode: command
 -
 
+# go left, go left left down, go 5 left 2 down
+# go word left, go 2 words right
+go <user.navigation_step>+: user.perform_navigation_steps(navigation_step_list)
+
 # Compound of action(select, clear, copy, cut, paste, etc.) and modifier(word,
 # line, etc.) commands for editing text.
 # eg: "select line", "clear all"
