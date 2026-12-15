@@ -233,5 +233,5 @@ We recommend supporting a new language with a small initial PR and expanding sup
 
 ### Feature-Specific Practices
 - The `user.code_keyword` and `user.code_keyword_unprefixed` lists should provide only the keywords and spacing.
-- Operators implemented with a lambda expression should use [described functions support](core/described_functions.py) for full compatibility with the `help operators` window.
+- Operators implemented with a function or lambda expression should use the [described functions support](core/described_functions.py) for full compatibility with the `help operators` window.
 - Reserve the `state` prefix for commands that insert statements.
