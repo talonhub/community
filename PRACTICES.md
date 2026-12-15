@@ -234,9 +234,10 @@ We recommend supporting a new language with a small initial PR and expanding sup
 - `user.code_data_null` tag
 - `user.code_object_oriented` tag excluding the `user.code_common_method` list.
 
-### Feature-Specific Practices
+### Practices
 
 - The `user.code_keyword` and `user.code_keyword_unprefixed` lists should provide only the keywords and spacing.
 - For full compatibility with the `help operators` window, operators implemented with lambdas should use the [described functions module](core/described_functions.py) and functions implementing an operator should have a documentation string.
 - Reserve the `state` prefix for commands that insert statements.
 - Put methods in the `user.code_common_method` list instead of the `user.code_common_function` list.
+- Reuse standard command names for the same functionality across languages. For instance, we use the `switchStatement` snippet for the Python match statement instead of a separate match snippet so that saying `snip switch` works. This makes remembering the commands for multiple languages easier.
