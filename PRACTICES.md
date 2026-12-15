@@ -19,6 +19,7 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [GUI Practices](#gui-practices)
 - [Naming Practices](#naming-practices)
 - [Testing Practices](#testing)
+- [Programming Language Support](#programming-language-support)
 
 ## Directory Structure
 
