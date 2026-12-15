@@ -221,7 +221,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-The recommended way to implement support for a new programming language is to have a small initial PR (such as implementing operator support and providing the core language definition) and then expanding support in incremental followup PRs. Implementing a lot of language functionality at once can make a PR take a long time to get fully reviewed and require repeated back and forth discussion, which sometimes leads to contributors abandoning their PR entirely. 
+It is recommended to make a small initial PR for supporting a new language (such as implementing operator support and providing the core language definition) and then expanding support in incremental followup PRs. Implementing a lot of language functionality at once can make a PR take a long time to get fully reviewed and require repeated back and forth discussion, which sometimes leads to contributors abandoning their PR entirely. 
 
 See the [voice coding wake documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) for information on how users are expected to use the voice coding support and technical notes on how the language support is implemented.
 
