@@ -221,7 +221,13 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-It is recommended to make a small initial PR for supporting a new language (such as implementing operator support and providing the core language definition) and then expanding support in incremental followup PRs. Implementing a lot of language functionality at once can make a PR take a long time to get fully reviewed and require repeated back and forth discussion, which sometimes leads to contributors abandoning their PR entirely. 
+We recommend supporting a new language with a small initial PR and then expanding support in incremental followup PRs to make your contributions easier to review. The following tend to be uncontroversial and are safer to include in an initial language PR:
+- the language definition
+- operators
+- `user.code_data_bool` tag
+- `user.code_data_null` tag
+- `user.code_object_oriented` tag excluding the `user.code_common_method` list.
+
 
 See the [voice coding wake documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) for information on how users are expected to use the voice coding support and technical notes on how the language support is implemented.
 
