@@ -221,7 +221,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-We recommend supporting a new language with a small initial PR and expanding support in incremental followups to make review easier. Bigger language PRs can get significantly delayed and even abandoned. It is reasonable to include the following in an initial language PR because they tend to be uncontroversial:
+We recommend supporting a new language with a small initial PR and expanding support in incremental follow-ups to make review easier. Bigger language PRs can get significantly delayed and even abandoned. It is reasonable to include the following in an initial language PR because they tend to be uncontroversial:
 - the language definition
 - operators
 - `user.code_data_bool` tag
@@ -229,9 +229,9 @@ We recommend supporting a new language with a small initial PR and expanding sup
 - `user.code_object_oriented` tag excluding the `user.code_common_method` list.
 
 
-[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming related commands and documents technical details on the language support implementation.
+[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming-related commands and documents technical details on the language support implementation.
 
 ### Feature-Specific Practices
-- The intent for the `user.code_keyword` and `user.code_keyword_unprefixed` lists is to provide only the keywords and spacing.
+- The `user.code_keyword` and `user.code_keyword_unprefixed` lists should provide only the keywords and spacing.
 - Operators implemented with a lambda expression should use [described functions support](core/described_functions.py) for full compatibility with the `help operators` window.
 - Reserve the `state` prefix for commands that insert statements.
