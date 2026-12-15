@@ -232,5 +232,5 @@ We recommend supporting a new language with a small initial PR and then expandin
 [The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use the coding support and how the language support is implemented.
 
 ### Feature-Specific Practices
-- For the user.code_keyword and user.code_keyword_unprefixed lists, the intent is to provide only the keywords and spacing.
+- For the `user.code_keyword` and `user.code_keyword_unprefixed` lists, the intent is to provide only the keywords and spacing.
 - Operators implemented with a lambda expression should use [described functions support](core/described_functions.py) for full compatibility with the `help operators` window.
