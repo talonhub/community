@@ -194,7 +194,7 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 - Use singular form instead of plural form for a Talon list or capture name. Example: Our code keywords list is called `user.code_keyword` and not `user.code_keywords`.
 - The name of a capture returning the string representation of a number should end with `_string`. If the capture converts the result of another capture to a string, the name should start with the name of the input capture.
 - The name of a programming-related tag, action, list, or capture that will be used by multiple languages should start with `code_`. If it is intended to be used by a single language, and other languages are unlikely to use it, the name can instead start with the language name.
-- Use a common prefix for related (e.g. part of the same feature or module) Talon abstractions (e.g. actions, settings, lists, captures) to prevent global namespace collisions.
+- Use a common prefix for related (e.g. part of the same feature or module) Talon abstractions defined in the global namespace to prevent collisions.
 - Do not use `get_` as a prefix for new actions.
 
 ## Testing
