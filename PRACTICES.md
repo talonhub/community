@@ -222,7 +222,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming-related commands and documents technical details on the language support implementation.
+[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming-related commands and documents technical details of the language support implementation.
 
 ### Supporting New Languages
 
