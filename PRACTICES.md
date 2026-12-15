@@ -222,7 +222,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-We recommend supporting a new language with a small initial PR and expanding support in incremental follow-ups to make review easier. Bigger language PRs can get significantly delayed and even abandoned. It is reasonable to include the following in an initial language PR because they tend to be uncontroversial:
+We recommend supporting a new language with a small initial PR and expanding support in incremental follow-ups to make code review easier. Bigger language PRs can get significantly delayed and even abandoned. It is reasonable to include the following in an initial language PR because they tend to be uncontroversial:
 
 - the language definition
 - operators
@@ -235,5 +235,5 @@ We recommend supporting a new language with a small initial PR and expanding sup
 ### Feature-Specific Practices
 
 - The `user.code_keyword` and `user.code_keyword_unprefixed` lists should provide only the keywords and spacing.
-- Operators implemented with a function or lambda expression should use the [described functions support](core/described_functions.py) for full compatibility with the `help operators` window.
+- For full compatibility with the `help operators` window, operators implemented with lambdas should use the [described functions module](core/described_functions.py) and functions implementing an operator should have a documentation string.
 - Reserve the `state` prefix for commands that insert statements.
