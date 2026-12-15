@@ -191,7 +191,7 @@ Our voice commands using the clipboard usually have `paste` or `clip` in their s
 
 ## Naming Practices
 
-- To prevent collisions, use a common prefix for related Talon abstractions defined in the global namespace, e. g. we typically use the `code_` prefix for programming related Talon abstractions.
+- To prevent collisions, use a common prefix for related Talon abstractions defined in the global namespace. For instance, we typically use the `code_` prefix for programming-related Talon abstractions.
 - Do not use `get_` as a prefix for new actions.
 - Use singular form instead of plural form for a Talon list or capture name. Example: Our code keywords list is called `user.code_keyword` and not `user.code_keywords`.
 - The name of a capture returning the string representation of a number should end with `_string`. If the capture converts the result of another capture to a string, the name should start with the name of the input capture.
