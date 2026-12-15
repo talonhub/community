@@ -221,7 +221,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-We recommend supporting a new language with a small initial PR and then expanding support in incremental followup PRs to make review easier. Bigger language PRs can get significantly delayed and even abandoned. The following tend to be uncontroversial and are safer to include in an initial language PR:
+We recommend supporting a new language with a small initial PR and then expanding support in incremental followup PRs to make review easier. Bigger language PRs can get significantly delayed and even abandoned. The following are reasonable to include in an initial language PR:
 - the language definition
 - operators
 - `user.code_data_bool` tag
@@ -229,7 +229,7 @@ We recommend supporting a new language with a small initial PR and then expandin
 - `user.code_object_oriented` tag excluding the `user.code_common_method` list.
 
 
-[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use the coding support and how the language support is implemented.
+[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming related commands and documents some technical details on the language support implementation.
 
 ### Feature-Specific Practices
 - The intent for the `user.code_keyword` and `user.code_keyword_unprefixed` lists is to provide only the keywords and spacing.
