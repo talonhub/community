@@ -221,7 +221,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-We recommend supporting a new language with a small initial PR and then expanding support in incremental followup PRs to make your contributions easier to review. The following tend to be uncontroversial and are safer to include in an initial language PR:
+We recommend supporting a new language with a small initial PR and then expanding support in incremental followup PRs to make make review easier. Bigger language PRs can get significantly delayed and even abandoned. The following tend to be uncontroversial and are safer to include in an initial language PR:
 - the language definition
 - operators
 - `user.code_data_bool` tag
