@@ -86,6 +86,7 @@ def edit_action(m) -> EditAction:
 
 @dictation_mode_ctx.capture("user.edit_action", rule="<user.edit_simple_action>")
 def dictation_mode_edit_action(m) -> EditAction:
+    """Override the capture in dictation mode to leave out wrapping and formatting"""
     return m[0]
 
 
