@@ -229,7 +229,7 @@ We recommend supporting a new language with a small initial PR and expanding sup
 - `user.code_object_oriented` tag excluding the `user.code_common_method` list.
 
 
-[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming related commands and documents some technical details on the language support implementation.
+[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming related commands and documents technical details on the language support implementation.
 
 ### Feature-Specific Practices
 - The intent for the `user.code_keyword` and `user.code_keyword_unprefixed` lists is to provide only the keywords and spacing.
