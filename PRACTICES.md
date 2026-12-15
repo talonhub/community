@@ -237,3 +237,4 @@ We recommend supporting a new language with a small initial PR and expanding sup
 - The `user.code_keyword` and `user.code_keyword_unprefixed` lists should provide only the keywords and spacing.
 - For full compatibility with the `help operators` window, operators implemented with lambdas should use the [described functions module](core/described_functions.py) and functions implementing an operator should have a documentation string.
 - Reserve the `state` prefix for commands that insert statements.
+- Put methods in the `user.code_common_method` list instead of the `user.code_common_function` list.
