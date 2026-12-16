@@ -247,7 +247,7 @@ def run_in_cron_after_job(callback):
     cron.after("0s", callback)
 
 
-@open_gui(y=0.01, x=0.5)
+@open_gui(y=0.01, x=0.5, id="folders")
 async def gui_folders(ui, ui_wrapper):
     global current_folder_page, total_folder_pages
     total_folder_pages = math.ceil(
@@ -294,7 +294,7 @@ async def gui_folders(ui, ui_wrapper):
     gui_folders.auto_size_next_frame()
 
 
-@open_gui(y=0.01, x=0.75)
+@open_gui(y=0.01, x=0.75, id="files")
 async def gui_files(ui, ui_wrapper):
     global file_selections, current_file_page, total_file_pages
     total_file_pages = math.ceil(

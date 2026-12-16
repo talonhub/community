@@ -15,7 +15,7 @@ macro = []
 recording = False
 
 
-@open_gui(y=0)
+@open_gui(y=0, id="macro list")
 async def macro_list_gui(ui, ui_wrapper):
     ui_wrapper.title("macros")
     for command_name in macros:

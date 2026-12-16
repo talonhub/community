@@ -438,7 +438,7 @@ class Actions:
         gui_running.hide()
 
 
-@open_gui()
+@open_gui(id="running list")
 async def gui_running(ui, ui_wrapper):
     ui_wrapper.title("Running applications (with spoken forms)")
     running_apps = sorted(
