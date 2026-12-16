@@ -416,8 +416,7 @@ async def gui_context_help(ui, ui_wrapper):
         refresh_gui()
 
     async with ui.horizontal_wrapped():
-        if ui_wrapper.command_button("Help close"):
-            actions.user.help_hide()
+        add_help_close_button(ui_wrapper)
 
         if ui_wrapper.command_button("Help refresh"):
             actions.user.help_refresh()
