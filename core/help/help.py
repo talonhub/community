@@ -1,10 +1,10 @@
+import copy
 import math
 import re
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any, Optional
-import copy
 
 from talon import Context, Module, actions, registry, settings
 
