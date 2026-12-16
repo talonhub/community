@@ -246,7 +246,8 @@ def get_file_map(current_path):
 
 def focus_file_manager():
     if file_manager_window:
-        actions.user.switcher_focus_window(file_manager_window)
+        file_manager_window.focus()
+        #actions.user.switcher_focus_window(file_manager_window)
 
 
 FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
