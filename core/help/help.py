@@ -806,7 +806,7 @@ def render_help_context(
     use_last_active_contents=False,
 ):
     global search_phrase, selected_context, selected_context_page
-    unsafe_hide_current_gui()
+    actions.user.help_hide()
 
     if use_last_active_contents:
         update_active_contexts_cache(registry.last_active_contexts)
@@ -832,7 +832,7 @@ class Actions:
         """Provides the symbol dictionary"""
         # what you say is stored as a trigger
         global selected_list, page_scroller
-        unsafe_hide_current_gui()
+        actions.user.help_hide()
         reset()
         update_current_gui(gui_list_help)
         selected_list = ab
@@ -846,7 +846,7 @@ class Actions:
         global formatters_words, formatters_reformat, current_gui
         formatters_words = ab
         formatters_reformat = reformat
-        unsafe_hide_current_gui()
+        actions.user.help_hide()
         reset()
         update_current_gui(gui_formatters)
         register_events(False)
@@ -855,7 +855,7 @@ class Actions:
     def help_operators():
         """Displays the list of operator names"""
         global page_scroller
-        unsafe_hide_current_gui()
+        actions.user.help_hide()
         reset()
         update_current_gui(gui_operators)
         page_scroller = PageScroller()
@@ -984,17 +984,13 @@ class Actions:
         """Hides the help"""
         global current_gui
 
-        def reset_state():
-            unsafe_hide_current_gui()
-            reset()
-            refresh_context_command_map()
-            register_events(False)
-            ctx.tags = []
-
         if current_gui:
-            # use this call to avoid resetting state inside an egui rendering thread
-            cron.after("0s", reset_state)
-
+            current_gui.hide()
+            current_gui = None
+        reset()
+        refresh_context_command_map()
+        register_events(False)
+        ctx.tags = []
 
 def commands_updated(_):
     update_title()
@@ -1018,10 +1014,3 @@ def update_current_gui(gui):
         current_gui.refresh()
     current_gui = gui
 
-
-def unsafe_hide_current_gui():
-    """hides the current current_gui immediately. Do not run in an egui rendering thread"""
-    global current_gui
-    if current_gui:
-        current_gui.hide_unsafe()
-        current_gui = None

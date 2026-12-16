@@ -852,14 +852,6 @@ class GUI:
             cron.cancel(self._refresh_job)
             self._refresh_job = None
 
-    def hide_unsafe(self):
-        """Running this in the rendering thread can freeze Talon egui. It is fine to use this in other threads"""
-        if not self._window:
-            return
-
-        self._stored_rect = self._window.rect
-        self._window.close()
-
     def _on_hide_cleanup(self):
         if self.tag:
             self.context.tags = []
@@ -873,7 +865,7 @@ class GUI:
         self._cancel_refresh_job()
 
         if self._window:
-            cron.after("0s", self.hide_unsafe)
+            self._window.close()
 
     async def _render(self, ui: egui.Ui) -> None:
         self._apply_theme(ui)
