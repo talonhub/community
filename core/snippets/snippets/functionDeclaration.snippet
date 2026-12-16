@@ -6,18 +6,9 @@ $0.wrapperPhrase: funk
 $0.wrapperScope: statement
 ---
 
-language: c
+language: c | cpp | csharp | java
 
 $1.insertionFormatter: setting(user.code_private_function_formatter)
--
-void $1($2) {
-    $0
-}
----
-
-language: cpp | csharp | java
-
-$1.insertionFormatter: PRIVATE_CAMEL_CASE
 -
 void $1($2) {
     $0
