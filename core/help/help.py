@@ -363,14 +363,16 @@ async def gui_context_help(ui, ui_wrapper):
     global total_page_count
     global search_phrase
 
+    new_selected_context = None
+    total_page_count = get_total_context_pages()
+
     # if there's a selected context, render the commands for it
-    is_context_selected = selected_context is None and search_phrase is None
+    is_context_selected = selected_context is not None or search_phrase is not None
     if is_context_selected:
         if selected_context is not None:
             await render_context_commands(ui, ui_wrapper)
         elif search_phrase is not None:
             await render_search_commands(ui, ui_wrapper)
-        total_page_count = get_total_context_pages()
     else:
         # if no selected context, render the contexts
         page_number_text = f"({current_context_page}/{total_page_count})"
