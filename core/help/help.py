@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any, Optional
+import copy
 
 from talon import Context, Module, actions, registry, settings
 
@@ -67,7 +68,6 @@ search_phrase = None
 # context name -> actual context
 context_map = {}
 
-current_context_page = 1
 # sorted list of diplay names
 sorted_display_list = []
 # display names -> context name
@@ -315,17 +315,6 @@ def get_total_context_pages() -> int:
     )
 
 
-def get_current_context_page_length() -> int:
-    start_index = (current_context_page - 1) * settings.get(
-        "user.help_max_contexts_per_page"
-    )
-    return len(
-        sorted_display_list[
-            start_index : start_index + settings.get("user.help_max_contexts_per_page")
-        ]
-    )
-
-
 def get_command_line_count(command: tuple[str, str]) -> int:
     """This should be kept in sync with render_commands"""
     _, body = command
@@ -368,7 +357,7 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 
 @open_gui(y=0, refresh_period="500ms")
 async def gui_context_help(ui, ui_wrapper):
-    global current_context_page
+    state = copy.copy(context_help_state)
     global selected_context
     global selected_context_page
     global sorted_display_list
@@ -389,7 +378,7 @@ async def gui_context_help(ui, ui_wrapper):
             await render_search_commands(ui, ui_wrapper)
     else:
         # if no selected context, render the contexts
-        page_number_text = f"({current_context_page}/{total_page_count})"
+        page_number_text = f"({state.current_context_page}/{total_page_count})"
         if not show_enabled_contexts_only:
             title = f"Help: All {page_number_text} (* = active)"
         else:
@@ -402,7 +391,7 @@ async def gui_context_help(ui, ui_wrapper):
         for display_name, group, _ in sorted_display_list:
             target_page = get_context_page(current_item_index)
             context_name = display_name_to_context_name_map[display_name]
-            if current_context_page == target_page:
+            if state.current_context_page == target_page:
                 if current_group != group:
                     if current_group:
                         ui.separator()
@@ -561,7 +550,7 @@ async def render_commands(ui, ui_wrapper, commands: Iterable[tuple[str, str]]):
 
 
 def reset():
-    global current_context_page
+    global context_help_state
     global sorted_display_list
     global selected_context
     global search_phrase
@@ -573,7 +562,7 @@ def reset():
     global current_list_page
     global page_scroller
 
-    current_context_page = 1
+    context_help_state = ContextHelpState()
     sorted_display_list = []
     selected_context = None
     search_phrase = None
@@ -881,7 +870,6 @@ class Actions:
 
     def help_next():
         """Navigates to next page"""
-        global current_context_page
         global selected_context
         global selected_context_page
         global total_page_count
@@ -895,10 +883,10 @@ class Actions:
 
         if gui_context_help.showing:
             if selected_context is None and search_phrase is None:
-                if current_context_page != total_page_count:
-                    current_context_page += 1
+                if context_help_state.current_context_page != total_page_count:
+                    context_help_state.current_context_page += 1
                 else:
-                    current_context_page = 1
+                    context_help_state.current_context_page = 1
             else:
                 if selected_context_page != total_page_count:
                     selected_context_page += 1
@@ -911,7 +899,7 @@ class Actions:
         global sorted_display_list, selected_context
         if gui_context_help.showing:  # noqa: SIM102
             if index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
-                (current_context_page - 1)
+                (context_help_state.current_context_page - 1)
                 * settings.get("user.help_max_contexts_per_page")
                 + index
                 < len(sorted_display_list)
@@ -919,7 +907,7 @@ class Actions:
                 if selected_context is None:
                     selected_context = display_name_to_context_name_map[
                         sorted_display_list[
-                            (current_context_page - 1)
+                            (context_help_state.current_context_page - 1)
                             * settings.get("user.help_max_contexts_per_page")
                             + index
                         ][0]
@@ -928,7 +916,6 @@ class Actions:
 
     def help_previous():
         """Navigates to previous page"""
-        global current_context_page
         global selected_context
         global selected_context_page
         global total_page_count
@@ -942,10 +929,10 @@ class Actions:
 
         if gui_context_help.showing:
             if selected_context is None and search_phrase is None:
-                if current_context_page != 1:
-                    current_context_page -= 1
+                if context_help_state.current_context_page != 1:
+                    context_help_state.current_context_page -= 1
                 else:
-                    current_context_page = total_page_count
+                    context_help_state.current_context_page = total_page_count
 
             else:
                 if selected_context_page != 1:
