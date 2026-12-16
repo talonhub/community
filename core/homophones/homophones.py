@@ -252,10 +252,10 @@ class Actions:
                 return
 
             actions.insert(text)
+
         # we need this for callback to happen after the window is finished closing when this is called from the render thread
         gui.on_next_hide_callback = callback
         actions.user.homophones_hide()
-        
 
     def homophones_insert_last():
         """Insert the last chosen homophone"""

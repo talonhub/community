@@ -861,7 +861,7 @@ class GUI:
         self._window = None
         if self._on_close:
             self._on_close()
-            
+
         if self.on_next_hide_callback:
             cron.after("0s", self.on_next_hide_callback)
             self.on_next_hide_callback = None
