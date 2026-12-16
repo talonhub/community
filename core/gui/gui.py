@@ -814,6 +814,7 @@ class GUI:
             self.context = Context()
         self._on_close = on_close
         self.on_next_hide_callback = None
+        self._post_frame_callbacks = []
 
     @property
     def showing(self) -> bool:
@@ -891,6 +892,7 @@ class GUI:
             available_height - ui.available_height() + INNER_MARGIN
         )
         cron.after("0s", self._handle_successful_onscreen_render)
+        self._handle_post_frame_callbacks()
 
     def _handle_successful_onscreen_render(self):
         if not self._window:
@@ -902,6 +904,17 @@ class GUI:
             # a runtime error occurs the frame this is closed
             return
         self._stored_rect = rectangle
+
+    def _handle_post_frame_callbacks(self):
+        if self._post_frame_callbacks:
+            def handle_callbacks():
+                for callback in self._post_frame_callbacks:
+                    callback()
+                self._post_frame_callbacks.clear()
+            cron.after("0s", handle_callbacks)
+
+    def call_after_render(self, callback):
+        self._post_frame_callbacks.append(callback)
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
