@@ -4,7 +4,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any, Optional
 
-from talon import Context, Module, actions, cron, registry, settings
+from talon import Context, Module, actions, registry, settings
 
 from ...core.gui.gui import (
     PageScroller,
@@ -992,6 +992,7 @@ class Actions:
         register_events(False)
         ctx.tags = []
 
+
 def commands_updated(_):
     update_title()
 
@@ -1013,4 +1014,3 @@ def update_current_gui(gui):
         current_gui.auto_size_next_frame()
         current_gui.refresh()
     current_gui = gui
-
