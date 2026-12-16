@@ -289,10 +289,10 @@ async def gui_folders(ui, ui_wrapper):
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("Folder next"):
                 actions.user.file_manager_next_folder_page()
-                gui_folders.call_after_render(focus_file_manager)
+                focus_file_manager()
             if ui_wrapper.command_button("Folder last"):
                 actions.user.file_manager_previous_folder_page()
-                gui_folders.call_after_render(focus_file_manager)
+                focus_file_manager()
 
     ui_wrapper.spacing()
     if ui_wrapper.command_button("Manager close"):
@@ -342,10 +342,10 @@ async def gui_files(ui, ui_wrapper):
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("File next"):
                 actions.user.file_manager_next_file_page()
-                gui_files.call_after_render(focus_file_manager)
+                focus_file_manager()
             if ui_wrapper.command_button("File last"):
                 actions.user.file_manager_previous_file_page()
-                gui_files.call_after_render(focus_file_manager)
+                focus_file_manager()
 
     gui_files.auto_size_next_frame()
 
