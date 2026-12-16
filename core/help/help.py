@@ -46,6 +46,8 @@ ctx = Context()
 class ContextHelpState:
     # context name -> commands
     context_command_map: dict = field(default_factory=dict)
+    # rule word -> Set[(context name, rule)]
+    rule_word_map: dict[str, set[tuple[str, str]]] = field(default_factory=lambda: defaultdict(set))
     current_context_page: int = 1
     selected_context: str | None = None
     selected_context_page: int = 1
@@ -58,8 +60,6 @@ class ContextHelpState:
 
 context_help_state = ContextHelpState()
 
-# rule word -> Set[(context name, rule)]
-rule_word_map: dict[str, set[tuple[str, str]]] = defaultdict(set)
 search_phrase = None
 
 # context name -> actual context
@@ -511,8 +511,8 @@ async def render_search_commands(ui, ui_wrapper):
 
 
 def get_search_commands() -> dict[str, tuple[str, str]]:
-    global rule_word_map
     tokens = search_phrase.split(" ")
+    rule_word_map = context_help_state.rule_word_map
 
     viable_commands = rule_word_map[tokens[0]]
     for token in tokens[1:]:
@@ -629,7 +629,6 @@ def refresh_context_command_map(enabled_only=False):
     global sorted_display_list
     global show_enabled_contexts_only
     global display_name_to_context_name_map
-    global rule_word_map
 
     context_map = local_context_map
     context_help_state.context_command_map = local_context_command_map
@@ -639,7 +638,7 @@ def refresh_context_command_map(enabled_only=False):
     )
     show_enabled_contexts_only = enabled_only
     display_name_to_context_name_map = local_display_name_to_context_name_map
-    rule_word_map = refresh_rule_word_map(local_context_command_map)
+    context_help_state.rule_word_map = refresh_rule_word_map(local_context_command_map)
 
     ctx.lists["user.help_contexts"] = cached_context_names
     update_active_contexts_cache(active_context_cache)
