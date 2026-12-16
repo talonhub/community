@@ -912,6 +912,7 @@ class GUI:
             def handle_callbacks(callbacks):
                 for callback in callbacks:
                     callback()
+
             callbacks = self._post_frame_callbacks[:]
             self._post_frame_callbacks.clear()
             cron.after("0s", lambda: handle_callbacks(callbacks))
