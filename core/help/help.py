@@ -374,7 +374,9 @@ async def gui_context_help(ui, ui_wrapper):
     else:
         # if no selected context, render the contexts
         if not show_enabled_contexts_only:
-            title = f"Help: All ({current_context_page}/{total_page_count}) (* = active)"
+            title = (
+                f"Help: All ({current_context_page}/{total_page_count}) (* = active)"
+            )
         else:
             title = f"Help: Active Contexts Only ({current_context_page}/{total_page_count})"
         ui_wrapper.title(title)
