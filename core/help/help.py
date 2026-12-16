@@ -372,7 +372,7 @@ async def gui_context_help(ui, ui_wrapper):
             await render_search_commands(ui, ui_wrapper)
         total_page_count = get_total_context_pages()
     else:
-    # if no selected context, render the contexts
+        # if no selected context, render the contexts
         if not show_enabled_contexts_only:
             ui_wrapper.title(
                 f"Help: All ({current_context_page}/{total_page_count}) (* = active)"
