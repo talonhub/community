@@ -242,17 +242,20 @@ class Actions:
         global last_homophone_option
         last_homophone_option = text
 
+        def callback():
+            try:
+                actions.user.switcher_focus_window(target_window)
+            except Exception:
+                app.notify(
+                    "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
+                )
+                return
+
+            actions.insert(text)
+        # we need this for callback to happen after the window is finished closing when this is called from the render thread
+        gui.on_next_hide_callback = callback
         actions.user.homophones_hide()
-
-        try:
-            actions.user.switcher_focus_window(target_window)
-        except Exception:
-            app.notify(
-                "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
-            )
-            return
-
-        actions.insert(text)
+        
 
     def homophones_insert_last():
         """Insert the last chosen homophone"""

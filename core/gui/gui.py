@@ -813,6 +813,7 @@ class GUI:
         if tag:
             self.context = Context()
         self._on_close = on_close
+        self.on_next_hide_callback = None
 
     @property
     def showing(self) -> bool:
@@ -860,8 +861,13 @@ class GUI:
         self._window = None
         if self._on_close:
             self._on_close()
+            
+        if self.on_next_hide_callback:
+            cron.after("0s", self.on_next_hide_callback)
+            self.on_next_hide_callback = None
 
     def hide(self):
+        """Hide the window. Do we need to call this inside a render thread and need something to reliably happen after the window has finished closing, set on_next_hide_callback"""
         self._cancel_refresh_job()
 
         if self._window:
