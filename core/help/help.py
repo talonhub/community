@@ -219,15 +219,12 @@ def add_help_close_button(ui_wrapper):
         actions.user.help_hide()
 
 
-def add_page_navigation_buttons(ui_wrapper, scroller):
-    if not scroller:
-        return
-
+def add_page_navigation_buttons(ui_wrapper):
     if ui_wrapper.button(create_italic_text("Help next")):
-        scroller.page_down()
+        actions.user.help_next()
 
     if ui_wrapper.button(create_italic_text("Help previous")):
-        scroller.page_up()
+        actions.user.help_previous()
 
 
 @open_gui(y=0, refresh_period="500ms")
@@ -262,7 +259,7 @@ async def gui_operators(ui, ui_wrapper):
     async with ui.horizontal_wrapped():
         add_help_close_button(ui_wrapper)
         if operators_text and len(operators_text) > page_scroller.page_size:
-            add_page_navigation_buttons(ui_wrapper, page_scroller)
+            add_page_navigation_buttons(ui_wrapper)
 
 
 def format_context_title(context_name: str) -> str:
@@ -426,11 +423,7 @@ async def gui_context_help(ui, ui_wrapper):
             actions.user.help_refresh()
 
         if total_page_count > 1:
-            if ui_wrapper.command_button("Help next"):
-                actions.user.help_next()
-
-            if ui_wrapper.command_button("Help previous"):
-                actions.user.help_previous()
+            add_page_navigation_buttons(ui_wrapper)
 
         if is_context_selected and ui_wrapper.command_button("Help return"):
             actions.user.help_return()
@@ -787,7 +780,7 @@ async def gui_list_help(ui, ui_wrapper):
     async with ui.horizontal_wrapped():
         add_help_close_button(ui_wrapper)
         if len(table) > page_size:
-            add_page_navigation_buttons(ui_wrapper, page_scroller)
+            add_page_navigation_buttons(ui_wrapper)
 
 
 def render_help_context(
