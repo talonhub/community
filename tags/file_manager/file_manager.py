@@ -243,11 +243,14 @@ def get_file_map(current_path):
         files, words_to_exclude=words_to_exclude
     )
 
+
 def focus_file_manager():
     if file_manager_window:
         actions.user.switcher_focus_window(file_manager_window)
 
+
 FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
+
 
 @open_gui(y=0.01, x=0.5, title=FOLDERS_WINDOW_TITLE)
 async def gui_folders(ui, ui_wrapper):
@@ -297,7 +300,9 @@ async def gui_folders(ui, ui_wrapper):
 
     gui_folders.auto_size_next_frame()
 
+
 FILES_WINDOW_TITLE = "Community File Manager Files"
+
 
 @open_gui(y=0.01, x=0.75, title=FILES_WINDOW_TITLE)
 async def gui_files(ui, ui_wrapper):
@@ -416,7 +421,14 @@ def win_event_handler(window):
 
     # on windows, we get events from the clock
     # and such, so this check is important
-    if not window.app.exe or window != ui.active_window() or (window.app.name == "Talon" and window.title in (FILES_WINDOW_TITLE, FOLDERS_WINDOW_TITLE)):
+    if (
+        not window.app.exe
+        or window != ui.active_window()
+        or (
+            window.app.name == "Talon"
+            and window.title in (FILES_WINDOW_TITLE, FOLDERS_WINDOW_TITLE)
+        )
+    ):
         return
 
     if "user.file_manager" not in scope.get("tag"):
