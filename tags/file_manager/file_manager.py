@@ -70,6 +70,7 @@ mod.setting(
 cached_path = None
 file_selections = folder_selections = []
 current_file_page = current_folder_page = 1
+file_manager_window = None
 
 ctx.lists["user.file_manager_directories"] = []
 ctx.lists["user.file_manager_files"] = []
@@ -242,8 +243,13 @@ def get_file_map(current_path):
         files, words_to_exclude=words_to_exclude
     )
 
+def focus_file_manager():
+    if file_manager_window:
+        actions.user.switcher_focus_window(file_manager_window)
 
-@open_gui(y=0.01, x=0.5)
+FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
+
+@open_gui(y=0.01, x=0.5, title=FOLDERS_WINDOW_TITLE)
 async def gui_folders(ui, ui_wrapper):
     global current_folder_page, total_folder_pages
     total_folder_pages = math.ceil(
@@ -279,8 +285,10 @@ async def gui_folders(ui, ui_wrapper):
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("Folder next"):
                 actions.user.file_manager_next_folder_page()
+                focus_file_manager()
             if ui_wrapper.command_button("Folder last"):
                 actions.user.file_manager_previous_folder_page()
+                focus_file_manager()
 
     ui_wrapper.spacing()
     if ui_wrapper.command_button("Manager close"):
@@ -289,8 +297,9 @@ async def gui_folders(ui, ui_wrapper):
 
     gui_folders.auto_size_next_frame()
 
+FILES_WINDOW_TITLE = "Community File Manager Files"
 
-@open_gui(y=0.01, x=0.75)
+@open_gui(y=0.01, x=0.75, title=FILES_WINDOW_TITLE)
 async def gui_files(ui, ui_wrapper):
     global file_selections, current_file_page, total_file_pages
     total_file_pages = math.ceil(
@@ -327,8 +336,10 @@ async def gui_files(ui, ui_wrapper):
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("File next"):
                 actions.user.file_manager_next_file_page()
+                focus_file_manager()
             if ui_wrapper.command_button("File last"):
                 actions.user.file_manager_previous_file_page()
+                focus_file_manager()
 
     gui_files.auto_size_next_frame()
 
@@ -401,11 +412,11 @@ def update_lists(path=None):
 
 
 def win_event_handler(window):
-    global cached_path
+    global cached_path, file_manager_window
 
     # on windows, we get events from the clock
     # and such, so this check is important
-    if not window.app.exe or window != ui.active_window():
+    if not window.app.exe or window != ui.active_window() or (window.app.name == "Talon" and window.title in (FILES_WINDOW_TITLE, FOLDERS_WINDOW_TITLE)):
         return
 
     if "user.file_manager" not in scope.get("tag"):
@@ -415,6 +426,7 @@ def win_event_handler(window):
         return
 
     path = actions.user.file_manager_current_path()
+    file_manager_window = window
 
     if path:
         if cached_path != path:
