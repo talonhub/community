@@ -47,7 +47,9 @@ class ContextHelpState:
     # context name -> commands
     context_command_map: dict = field(default_factory=dict)
     # rule word -> Set[(context name, rule)]
-    rule_word_map: dict[str, set[tuple[str, str]]] = field(default_factory=lambda: defaultdict(set))
+    rule_word_map: dict[str, set[tuple[str, str]]] = field(
+        default_factory=lambda: defaultdict(set)
+    )
     current_context_page: int = 1
     selected_context: str | None = None
     selected_context_page: int = 1
