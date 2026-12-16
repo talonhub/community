@@ -363,13 +363,16 @@ async def gui_context_help(ui, ui_wrapper):
     global total_page_count
     global search_phrase
 
-    render_return_button = False
-    new_selected_context = None
-
-    # if no selected context, render the contexts
-    if selected_context is None and search_phrase is None:
+    # if there's a selected context, render the commands for it
+    is_context_selected = selected_context is None and search_phrase is None
+    if is_context_selected:
+        if selected_context is not None:
+            await render_context_commands(ui, ui_wrapper)
+        elif search_phrase is not None:
+            await render_search_commands(ui, ui_wrapper)
         total_page_count = get_total_context_pages()
-
+    else:
+    # if no selected context, render the contexts
         if not show_enabled_contexts_only:
             ui_wrapper.title(
                 f"Help: All ({current_context_page}/{total_page_count}) (* = active)"
@@ -409,14 +412,6 @@ async def gui_context_help(ui, ui_wrapper):
 
             current_item_index += 1
 
-    # if there's a selected context, render the commands for it
-    else:
-        if selected_context is not None:
-            await render_context_commands(ui, ui_wrapper)
-        elif search_phrase is not None:
-            await render_search_commands(ui, ui_wrapper)
-        render_return_button = True
-
     ui_wrapper.spacing()
 
     if new_selected_context is not None:
@@ -437,7 +432,7 @@ async def gui_context_help(ui, ui_wrapper):
             if ui_wrapper.command_button("Help previous"):
                 actions.user.help_previous()
 
-        if render_return_button and ui_wrapper.command_button("Help return"):
+        if is_context_selected and ui_wrapper.command_button("Help return"):
             actions.user.help_return()
 
     # make auto sizing conditional on width changing when updating this to use a table or scroll area
