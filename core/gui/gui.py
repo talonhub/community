@@ -884,6 +884,18 @@ class GUI:
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
         )
+        cron.after("0ms", self._handle_successful_onscreen_render)
+
+    def _handle_successful_onscreen_render(self):
+        if not self._window:
+            return
+
+        try:
+            rectangle = self._window.rect
+        except RuntimeError:
+            # a runtime error occurs the frame this is closed
+            return
+        self._stored_rect = rectangle
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
