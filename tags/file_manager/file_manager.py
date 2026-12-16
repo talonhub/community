@@ -2,7 +2,7 @@ import math
 from itertools import islice
 from pathlib import Path
 
-from talon import Context, Module, actions, app, cron, scope, settings, ui
+from talon import Context, Module, actions, app, scope, settings, ui
 
 from ...core.gui.gui import open_gui
 
