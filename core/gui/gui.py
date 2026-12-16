@@ -890,7 +890,7 @@ class GUI:
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
         )
-        cron.after("0ms", self._handle_successful_onscreen_render)
+        cron.after("0s", self._handle_successful_onscreen_render)
 
     def _handle_successful_onscreen_render(self):
         if not self._window:
