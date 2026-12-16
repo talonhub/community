@@ -363,9 +363,7 @@ async def gui_context_help(ui, ui_wrapper):
     global total_page_count
     global search_phrase
 
-    render_navigation_buttons = False
     render_return_button = False
-
     new_selected_context = None
 
     # if no selected context, render the contexts
@@ -410,7 +408,6 @@ async def gui_context_help(ui, ui_wrapper):
                 current_selection_index = current_selection_index + 1
 
             current_item_index += 1
-            render_navigation_buttons = total_page_count > 1
 
     # if there's a selected context, render the commands for it
     else:
@@ -418,7 +415,6 @@ async def gui_context_help(ui, ui_wrapper):
             await render_context_commands(ui, ui_wrapper)
         elif search_phrase is not None:
             await render_search_commands(ui, ui_wrapper)
-        render_navigation_buttons = total_page_count > 1
         render_return_button = True
 
     ui_wrapper.spacing()
@@ -434,7 +430,7 @@ async def gui_context_help(ui, ui_wrapper):
         if ui_wrapper.command_button("Help refresh"):
             actions.user.help_refresh()
 
-        if render_navigation_buttons:
+        if total_page_count > 1:
             if ui_wrapper.command_button("Help next"):
                 actions.user.help_next()
 
