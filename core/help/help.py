@@ -72,7 +72,6 @@ context_map = {}
 sorted_display_list = []
 # display names -> context name
 display_name_to_context_name_map = {}
-selected_context = None
 selected_context_page = 1
 
 total_page_count = 1
@@ -109,7 +108,7 @@ def update_title():
 
     if live_update:
         if gui_context_help.showing:
-            if selected_context is None:
+            if context_help_state.selected_context is None:
                 refresh_context_command_map(show_enabled_contexts_only)
             else:
                 update_active_contexts_cache(registry.last_active_contexts)
@@ -358,7 +357,6 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 @open_gui(y=0, refresh_period="500ms")
 async def gui_context_help(ui, ui_wrapper):
     state = copy.copy(context_help_state)
-    global selected_context
     global selected_context_page
     global sorted_display_list
     global show_enabled_contexts_only
@@ -370,9 +368,9 @@ async def gui_context_help(ui, ui_wrapper):
     total_page_count = get_total_context_pages()
 
     # if there's a selected context, render the commands for it
-    is_context_selected = selected_context is not None or search_phrase is not None
+    is_context_selected = state.selected_context is not None or search_phrase is not None
     if is_context_selected:
-        if selected_context is not None:
+        if state.selected_context is not None:
             await render_context_commands(ui, ui_wrapper)
         elif search_phrase is not None:
             await render_search_commands(ui, ui_wrapper)
@@ -418,7 +416,7 @@ async def gui_context_help(ui, ui_wrapper):
     ui_wrapper.spacing()
 
     if new_selected_context is not None:
-        selected_context = new_selected_context
+        context_help_state.selected_context = new_selected_context
         refresh_gui()
 
     async with ui.horizontal_wrapped():
@@ -437,14 +435,13 @@ async def gui_context_help(ui, ui_wrapper):
     gui_context_help.auto_size_next_frame()
 
 
-async def render_context_commands(ui, ui_wrapper):
-    global selected_context
+async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     global total_page_count
     global selected_context_page
 
-    context_title = format_context_title(selected_context)
+    context_title = format_context_title(state.selected_context)
     title = f"Context: {context_title}"
-    commands = context_help_state.context_command_map[selected_context].items()
+    commands = context_help_state.context_command_map[state.selected_context].items()
     item_line_counts = [get_command_line_count(command) for command in commands]
     pages = get_pages(item_line_counts)
     total_page_count = max(pages, default=1)
@@ -552,7 +549,6 @@ async def render_commands(ui, ui_wrapper, commands: Iterable[tuple[str, str]]):
 def reset():
     global context_help_state
     global sorted_display_list
-    global selected_context
     global search_phrase
     global selected_context_page
     global show_enabled_contexts_only
@@ -564,7 +560,6 @@ def reset():
 
     context_help_state = ContextHelpState()
     sorted_display_list = []
-    selected_context = None
     search_phrase = None
     selected_context_page = 1
     show_enabled_contexts_only = False
@@ -792,7 +787,7 @@ def render_help_context(
     new_selected_context=None,
     use_last_active_contents=False,
 ):
-    global search_phrase, selected_context, selected_context_page
+    global search_phrase, selected_context_page
     actions.user.help_hide()
 
     if use_last_active_contents:
@@ -805,7 +800,7 @@ def render_help_context(
         search_phrase = phrase
 
     if new_selected_context:
-        selected_context = new_selected_context
+        context_help_state.selected_context = new_selected_context
         selected_context_page = 1
 
     update_current_gui(gui_context_help)
@@ -870,7 +865,6 @@ class Actions:
 
     def help_next():
         """Navigates to next page"""
-        global selected_context
         global selected_context_page
         global total_page_count
 
@@ -882,7 +876,7 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if selected_context is None and search_phrase is None:
+            if context_help_state.selected_context is None and search_phrase is None:
                 if context_help_state.current_context_page != total_page_count:
                     context_help_state.current_context_page += 1
                 else:
@@ -896,7 +890,7 @@ class Actions:
 
     def help_select_index(index: int):
         """Select the context by a number"""
-        global sorted_display_list, selected_context
+        global sorted_display_list
         if gui_context_help.showing:  # noqa: SIM102
             if index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
                 (context_help_state.current_context_page - 1)
@@ -904,8 +898,8 @@ class Actions:
                 + index
                 < len(sorted_display_list)
             ):
-                if selected_context is None:
-                    selected_context = display_name_to_context_name_map[
+                if context_help_state.selected_context is None:
+                    context_help_state.selected_context = display_name_to_context_name_map[
                         sorted_display_list[
                             (context_help_state.current_context_page - 1)
                             * settings.get("user.help_max_contexts_per_page")
@@ -916,7 +910,6 @@ class Actions:
 
     def help_previous():
         """Navigates to previous page"""
-        global selected_context
         global selected_context_page
         global total_page_count
 
@@ -928,7 +921,7 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if selected_context is None and search_phrase is None:
+            if context_help_state.selected_context is None and search_phrase is None:
                 if context_help_state.current_context_page != 1:
                     context_help_state.current_context_page -= 1
                 else:
@@ -943,23 +936,21 @@ class Actions:
 
     def help_return():
         """Returns to the main help window"""
-        global selected_context
         global selected_context_page
         global show_enabled_contexts_only
 
         if gui_context_help.showing:
             refresh_context_command_map(show_enabled_contexts_only)
             selected_context_page = 1
-            selected_context = None
+            context_help_state.selected_context = None
             refresh_gui()
 
     def help_refresh():
         """Refreshes the help"""
         global show_enabled_contexts_only
-        global selected_context
 
         if gui_context_help.showing:
-            if selected_context is None:
+            if context_help_state.selected_context is None:
                 refresh_context_command_map(show_enabled_contexts_only)
             else:
                 update_active_contexts_cache(registry.last_active_contexts)
