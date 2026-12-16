@@ -907,10 +907,12 @@ class GUI:
 
     def _handle_post_frame_callbacks(self):
         if self._post_frame_callbacks:
+
             def handle_callbacks():
                 for callback in self._post_frame_callbacks:
                     callback()
                 self._post_frame_callbacks.clear()
+
             cron.after("0s", handle_callbacks)
 
     def call_after_render(self, callback):
