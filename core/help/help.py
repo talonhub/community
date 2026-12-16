@@ -2,8 +2,8 @@ import math
 import re
 from collections import defaultdict
 from collections.abc import Iterable
-from typing import Any, Optional
 from dataclasses import dataclass, field
+from typing import Any, Optional
 
 from talon import Context, Module, actions, registry, settings
 
@@ -41,6 +41,7 @@ mod.setting(
 
 ctx = Context()
 
+
 @dataclass
 class ContextHelpState:
     # context name -> commands
@@ -53,6 +54,7 @@ class ContextHelpState:
     cached_active_contexts: set = field(default_factory=set)
     total_page_count: int = 1
     search_phrase: str | None = None
+
 
 context_help_state = ContextHelpState()
 
