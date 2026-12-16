@@ -1,7 +1,7 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, cron, fs, settings, ui
+from talon import Context, Module, actions, app, fs, settings, ui
 
 from ..gui.gui import create_italic_text, open_gui
 
