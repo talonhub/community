@@ -3,6 +3,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any, Optional
+from dataclasses import dataclass, field
 
 from talon import Context, Module, actions, registry, settings
 
@@ -39,8 +40,21 @@ mod.setting(
 )
 
 ctx = Context()
-# context name -> commands
-context_command_map = {}
+
+@dataclass
+class ContextHelpState:
+    # context name -> commands
+    context_command_map: dict = field(default_factory=dict)
+    current_context_page: int = 1
+    selected_context: str | None = None
+    selected_context_page: int = 1
+    sorted_display_list: list = field(default_factory=list)
+    show_enabled_contexts_only: bool = False
+    cached_active_contexts: set = field(default_factory=set)
+    total_page_count: int = 1
+    search_phrase: str | None = None
+
+context_help_state = ContextHelpState()
 
 # rule word -> Set[(context name, rule)]
 rule_word_map: dict[str, set[tuple[str, str]]] = defaultdict(set)
@@ -350,7 +364,6 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 
 @open_gui(y=0, refresh_period="500ms")
 async def gui_context_help(ui, ui_wrapper):
-    global context_command_map
     global current_context_page
     global selected_context
     global selected_context_page
@@ -438,7 +451,7 @@ async def render_context_commands(ui, ui_wrapper):
 
     context_title = format_context_title(selected_context)
     title = f"Context: {context_title}"
-    commands = context_command_map[selected_context].items()
+    commands = context_help_state.context_command_map[selected_context].items()
     item_line_counts = [get_command_line_count(command) for command in commands]
     pages = get_pages(item_line_counts)
     total_page_count = max(pages, default=1)
@@ -509,7 +522,7 @@ def get_search_commands() -> dict[str, tuple[str, str]]:
 
     commands_grouped = defaultdict(list)
     for context, rule in viable_commands:
-        command = context_command_map[context][rule]
+        command = context_help_state.context_command_map[context][rule]
         commands_grouped[context].append((rule, command))
 
     return commands_grouped
@@ -611,14 +624,13 @@ def refresh_context_command_map(enabled_only=False):
 
     # Update all the global state after we've performed our calculations
     global context_map
-    global context_command_map
     global sorted_display_list
     global show_enabled_contexts_only
     global display_name_to_context_name_map
     global rule_word_map
 
     context_map = local_context_map
-    context_command_map = local_context_command_map
+    context_help_state.context_command_map = local_context_command_map
     sorted_display_list = get_sorted_display_keys(
         local_context_map,
         local_display_name_to_context_name_map,
