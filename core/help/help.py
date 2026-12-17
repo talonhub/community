@@ -110,6 +110,7 @@ class ContextHelpState:
         self._sorted_display_list = new_value
         self.total_page_count = self.get_total_context_pages()
 
+
 context_help_state = ContextHelpState()
 
 cached_active_contexts = set()
@@ -507,7 +508,9 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
 
 
 async def render_commands_title(ui_wrapper, title: str, state: ContextHelpState):
-    ui_wrapper.title(f"{title} ({state.selected_context_page}/{state.total_page_count})")
+    ui_wrapper.title(
+        f"{title} ({state.selected_context_page}/{state.total_page_count})"
+    )
 
 
 async def render_command(ui, ui_wrapper, command: tuple[str, str]):
@@ -853,12 +856,18 @@ class Actions:
                 context_help_state.selected_context is None
                 and context_help_state.search_phrase is None
             ):
-                if context_help_state.current_context_page != context_help_state.total_page_count:
+                if (
+                    context_help_state.current_context_page
+                    != context_help_state.total_page_count
+                ):
                     context_help_state.current_context_page += 1
                 else:
                     context_help_state.current_context_page = 1
             else:
-                if context_help_state.selected_context_page != context_help_state.total_page_count:
+                if (
+                    context_help_state.selected_context_page
+                    != context_help_state.total_page_count
+                ):
                     context_help_state.selected_context_page += 1
                 else:
                     context_help_state.selected_context_page = 1
@@ -902,13 +911,17 @@ class Actions:
                 if context_help_state.current_context_page != 1:
                     context_help_state.current_context_page -= 1
                 else:
-                    context_help_state.current_context_page = context_help_state.total_page_count
+                    context_help_state.current_context_page = (
+                        context_help_state.total_page_count
+                    )
 
             else:
                 if context_help_state.selected_context_page != 1:
                     context_help_state.selected_context_page -= 1
                 else:
-                    context_help_state.selected_context_page = context_help_state.total_page_count
+                    context_help_state.selected_context_page = (
+                        context_help_state.total_page_count
+                    )
             refresh_gui()
 
     def help_return():
