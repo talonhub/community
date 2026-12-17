@@ -1,5 +1,4 @@
 import copy
-import math
 from collections.abc import Iterable
 from typing import Optional
 

@@ -289,6 +289,7 @@ def refresh_rule_word_map(context_command_map):
 
     return rule_word_map
 
+
 # translates 1-based index -> actual index in sorted_context_map_keys
 def get_context_page(index: int) -> int:
     return math.ceil(index / settings.get("user.help_max_contexts_per_page"))
