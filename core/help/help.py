@@ -179,6 +179,47 @@ class ContextHelpState:
     def get_selected_context_commands(self):
         return self.context_command_map[self.selected_context].items()
 
+    def page_next(self):
+        if (
+            self.selected_context is None
+            and self.search_phrase is None
+        ):
+            if (
+                self.current_context_page
+                != self.total_page_count
+            ):
+                self.current_context_page += 1
+            else:
+                self.current_context_page = 1
+        else:
+            if (
+                self.selected_context_page
+                != self.total_page_count
+            ):
+                self.selected_context_page += 1
+            else:
+                self.selected_context_page = 1
+
+    def page_previous(self):
+        if (
+            self.selected_context is None
+            and self.search_phrase is None
+        ):
+            if self.current_context_page != 1:
+                self.current_context_page -= 1
+            else:
+                self.current_context_page = (
+                    self.total_page_count
+                )
+
+        else:
+            if self.selected_context_page != 1:
+                self.selected_context_page -= 1
+            else:
+                self.selected_context_page = (
+                    self.total_page_count
+                )
+
 
 context_help_state = ContextHelpState()
 
@@ -841,25 +882,7 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if (
-                context_help_state.selected_context is None
-                and context_help_state.search_phrase is None
-            ):
-                if (
-                    context_help_state.current_context_page
-                    != context_help_state.total_page_count
-                ):
-                    context_help_state.current_context_page += 1
-                else:
-                    context_help_state.current_context_page = 1
-            else:
-                if (
-                    context_help_state.selected_context_page
-                    != context_help_state.total_page_count
-                ):
-                    context_help_state.selected_context_page += 1
-                else:
-                    context_help_state.selected_context_page = 1
+            context_help_state.page_next()
             refresh_gui()
 
     def help_select_index(index: int):
@@ -893,24 +916,7 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if (
-                context_help_state.selected_context is None
-                and context_help_state.search_phrase is None
-            ):
-                if context_help_state.current_context_page != 1:
-                    context_help_state.current_context_page -= 1
-                else:
-                    context_help_state.current_context_page = (
-                        context_help_state.total_page_count
-                    )
-
-            else:
-                if context_help_state.selected_context_page != 1:
-                    context_help_state.selected_context_page -= 1
-                else:
-                    context_help_state.selected_context_page = (
-                        context_help_state.total_page_count
-                    )
+            context_help_state.page_previous()
             refresh_gui()
 
     def help_return():
