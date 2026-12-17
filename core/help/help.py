@@ -56,6 +56,7 @@ class ContextHelpState:
     current_context_page: int = 1
     selected_context: str | None = None
     selected_context_page: int = 1
+    # sorted list of diplay names
     sorted_display_list: list = field(default_factory=list)
     show_enabled_contexts_only: bool = False
     cached_active_contexts: set = field(default_factory=set)
@@ -92,11 +93,14 @@ class ContextHelpState:
             ),
         )
 
+    def get_total_context_pages(self) -> int:
+        return math.ceil(
+            len(self.sorted_display_list) / settings.get("user.help_max_contexts_per_page")
+        )
+
 
 context_help_state = ContextHelpState()
 
-# sorted list of diplay names
-sorted_display_list = []
 # display names -> context name
 display_name_to_context_name_map = {}
 selected_context_page = 1
@@ -323,12 +327,6 @@ def get_context_page(index: int) -> int:
     return math.ceil(index / settings.get("user.help_max_contexts_per_page"))
 
 
-def get_total_context_pages() -> int:
-    return math.ceil(
-        len(sorted_display_list) / settings.get("user.help_max_contexts_per_page")
-    )
-
-
 def get_command_line_count(command: tuple[str, str]) -> int:
     """This should be kept in sync with render_commands"""
     _, body = command
@@ -373,13 +371,12 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 async def gui_context_help(ui, ui_wrapper):
     state = copy.copy(context_help_state)
     global selected_context_page
-    global sorted_display_list
     global show_enabled_contexts_only
     global cached_active_contexts
     global total_page_count
 
     new_selected_context = None
-    total_page_count = get_total_context_pages()
+    total_page_count = state.get_total_context_pages()
 
     # if there's a selected context, render the commands for it
     is_context_selected = (
@@ -402,7 +399,7 @@ async def gui_context_help(ui, ui_wrapper):
         current_item_index = 1
         current_selection_index = 1
         current_group = ""
-        for display_name, group, _ in sorted_display_list:
+        for display_name, group, _ in state.sorted_display_list:
             target_page = get_context_page(current_item_index)
             context_name = display_name_to_context_name_map[display_name]
             if state.current_context_page == target_page:
@@ -541,7 +538,6 @@ async def render_commands(ui, ui_wrapper, commands: Iterable[tuple[str, str]]):
 
 def reset():
     global context_help_state
-    global sorted_display_list
     global selected_context_page
     global show_enabled_contexts_only
     global display_name_to_context_name_map
@@ -551,7 +547,6 @@ def reset():
     global page_scroller
 
     context_help_state = ContextHelpState()
-    sorted_display_list = []
     selected_context_page = 1
     show_enabled_contexts_only = False
     display_name_to_context_name_map = {}
@@ -603,13 +598,12 @@ def refresh_context_command_map(enabled_only=False):
 
     # Update all the global state after we've performed our calculations
     global context_map
-    global sorted_display_list
     global show_enabled_contexts_only
     global display_name_to_context_name_map
 
     context_help_state.context_map = local_context_map
     context_help_state.context_command_map = local_context_command_map
-    sorted_display_list = get_sorted_display_keys(
+    context_help_state.sorted_display_list = get_sorted_display_keys(
         local_context_map,
         local_display_name_to_context_name_map,
     )
@@ -884,18 +878,17 @@ class Actions:
 
     def help_select_index(index: int):
         """Select the context by a number"""
-        global sorted_display_list
         if gui_context_help.showing:  # noqa: SIM102
             if index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
                 (context_help_state.current_context_page - 1)
                 * settings.get("user.help_max_contexts_per_page")
                 + index
-                < len(sorted_display_list)
+                < context_help_state.len(sorted_display_list)
             ):
                 if context_help_state.selected_context is None:
                     context_help_state.selected_context = (
                         display_name_to_context_name_map[
-                            sorted_display_list[
+                            context_help_state.sorted_display_list[
                                 (context_help_state.current_context_page - 1)
                                 * settings.get("user.help_max_contexts_per_page")
                                 + index
