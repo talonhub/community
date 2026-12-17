@@ -426,6 +426,8 @@ async def gui_context_help(ui, ui_wrapper):
 
     ui_wrapper.spacing()
 
+    context_help_state.total_page_count = state.total_page_count
+
     if new_selected_context is not None:
         context_help_state.selected_context = new_selected_context
         refresh_gui()
@@ -436,7 +438,7 @@ async def gui_context_help(ui, ui_wrapper):
         if ui_wrapper.command_button("Help refresh"):
             actions.user.help_refresh()
 
-        if total_page_count > 1:
+        if state.total_page_count > 1:
             add_page_navigation_buttons(ui_wrapper)
 
         if is_context_selected and ui_wrapper.command_button("Help return"):
