@@ -930,7 +930,9 @@ class Actions:
             if context_help_state.selected_context is None:
                 refresh_context_command_map(show_enabled_contexts_only)
             else:
-                context_help_state.cached_active_contexts = (registry.last_active_contexts)
+                context_help_state.cached_active_contexts = (
+                    registry.last_active_contexts
+                )
             refresh_gui()
 
     def help_hide():
