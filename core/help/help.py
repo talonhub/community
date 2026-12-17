@@ -916,12 +916,7 @@ class Actions:
         """Refreshes the help"""
 
         if gui_context_help.showing:
-            if context_help_state.selected_context is None:
-                context_help_state.refresh_context_command_map()
-            else:
-                context_help_state.cached_active_contexts = (
-                    registry.last_active_contexts
-                )
+            context_help_state.update_context_information()
             refresh_gui()
 
     def help_hide():
