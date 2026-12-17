@@ -62,6 +62,8 @@ class ContextHelpState:
     cached_active_contexts: set = field(default_factory=set)
     total_page_count: int = 1
     search_phrase: str | None = None
+    # display names -> context name
+    display_name_to_context_name_map: dict = field(default_factory=dict)
 
     def get_search_commands(self) -> dict[str, tuple[str, str]]:
         tokens = self.search_phrase.split(" ")
@@ -102,8 +104,6 @@ class ContextHelpState:
 
 context_help_state = ContextHelpState()
 
-# display names -> context name
-display_name_to_context_name_map = {}
 selected_context_page = 1
 
 total_page_count = 1
@@ -402,7 +402,7 @@ async def gui_context_help(ui, ui_wrapper):
         current_group = ""
         for display_name, group, _ in state.sorted_display_list:
             target_page = get_context_page(current_item_index)
-            context_name = display_name_to_context_name_map[display_name]
+            context_name = state.display_name_to_context_name_map[display_name]
             if state.current_context_page == target_page:
                 if current_group != group:
                     if current_group:
@@ -541,7 +541,6 @@ def reset():
     global context_help_state
     global selected_context_page
     global show_enabled_contexts_only
-    global display_name_to_context_name_map
     global selected_list
     global operators_text
     global current_list_page
@@ -550,7 +549,6 @@ def reset():
     context_help_state = ContextHelpState()
     selected_context_page = 1
     show_enabled_contexts_only = False
-    display_name_to_context_name_map = {}
     selected_list = None
     operators_text = None
     current_list_page = 1
@@ -600,7 +598,6 @@ def refresh_context_command_map(enabled_only=False):
     # Update all the global state after we've performed our calculations
     global context_map
     global show_enabled_contexts_only
-    global display_name_to_context_name_map
 
     context_help_state.context_map = local_context_map
     context_help_state.context_command_map = local_context_command_map
@@ -609,7 +606,7 @@ def refresh_context_command_map(enabled_only=False):
         local_display_name_to_context_name_map,
     )
     show_enabled_contexts_only = enabled_only
-    display_name_to_context_name_map = local_display_name_to_context_name_map
+    context_help_state.display_name_to_context_name_map = local_display_name_to_context_name_map
     context_help_state.rule_word_map = refresh_rule_word_map(local_context_command_map)
 
     ctx.lists["user.help_contexts"] = cached_context_names
@@ -884,11 +881,11 @@ class Actions:
                 (context_help_state.current_context_page - 1)
                 * settings.get("user.help_max_contexts_per_page")
                 + index
-                < context_help_state.len(sorted_display_list)
+                < context_help_state.len(context_help_state.sorted_display_list)
             ):
                 if context_help_state.selected_context is None:
                     context_help_state.selected_context = (
-                        display_name_to_context_name_map[
+                        context_help_state.display_name_to_context_name_map[
                             context_help_state.sorted_display_list[
                                 (context_help_state.current_context_page - 1)
                                 * settings.get("user.help_max_contexts_per_page")
