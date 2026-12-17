@@ -599,7 +599,9 @@ def refresh_context_command_map(enabled_only=False):
         local_display_name_to_context_name_map,
     )
     show_enabled_contexts_only = enabled_only
-    context_help_state.display_name_to_context_name_map = local_display_name_to_context_name_map
+    context_help_state.display_name_to_context_name_map = (
+        local_display_name_to_context_name_map
+    )
     context_help_state.rule_word_map = refresh_rule_word_map(local_context_command_map)
 
     ctx.lists["user.help_contexts"] = cached_context_names
