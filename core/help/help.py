@@ -367,7 +367,9 @@ async def gui_context_help(ui, ui_wrapper):
     total_page_count = get_total_context_pages()
 
     # if there's a selected context, render the commands for it
-    is_context_selected = state.selected_context is not None or state.search_phrase is not None
+    is_context_selected = (
+        state.selected_context is not None or state.search_phrase is not None
+    )
     if is_context_selected:
         if state.selected_context is not None:
             await render_context_commands(ui, ui_wrapper, state)
@@ -870,7 +872,10 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if context_help_state.selected_context is None and context_help_state.search_phrase is None:
+            if (
+                context_help_state.selected_context is None
+                and context_help_state.search_phrase is None
+            ):
                 if context_help_state.current_context_page != total_page_count:
                     context_help_state.current_context_page += 1
                 else:
@@ -893,13 +898,15 @@ class Actions:
                 < len(sorted_display_list)
             ):
                 if context_help_state.selected_context is None:
-                    context_help_state.selected_context = display_name_to_context_name_map[
-                        sorted_display_list[
-                            (context_help_state.current_context_page - 1)
-                            * settings.get("user.help_max_contexts_per_page")
-                            + index
-                        ][0]
-                    ]
+                    context_help_state.selected_context = (
+                        display_name_to_context_name_map[
+                            sorted_display_list[
+                                (context_help_state.current_context_page - 1)
+                                * settings.get("user.help_max_contexts_per_page")
+                                + index
+                            ][0]
+                        ]
+                    )
                     refresh_gui()
 
     def help_previous():
@@ -915,7 +922,10 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if context_help_state.selected_context is None and context_help_state.search_phrase is None:
+            if (
+                context_help_state.selected_context is None
+                and context_help_state.search_phrase is None
+            ):
                 if context_help_state.current_context_page != 1:
                     context_help_state.current_context_page -= 1
                 else:
