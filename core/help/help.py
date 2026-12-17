@@ -47,6 +47,8 @@ ctx = Context()
 class ContextHelpState:
     # context name -> commands
     context_command_map: dict = field(default_factory=dict)
+    # context name -> actual context
+    context_map: dict = field(default_factory=dict)
     # rule word -> Set[(context name, rule)]
     rule_word_map: dict[str, set[tuple[str, str]]] = field(
         default_factory=lambda: defaultdict(set)
@@ -62,8 +64,6 @@ class ContextHelpState:
 
 
 context_help_state = ContextHelpState()
-
-search_phrase = None
 
 # context name -> actual context
 context_map = {}
@@ -362,18 +362,17 @@ async def gui_context_help(ui, ui_wrapper):
     global show_enabled_contexts_only
     global cached_active_contexts
     global total_page_count
-    global search_phrase
 
     new_selected_context = None
     total_page_count = get_total_context_pages()
 
     # if there's a selected context, render the commands for it
-    is_context_selected = state.selected_context is not None or search_phrase is not None
+    is_context_selected = state.selected_context is not None or state.search_phrase is not None
     if is_context_selected:
         if state.selected_context is not None:
-            await render_context_commands(ui, ui_wrapper)
-        elif search_phrase is not None:
-            await render_search_commands(ui, ui_wrapper)
+            await render_context_commands(ui, ui_wrapper, state)
+        elif state.search_phrase is not None:
+            await render_search_commands(ui, ui_wrapper, state)
     else:
         # if no selected context, render the contexts
         page_number_text = f"({state.current_context_page}/{total_page_count})"
@@ -456,18 +455,15 @@ async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     await render_commands(ui, ui_wrapper, filtered_commands)
 
 
-async def render_search_commands(ui, ui_wrapper):
-    global search_phrase
+async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
     global total_page_count
-    global cached_active_contexts
-    global selected_context_page
 
-    title = f"Search: {search_phrase}"
-    commands_grouped = get_search_commands()
+    title = f"Search: {state.search_phrase}"
+    commands_grouped = get_search_commands(state)
 
     sorted_commands_grouped = sorted(
         commands_grouped.items(),
-        key=lambda item: context_map[item[0]] not in cached_active_contexts,
+        key=lambda item: state.context_map[item[0]] not in state.cached_active_contexts,
     )
 
     # flatten to individual commands so get_pages applies the limit per-command, not per-context group
@@ -487,7 +483,7 @@ async def render_search_commands(ui, ui_wrapper):
 
     current_context = None
     for (context, command), page in zip(flat_commands, pages, strict=True):
-        if page != selected_context_page:
+        if page != state.selected_context_page:
             continue
         if context != current_context:
             if current_context is not None:
@@ -498,8 +494,8 @@ async def render_search_commands(ui, ui_wrapper):
         await render_command(ui, ui_wrapper, command)
 
 
-def get_search_commands() -> dict[str, tuple[str, str]]:
-    tokens = search_phrase.split(" ")
+def get_search_commands(state: ContextHelpState) -> dict[str, tuple[str, str]]:
+    tokens = state.search_phrase.split(" ")
     rule_word_map = context_help_state.rule_word_map
 
     viable_commands = rule_word_map[tokens[0]]
@@ -549,7 +545,6 @@ async def render_commands(ui, ui_wrapper, commands: Iterable[tuple[str, str]]):
 def reset():
     global context_help_state
     global sorted_display_list
-    global search_phrase
     global selected_context_page
     global show_enabled_contexts_only
     global display_name_to_context_name_map
@@ -560,7 +555,6 @@ def reset():
 
     context_help_state = ContextHelpState()
     sorted_display_list = []
-    search_phrase = None
     selected_context_page = 1
     show_enabled_contexts_only = False
     display_name_to_context_name_map = {}
@@ -787,7 +781,7 @@ def render_help_context(
     new_selected_context=None,
     use_last_active_contents=False,
 ):
-    global search_phrase, selected_context_page
+    global selected_context_page
     actions.user.help_hide()
 
     if use_last_active_contents:
@@ -797,7 +791,7 @@ def render_help_context(
         refresh_context_command_map(enabled_only=enabled_only)
 
     if phrase:
-        search_phrase = phrase
+        context_help_state.search_phrase = phrase
 
     if new_selected_context:
         context_help_state.selected_context = new_selected_context
@@ -876,7 +870,7 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if context_help_state.selected_context is None and search_phrase is None:
+            if context_help_state.selected_context is None and context_help_state.search_phrase is None:
                 if context_help_state.current_context_page != total_page_count:
                     context_help_state.current_context_page += 1
                 else:
@@ -921,7 +915,7 @@ class Actions:
             return
 
         if gui_context_help.showing:
-            if context_help_state.selected_context is None and search_phrase is None:
+            if context_help_state.selected_context is None and context_help_state.search_phrase is None:
                 if context_help_state.current_context_page != 1:
                     context_help_state.current_context_page -= 1
                 else:
