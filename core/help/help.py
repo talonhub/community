@@ -81,11 +81,19 @@ class ContextHelpState:
 
         return commands_grouped
 
+    def format_context_title(self, context_name: str) -> str:
+        global cached_active_contexts
+        return "{} [{}]".format(
+            context_name,
+            (
+                "ACTIVE"
+                if self.context_map.get(context_name) in cached_active_contexts
+                else "INACTIVE"
+            ),
+        )
+
 
 context_help_state = ContextHelpState()
-
-# context name -> actual context
-context_map = {}
 
 # sorted list of diplay names
 sorted_display_list = []
@@ -298,18 +306,6 @@ async def gui_operators(ui, ui_wrapper):
             add_page_navigation_buttons(ui_wrapper)
 
 
-def format_context_title(context_name: str) -> str:
-    global cached_active_contexts
-    return "{} [{}]".format(
-        context_name,
-        (
-            "ACTIVE"
-            if context_map.get(context_name) in cached_active_contexts
-            else "INACTIVE"
-        ),
-    )
-
-
 def format_context_label(context_label: str, context_name: str) -> str:
     global cached_active_contexts
     global show_enabled_contexts_only
@@ -459,7 +455,7 @@ async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     global total_page_count
     global selected_context_page
 
-    context_title = format_context_title(state.selected_context)
+    context_title = state.format_context_title(state.selected_context)
     title = f"Context: {context_title}"
     commands = context_help_state.context_command_map[state.selected_context].items()
     item_line_counts = [get_command_line_count(command) for command in commands]
@@ -509,7 +505,7 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
         if context != current_context:
             if current_context is not None:
                 ui_wrapper.spacing()
-            ui.strong(format_context_title(context))
+            ui.strong(state.format_context_title(context))
             ui.separator()
             current_context = context
         await render_command(ui, ui_wrapper, command)
