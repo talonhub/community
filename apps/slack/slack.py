@@ -22,14 +22,6 @@ ctx.matches = r"""
 app: slack
 """
 
-# Messaging a contact relies on the new message shortcut, which opens a new
-# browser window when Slack runs in a browser, so it is desktop only.
-desktop_ctx = Context()
-desktop_ctx.matches = r"""
-app: slack
-not tag: browser
-"""
-
 
 @ctx.action_class("edit")
 class EditActions:
@@ -155,9 +147,6 @@ class UserActions:
         # empty, pick the person from Slack's suggestions instead.
         submit_to_dialog(f"from:@{name}")
 
-
-@desktop_ctx.action_class("user")
-class DesktopUserActions:
     def messaging_message_contact(name: str):
         actions.key("escape")
         actions.user.messaging_open_new_message()

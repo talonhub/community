@@ -126,18 +126,6 @@ class UserActions:
         """Toggles the visibility of the right sidebar in Slack"""
         actions.key("ctrl-.")
 
-
-# ctrl-n opens a new browser window when Slack runs in a browser
-desktop_ctx = Context()
-desktop_ctx.matches = r"""
-os: windows
-os: linux
-app: slack
-not tag: browser
-"""
-
-
-@desktop_ctx.action_class("user")
-class DesktopUserActions:
     def messaging_open_new_message():
-        actions.key("ctrl-n")
+        # ctrl-n would open a new browser window when Slack runs in a browser
+        actions.key("ctrl-shift-k")
