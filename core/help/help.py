@@ -110,9 +110,8 @@ class ContextHelpState:
         self.total_page_count = self.get_total_context_pages()
 
     def format_context_label(self, context_label: str, context_name: str) -> str:
-        global show_enabled_contexts_only
         should_show_asterisk: bool = (
-            not show_enabled_contexts_only
+            not self.show_enabled_contexts_only
             and self.context_map.get(context_name) in self.cached_active_contexts
         )
         postfix: str = "*" if should_show_asterisk else ""
@@ -123,7 +122,6 @@ class ContextHelpState:
 context_help_state = ContextHelpState()
 
 live_update = True
-show_enabled_contexts_only = False
 
 selected_list = None
 current_list_page = 1
@@ -148,14 +146,13 @@ def update_minimum_column_sizes(table: Table, ui_wrapper):
 
 def update_title():
     global live_update
-    global show_enabled_contexts_only
 
     if live_update:
         if gui_context_help.showing:
             if context_help_state.selected_context is None:
-                refresh_context_command_map(show_enabled_contexts_only)
+                refresh_context_command_map(context_help_state.show_enabled_contexts_only)
             else:
-                update_active_contexts_cache(registry.last_active_contexts)
+                context_help_state.cached_active_contexts = registry.last_active_contexts
             refresh_gui()
         if gui_operators.showing:
             update_operators_text()
@@ -371,7 +368,6 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 @open_gui(y=0, refresh_period="500ms")
 async def gui_context_help(ui, ui_wrapper):
     state = copy.copy(context_help_state)
-    global show_enabled_contexts_only
 
     new_selected_context = None
     state.total_page_count = state.get_total_context_pages()
@@ -388,7 +384,7 @@ async def gui_context_help(ui, ui_wrapper):
     else:
         # if no selected context, render the contexts
         page_number_text = f"({state.current_context_page}/{state.total_page_count})"
-        if not show_enabled_contexts_only:
+        if not state.show_enabled_contexts_only:
             title = f"Help: All {page_number_text} (* = active)"
         else:
             title = f"Help: Active Contexts Only {page_number_text}"
@@ -532,14 +528,12 @@ async def render_commands(ui, ui_wrapper, commands: Iterable[tuple[str, str]]):
 
 def reset():
     global context_help_state
-    global show_enabled_contexts_only
     global selected_list
     global operators_text
     global current_list_page
     global page_scroller
 
     context_help_state = ContextHelpState()
-    show_enabled_contexts_only = False
     selected_list = None
     operators_text = None
     current_list_page = 1
@@ -582,7 +576,6 @@ def refresh_context_command_map(enabled_only=False):
 
     # Update all the global state after we've performed our calculations
     global context_map
-    global show_enabled_contexts_only
 
     context_help_state.context_map = local_context_map
     context_help_state.context_command_map = local_context_command_map
@@ -590,7 +583,7 @@ def refresh_context_command_map(enabled_only=False):
         local_context_map,
         local_display_name_to_context_name_map,
     )
-    show_enabled_contexts_only = enabled_only
+    context_help_state.show_enabled_contexts_only = enabled_only
     context_help_state.display_name_to_context_name_map = (
         local_display_name_to_context_name_map
     )
@@ -916,21 +909,19 @@ class Actions:
 
     def help_return():
         """Returns to the main help window"""
-        global show_enabled_contexts_only
 
         if gui_context_help.showing:
-            refresh_context_command_map(show_enabled_contexts_only)
+            refresh_context_command_map(context_help_state.show_enabled_contexts_only)
             context_help_state.selected_context_page = 1
             context_help_state.selected_context = None
             refresh_gui()
 
     def help_refresh():
         """Refreshes the help"""
-        global show_enabled_contexts_only
 
         if gui_context_help.showing:
             if context_help_state.selected_context is None:
-                refresh_context_command_map(show_enabled_contexts_only)
+                refresh_context_command_map(context_help_state.show_enabled_contexts_only)
             else:
                 context_help_state.cached_active_contexts = (
                     registry.last_active_contexts
