@@ -180,45 +180,29 @@ class ContextHelpState:
         return self.context_command_map[self.selected_context].items()
 
     def page_next(self):
-        if (
-            self.selected_context is None
-            and self.search_phrase is None
-        ):
-            if (
-                self.current_context_page
-                != self.total_page_count
-            ):
+        if self.selected_context is None and self.search_phrase is None:
+            if self.current_context_page != self.total_page_count:
                 self.current_context_page += 1
             else:
                 self.current_context_page = 1
         else:
-            if (
-                self.selected_context_page
-                != self.total_page_count
-            ):
+            if self.selected_context_page != self.total_page_count:
                 self.selected_context_page += 1
             else:
                 self.selected_context_page = 1
 
     def page_previous(self):
-        if (
-            self.selected_context is None
-            and self.search_phrase is None
-        ):
+        if self.selected_context is None and self.search_phrase is None:
             if self.current_context_page != 1:
                 self.current_context_page -= 1
             else:
-                self.current_context_page = (
-                    self.total_page_count
-                )
+                self.current_context_page = self.total_page_count
 
         else:
             if self.selected_context_page != 1:
                 self.selected_context_page -= 1
             else:
-                self.selected_context_page = (
-                    self.total_page_count
-                )
+                self.selected_context_page = self.total_page_count
 
 
 context_help_state = ContextHelpState()
