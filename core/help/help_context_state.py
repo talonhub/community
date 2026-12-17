@@ -75,7 +75,8 @@ class ContextHelpState:
         self._sorted_display_list = new_value
         self.total_page_count = self.get_total_context_pages()
 
-    def format_context_label(self, context_label: str, context_name: str) -> str:
+    def format_context_label(self, context_label: str) -> str:
+        context_name = self.display_name_to_context_name_map[context_label]
         should_show_asterisk: bool = (
             not self.show_enabled_contexts_only
             and self.context_map.get(context_name) in self.cached_active_contexts
