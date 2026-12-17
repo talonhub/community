@@ -67,7 +67,7 @@ class ContextHelpState:
 
     def get_search_commands(self) -> dict[str, tuple[str, str]]:
         tokens = self.search_phrase.split(" ")
-        rule_word_map = context_help_state.rule_word_map
+        rule_word_map = self.rule_word_map
 
         viable_commands = rule_word_map[tokens[0]]
         for token in tokens[1:]:
@@ -79,7 +79,7 @@ class ContextHelpState:
 
         commands_grouped = defaultdict(list)
         for context, rule in viable_commands:
-            command = context_help_state.context_command_map[context][rule]
+            command = self.context_command_map[context][rule]
             commands_grouped[context].append((rule, command))
 
         return commands_grouped
@@ -118,6 +118,65 @@ class ContextHelpState:
 
         return f". {context_label}{postfix}"
 
+    def update_context_information(self):
+        if self.selected_context is None:
+            self.refresh_context_command_map()
+        else:
+            self.cached_active_contexts = (
+                registry.last_active_contexts
+            )
+
+    def refresh_context_command_map(self):
+        """Update information on command contexts"""
+        active_contexts = registry.last_active_contexts
+        active_context_cache = set()
+
+        local_context_map = {}
+        local_display_name_to_context_name_map = {}
+        local_context_command_map = {}
+        cached_context_names = {}
+
+        for context_name, context in registry.contexts.items():
+            splits = context_name.split(".")
+            if splits[-1] != "talon" or (self.show_enabled_contexts_only and context not in active_contexts):
+                continue
+            current_context_map = {
+                str(val.rule.rule): val.script.code
+                for command_alias, val in context.commands.items()
+                if not self.show_enabled_contexts_only or command_alias in registry.commands
+            }
+            if not current_context_map:
+                continue
+            if context in active_contexts and is_any_context_command_active(context):
+                active_context_cache.add(context)
+
+            local_context_command_map[context_name] = current_context_map
+
+            display_name = splits[-2].replace("_", " ")
+            update_spoken_forms(cached_context_names, display_name, context_name)
+
+            # the last entry will contain no symbols
+            local_display_name_to_context_name_map[display_name] = context_name
+            local_context_map[context_name] = context
+
+        # Update all the global state after we've performed our calculations
+        global context_map
+
+        self.context_map = local_context_map
+        self.context_command_map = local_context_command_map
+        self.sorted_display_list = get_sorted_display_keys(
+            local_context_map,
+            local_display_name_to_context_name_map,
+        )
+        self.show_enabled_contexts_only = self.show_enabled_contexts_only
+        self.display_name_to_context_name_map = (
+            local_display_name_to_context_name_map
+        )
+        self.rule_word_map = refresh_rule_word_map(local_context_command_map)
+
+        ctx.lists["user.help_contexts"] = cached_context_names
+        self.cached_active_contexts = active_context_cache
+
 
 context_help_state = ContextHelpState()
 
@@ -149,14 +208,7 @@ def update_title():
 
     if live_update:
         if gui_context_help.showing:
-            if context_help_state.selected_context is None:
-                refresh_context_command_map(
-                    context_help_state.show_enabled_contexts_only
-                )
-            else:
-                context_help_state.cached_active_contexts = (
-                    registry.last_active_contexts
-                )
+            context_help_state.update_context_information()
             refresh_gui()
         if gui_operators.showing:
             update_operators_text()
@@ -544,59 +596,6 @@ def reset():
     page_scroller = None
 
 
-def refresh_context_command_map(enabled_only=False):
-    """Update information on command contexts
-    enabled_only: indicates if only active contexts should be considered"""
-    active_contexts = registry.last_active_contexts
-    active_context_cache = set()
-
-    local_context_map = {}
-    local_display_name_to_context_name_map = {}
-    local_context_command_map = {}
-    cached_context_names = {}
-
-    for context_name, context in registry.contexts.items():
-        splits = context_name.split(".")
-        if splits[-1] != "talon" or (enabled_only and context not in active_contexts):
-            continue
-        current_context_map = {
-            str(val.rule.rule): val.script.code
-            for command_alias, val in context.commands.items()
-            if not enabled_only or command_alias in registry.commands
-        }
-        if not current_context_map:
-            continue
-        if context in active_contexts and is_any_context_command_active(context):
-            active_context_cache.add(context)
-
-        local_context_command_map[context_name] = current_context_map
-
-        display_name = splits[-2].replace("_", " ")
-        update_spoken_forms(cached_context_names, display_name, context_name)
-
-        # the last entry will contain no symbols
-        local_display_name_to_context_name_map[display_name] = context_name
-        local_context_map[context_name] = context
-
-    # Update all the global state after we've performed our calculations
-    global context_map
-
-    context_help_state.context_map = local_context_map
-    context_help_state.context_command_map = local_context_command_map
-    context_help_state.sorted_display_list = get_sorted_display_keys(
-        local_context_map,
-        local_display_name_to_context_name_map,
-    )
-    context_help_state.show_enabled_contexts_only = enabled_only
-    context_help_state.display_name_to_context_name_map = (
-        local_display_name_to_context_name_map
-    )
-    context_help_state.rule_word_map = refresh_rule_word_map(local_context_command_map)
-
-    ctx.lists["user.help_contexts"] = cached_context_names
-    context_help_state.cached_active_contexts = active_context_cache
-
-
 def update_spoken_forms(
     context_spoken_forms: dict[str, str], display_name: str, context_name: str
 ):
@@ -760,7 +759,8 @@ def render_help_context(
         context_help_state.cached_active_contexts = registry.last_active_contexts
     else:
         reset()
-        refresh_context_command_map(enabled_only=enabled_only)
+        context_help_state.show_enabled_contexts_only = enabled_only
+        context_help_state.refresh_context_command_map()
 
     if phrase:
         context_help_state.search_phrase = phrase
@@ -915,7 +915,7 @@ class Actions:
         """Returns to the main help window"""
 
         if gui_context_help.showing:
-            refresh_context_command_map(context_help_state.show_enabled_contexts_only)
+            context_help_state.refresh_context_command_map()
             context_help_state.selected_context_page = 1
             context_help_state.selected_context = None
             refresh_gui()
@@ -925,9 +925,7 @@ class Actions:
 
         if gui_context_help.showing:
             if context_help_state.selected_context is None:
-                refresh_context_command_map(
-                    context_help_state.show_enabled_contexts_only
-                )
+                context_help_state.refresh_context_command_map()
             else:
                 context_help_state.cached_active_contexts = (
                     registry.last_active_contexts
@@ -942,7 +940,7 @@ class Actions:
             current_gui.hide()
             current_gui = None
         reset()
-        refresh_context_command_map()
+        context_help_state.refresh_context_command_map()
         register_events(False)
         ctx.tags = []
 
