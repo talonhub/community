@@ -2,7 +2,7 @@ import math
 from itertools import islice
 from pathlib import Path
 
-from talon import Context, Module, actions, app, cron, scope, settings, ui
+from talon import Context, Module, actions, app, scope, settings, ui
 
 from ...core.gui.gui import open_gui
 
@@ -70,6 +70,7 @@ mod.setting(
 cached_path = None
 file_selections = folder_selections = []
 current_file_page = current_folder_page = 1
+file_manager_window = None
 
 ctx.lists["user.file_manager_directories"] = []
 ctx.lists["user.file_manager_files"] = []
@@ -185,8 +186,9 @@ class Actions:
                 current_folder_page += 1
             else:
                 current_folder_page = 1
-
+            print("got here")
             gui_folders.refresh()
+            print("got to the next part")
 
     def file_manager_previous_folder_page():
         """previous_folder_page"""
@@ -242,12 +244,16 @@ def get_file_map(current_path):
     )
 
 
-def run_in_cron_after_job(callback):
-    """Run the callback immediately in another thread. This is used because having some actions run in the egui render function can cause all Talon egui windows to freeze"""
-    cron.after("0s", callback)
+def focus_file_manager():
+    if file_manager_window:
+        file_manager_window.focus()
+        # actions.user.switcher_focus_window(file_manager_window)
 
 
-@open_gui(y=0.01, x=0.5)
+FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
+
+
+@open_gui(y=0.01, x=0.5, title=FOLDERS_WINDOW_TITLE)
 async def gui_folders(ui, ui_wrapper):
     global current_folder_page, total_folder_pages
     total_folder_pages = math.ceil(
@@ -282,19 +288,24 @@ async def gui_folders(ui, ui_wrapper):
         ui_wrapper.spacing()
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("Folder next"):
-                run_in_cron_after_job(actions.user.file_manager_next_folder_page)
+                actions.user.file_manager_next_folder_page()
+                focus_file_manager()
             if ui_wrapper.command_button("Folder last"):
-                run_in_cron_after_job(actions.user.file_manager_previous_folder_page)
+                actions.user.file_manager_previous_folder_page()
+                focus_file_manager()
 
     ui_wrapper.spacing()
     if ui_wrapper.command_button("Manager close"):
         # we need to hide gui_files in another thread to avoid freezing
-        run_in_cron_after_job(actions.user.file_manager_hide_pickers)
+        actions.user.file_manager_hide_pickers()
 
     gui_folders.auto_size_next_frame()
 
 
-@open_gui(y=0.01, x=0.75)
+FILES_WINDOW_TITLE = "Community File Manager Files"
+
+
+@open_gui(y=0.01, x=0.75, title=FILES_WINDOW_TITLE)
 async def gui_files(ui, ui_wrapper):
     global file_selections, current_file_page, total_file_pages
     total_file_pages = math.ceil(
@@ -330,9 +341,11 @@ async def gui_files(ui, ui_wrapper):
         ui_wrapper.spacing()
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("File next"):
-                run_in_cron_after_job(actions.user.file_manager_next_file_page)
+                actions.user.file_manager_next_file_page()
+                focus_file_manager()
             if ui_wrapper.command_button("File last"):
-                run_in_cron_after_job(actions.user.file_manager_previous_file_page)
+                actions.user.file_manager_previous_file_page()
+                focus_file_manager()
 
     gui_files.auto_size_next_frame()
 
@@ -405,11 +418,18 @@ def update_lists(path=None):
 
 
 def win_event_handler(window):
-    global cached_path
+    global cached_path, file_manager_window
 
     # on windows, we get events from the clock
     # and such, so this check is important
-    if not window.app.exe or window != ui.active_window():
+    if (
+        not window.app.exe
+        or window != ui.active_window()
+        or (
+            window.app.name == "Talon"
+            and window.title in (FILES_WINDOW_TITLE, FOLDERS_WINDOW_TITLE)
+        )
+    ):
         return
 
     if "user.file_manager" not in scope.get("tag"):
@@ -419,6 +439,7 @@ def win_event_handler(window):
         return
 
     path = actions.user.file_manager_current_path()
+    file_manager_window = window
 
     if path:
         if cached_path != path:

@@ -813,6 +813,7 @@ class GUI:
         if tag:
             self.context = Context()
         self._on_close = on_close
+        self.on_next_hide_callback = None
 
     @property
     def showing(self) -> bool:
@@ -845,24 +846,12 @@ class GUI:
             self._window.rect = rectangle
 
         if self._refresh_period:
-            self._refresh_job = cron.interval(self._refresh_period, self.refresh)
+            self._refresh_job = cron.interval(self._refresh_period, self.refresh_unsafe)
 
     def _cancel_refresh_job(self):
         if self._refresh_job:
             cron.cancel(self._refresh_job)
             self._refresh_job = None
-
-    def hide(self):
-        if self._window is None:
-            return
-
-        # Defer hiding until after rendering
-        if self._egui is not None:
-            cron.after("1ms", self.hide)
-            return
-
-        self._stored_rect = self._window.rect
-        self._window.close()
 
     def _on_hide_cleanup(self):
         if self.tag:
@@ -872,6 +861,17 @@ class GUI:
         self._window = None
         if self._on_close:
             self._on_close()
+
+        if self.on_next_hide_callback:
+            cron.after("0s", self.on_next_hide_callback)
+            self.on_next_hide_callback = None
+
+    def hide(self):
+        """Hide the window. Do we need to call this inside a render thread and need something to reliably happen after the window has finished closing, set on_next_hide_callback"""
+        self._cancel_refresh_job()
+
+        if self._window:
+            self._window.close()
 
     async def _render(self, ui: egui.Ui) -> None:
         self._apply_theme(ui)
@@ -890,6 +890,18 @@ class GUI:
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
         )
+        cron.after("0s", self._handle_successful_onscreen_render)
+
+    def _handle_successful_onscreen_render(self):
+        if not self._window:
+            return
+
+        try:
+            rectangle = self._window.rect
+        except RuntimeError:
+            # a runtime error occurs the frame this is closed
+            return
+        self._stored_rect = rectangle
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
@@ -957,7 +969,8 @@ class GUI:
         if self._window:
             self._window.focus()
 
-    def refresh(self):
+    def refresh_unsafe(self):
+        """Running this in the rendering thread can freeze Talon egui. It is fine to use this in other threads"""
         if self._window:
             # do our own auto sizing instead of the builtin for now
             # our on detection of the height is flawed unless we allow the auto sizing first
@@ -979,6 +992,9 @@ class GUI:
                         )
                 self._previous_height_taken = self._last_height_taken
             self._window.refresh()
+
+    def refresh(self):
+        cron.after("0s", self.refresh_unsafe)
 
     def auto_size_next_frame(self):
         self._last_height_taken = None

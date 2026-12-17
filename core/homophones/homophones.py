@@ -1,7 +1,7 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, cron, fs, settings, ui
+from talon import Context, Module, actions, app, fs, settings, ui
 
 from ..gui.gui import create_italic_text, open_gui
 
@@ -159,13 +159,6 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     gui.show()
 
 
-def handle_homophone_button_clicked(index):
-    """This prevents a bug from how Python handles lambdas defined directly in a loop"""
-    homophone = active_word_list[index]
-    # call in another thread to prevent freeze
-    cron.after("0s", lambda: actions.user.homophones_close_with_insert(homophone))
-
-
 @open_gui(y=0, title=WINDOW_TITLE)
 async def gui(ui, ui_wrapper):
     global active_word_list
@@ -177,7 +170,8 @@ async def gui(ui, ui_wrapper):
             (create_italic_text(f"Choose {number}"), f": {word}")
         )
         if ui_wrapper.button(option_text):
-            handle_homophone_button_clicked(number - 1)
+            homophone = active_word_list[number - 1]
+            actions.user.homophones_close_with_insert(homophone)
         number = number + 1
 
     ui_wrapper.spacing()
@@ -248,17 +242,20 @@ class Actions:
         global last_homophone_option
         last_homophone_option = text
 
+        def callback():
+            try:
+                actions.user.switcher_focus_window(target_window)
+            except Exception:
+                app.notify(
+                    "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
+                )
+                return
+
+            actions.insert(text)
+
+        # we need this for callback to happen after the window is finished closing when this is called from the render thread
+        gui.on_next_hide_callback = callback
         actions.user.homophones_hide()
-
-        try:
-            actions.user.switcher_focus_window(target_window)
-        except Exception:
-            app.notify(
-                "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
-            )
-            return
-
-        actions.insert(text)
 
     def homophones_insert_last():
         """Insert the last chosen homophone"""
