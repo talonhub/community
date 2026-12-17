@@ -222,15 +222,13 @@ class ContextHelpState:
         )
 
     def select_index(self, index):
-        self.selected_context = (
-            self.display_name_to_context_name_map[
-                self.sorted_display_list[
-                    (self.current_context_page - 1)
-                    * settings.get("user.help_max_contexts_per_page")
-                    + index
-                ][0]
-            ]
-        )
+        self.selected_context = self.display_name_to_context_name_map[
+            self.sorted_display_list[
+                (self.current_context_page - 1)
+                * settings.get("user.help_max_contexts_per_page")
+                + index
+            ][0]
+        ]
 
     def clear_selected_context_page(self):
         self.selected_context_page = 1
