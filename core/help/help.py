@@ -215,11 +215,11 @@ class ContextHelpState:
 
     def is_valid_index(self, index):
         return index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
-                (context_help_state.current_context_page - 1)
-                * settings.get("user.help_max_contexts_per_page")
-                + index
-                < len(context_help_state.sorted_display_list)
-            )
+            (context_help_state.current_context_page - 1)
+            * settings.get("user.help_max_contexts_per_page")
+            + index
+            < len(context_help_state.sorted_display_list)
+        )
 
     def select_index(self, index):
         context_help_state.selected_context = (
@@ -897,12 +897,12 @@ class Actions:
     def help_select_index(index: int):
         """Select the context by a number"""
         if (
-            gui_context_help.showing and
-            context_help_state.selected_context is None and
-            context_help_state.is_valid_index(index)
-            ):
-                context_help_state.select_index(index)
-                refresh_gui()
+            gui_context_help.showing
+            and context_help_state.selected_context is None
+            and context_help_state.is_valid_index(index)
+        ):
+            context_help_state.select_index(index)
+            refresh_gui()
 
     def help_previous():
         """Navigates to previous page"""
