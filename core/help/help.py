@@ -387,7 +387,7 @@ async def gui_context_help(ui, ui_wrapper):
             await render_search_commands(ui, ui_wrapper, state)
     else:
         # if no selected context, render the contexts
-        page_number_text = f"({state.current_context_page}/{total_page_count})"
+        page_number_text = f"({state.current_context_page}/{state.total_page_count})"
         if not show_enabled_contexts_only:
             title = f"Help: All {page_number_text} (* = active)"
         else:
