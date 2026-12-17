@@ -209,6 +209,14 @@ class ContextHelpState:
         self._selected_context = new_value
         self.selected_context_page = 1
 
+    def get_items_on_page(self):
+        current_item_index = 1
+        for display_name, group, _ in self.sorted_display_list:
+            target_page = get_context_page(current_item_index)
+            if self.current_context_page == target_page:
+                yield display_name, group
+            current_item_index += 1
+
 
 def is_any_context_command_active(context) -> bool:
     """Returns if any command in the context is active"""
@@ -280,3 +288,7 @@ def refresh_rule_word_map(context_command_map):
                 rule_word_map[token].add((context_name, rule))
 
     return rule_word_map
+
+# translates 1-based index -> actual index in sorted_context_map_keys
+def get_context_page(index: int) -> int:
+    return math.ceil(index / settings.get("user.help_max_contexts_per_page"))

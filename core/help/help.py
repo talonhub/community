@@ -245,11 +245,6 @@ async def gui_operators(ui, ui_wrapper):
             add_page_navigation_buttons(ui_wrapper)
 
 
-# translates 1-based index -> actual index in sorted_context_map_keys
-def get_context_page(index: int) -> int:
-    return math.ceil(index / settings.get("user.help_max_contexts_per_page"))
-
-
 def get_command_line_count(command: tuple[str, str]) -> int:
     """This should be kept in sync with render_commands"""
     _, body = command
@@ -312,35 +307,30 @@ async def gui_context_help(ui, ui_wrapper):
             title = f"Help: All {page_number_text} (* = active)"
         ui_wrapper.title(title)
 
-        current_item_index = 1
         current_selection_index = 1
         current_group = ""
-        for display_name, group, _ in state.sorted_display_list:
-            target_page = get_context_page(current_item_index)
+        for display_name, group in state.get_items_on_page():
             context_name = state.display_name_to_context_name_map[display_name]
-            if state.current_context_page == target_page:
-                if current_group != group:
-                    if current_group:
-                        ui.separator()
-                    ui.strong(f"{group}:")
-                    current_group = group
+            if current_group != group:
+                if current_group:
+                    ui.separator()
+                ui.strong(f"{group}:")
+                current_group = group
 
-                context_label = state.format_context_label(
-                    display_name,
-                    context_name,
+            context_label = state.format_context_label(
+                display_name,
+                context_name,
+            )
+            button_text = ui_wrapper.concatenate_formatted_text(
+                (
+                    create_italic_text(f"help {current_selection_index}"),
+                    context_label,
                 )
-                button_text = ui_wrapper.concatenate_formatted_text(
-                    (
-                        create_italic_text(f"help {current_selection_index}"),
-                        context_label,
-                    )
-                )
+            )
 
-                if ui_wrapper.button(button_text):
-                    new_selected_context = context_name
-                current_selection_index = current_selection_index + 1
-
-            current_item_index += 1
+            if ui_wrapper.button(button_text):
+                new_selected_context = context_name
+            current_selection_index = current_selection_index + 1
 
     ui_wrapper.spacing()
 
