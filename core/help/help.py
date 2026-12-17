@@ -54,7 +54,7 @@ class ContextHelpState:
         default_factory=lambda: defaultdict(set)
     )
     current_context_page: int = 1
-    selected_context: str | None = None
+    _selected_context: str | None = None
     selected_context_page: int = 1
     # sorted list of diplay names
     _sorted_display_list: list = field(default_factory=list)
@@ -231,8 +231,16 @@ class ContextHelpState:
         ]
 
     def clear_selected_context_page(self):
-        self.selected_context_page = 1
         self.selected_context = None
+
+    @property
+    def selected_context(self):
+        return self._selected_context
+
+    @selected_context.setter
+    def selected_context(self, new_value):
+        self._selected_context = new_value
+        self.selected_context_page = 1
 
 
 context_help_state = ContextHelpState()
@@ -821,7 +829,6 @@ def render_help_context(
 
     if new_selected_context:
         context_help_state.selected_context = new_selected_context
-        context_help_state.selected_context_page = 1
 
     update_current_gui(gui_context_help)
     register_events(True)
