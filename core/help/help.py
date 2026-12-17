@@ -62,6 +62,25 @@ class ContextHelpState:
     total_page_count: int = 1
     search_phrase: str | None = None
 
+    def get_search_commands(self) -> dict[str, tuple[str, str]]:
+        tokens = self.search_phrase.split(" ")
+        rule_word_map = context_help_state.rule_word_map
+
+        viable_commands = rule_word_map[tokens[0]]
+        for token in tokens[1:]:
+            viable_commands &= rule_word_map[token]
+
+        # sets have no stable sort order, unlike dicts
+        viable_commands = list(viable_commands)
+        viable_commands.sort()
+
+        commands_grouped = defaultdict(list)
+        for context, rule in viable_commands:
+            command = context_help_state.context_command_map[context][rule]
+            commands_grouped[context].append((rule, command))
+
+        return commands_grouped
+
 
 context_help_state = ContextHelpState()
 
@@ -461,7 +480,7 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
     global total_page_count
 
     title = f"Search: {state.search_phrase}"
-    commands_grouped = get_search_commands(state)
+    commands_grouped = state.get_search_commands()
 
     sorted_commands_grouped = sorted(
         commands_grouped.items(),
@@ -494,26 +513,6 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
             ui.separator()
             current_context = context
         await render_command(ui, ui_wrapper, command)
-
-
-def get_search_commands(state: ContextHelpState) -> dict[str, tuple[str, str]]:
-    tokens = state.search_phrase.split(" ")
-    rule_word_map = context_help_state.rule_word_map
-
-    viable_commands = rule_word_map[tokens[0]]
-    for token in tokens[1:]:
-        viable_commands &= rule_word_map[token]
-
-    # sets have no stable sort order, unlike dicts
-    viable_commands = list(viable_commands)
-    viable_commands.sort()
-
-    commands_grouped = defaultdict(list)
-    for context, rule in viable_commands:
-        command = context_help_state.context_command_map[context][rule]
-        commands_grouped[context].append((rule, command))
-
-    return commands_grouped
 
 
 async def render_commands_title(ui_wrapper, title: str):
