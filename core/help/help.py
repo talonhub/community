@@ -213,6 +213,25 @@ class ContextHelpState:
     def is_context_selected(self):
         return self.selected_context is not None or self.search_phrase is not None
 
+    def is_valid_index(self, index):
+        return index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
+                (context_help_state.current_context_page - 1)
+                * settings.get("user.help_max_contexts_per_page")
+                + index
+                < len(context_help_state.sorted_display_list)
+            )
+
+    def select_index(self, index):
+        context_help_state.selected_context = (
+            context_help_state.display_name_to_context_name_map[
+                context_help_state.sorted_display_list[
+                    (context_help_state.current_context_page - 1)
+                    * settings.get("user.help_max_contexts_per_page")
+                    + index
+                ][0]
+            ]
+        )
+
 
 context_help_state = ContextHelpState()
 
@@ -877,24 +896,13 @@ class Actions:
 
     def help_select_index(index: int):
         """Select the context by a number"""
-        if gui_context_help.showing:  # noqa: SIM102
-            if index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
-                (context_help_state.current_context_page - 1)
-                * settings.get("user.help_max_contexts_per_page")
-                + index
-                < context_help_state.len(context_help_state.sorted_display_list)
+        if (
+            gui_context_help.showing and
+            context_help_state.selected_context is None and
+            context_help_state.is_valid_index(index)
             ):
-                if context_help_state.selected_context is None:
-                    context_help_state.selected_context = (
-                        context_help_state.display_name_to_context_name_map[
-                            context_help_state.sorted_display_list[
-                                (context_help_state.current_context_page - 1)
-                                * settings.get("user.help_max_contexts_per_page")
-                                + index
-                            ][0]
-                        ]
-                    )
-                    refresh_gui()
+                context_help_state.select_index(index)
+                refresh_gui()
 
     def help_previous():
         """Navigates to previous page"""
