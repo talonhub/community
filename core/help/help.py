@@ -104,8 +104,6 @@ class ContextHelpState:
 
 context_help_state = ContextHelpState()
 
-selected_context_page = 1
-
 total_page_count = 1
 
 cached_active_contexts = set()
@@ -371,7 +369,6 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 @open_gui(y=0, refresh_period="500ms")
 async def gui_context_help(ui, ui_wrapper):
     state = copy.copy(context_help_state)
-    global selected_context_page
     global show_enabled_contexts_only
     global cached_active_contexts
     global total_page_count
@@ -451,7 +448,6 @@ async def gui_context_help(ui, ui_wrapper):
 
 async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     global total_page_count
-    global selected_context_page
 
     context_title = state.format_context_title(state.selected_context)
     title = f"Context: {context_title}"
@@ -464,7 +460,7 @@ async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     filtered_commands = [
         command
         for command, page in zip(commands, pages, strict=False)
-        if page == selected_context_page
+        if page == context_help_state.selected_context_page
     ]
 
     await render_commands(ui, ui_wrapper, filtered_commands)
@@ -509,11 +505,10 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
         await render_command(ui, ui_wrapper, command)
 
 
-async def render_commands_title(ui_wrapper, title: str):
-    global selected_context_page
+async def render_commands_title(ui_wrapper, title: str, state: ContextHelpState):
     global total_page_count
 
-    ui_wrapper.title(f"{title} ({selected_context_page}/{total_page_count})")
+    ui_wrapper.title(f"{title} ({state.selected_context_page}/{total_page_count})")
 
 
 async def render_command(ui, ui_wrapper, command: tuple[str, str]):
@@ -539,7 +534,6 @@ async def render_commands(ui, ui_wrapper, commands: Iterable[tuple[str, str]]):
 
 def reset():
     global context_help_state
-    global selected_context_page
     global show_enabled_contexts_only
     global selected_list
     global operators_text
@@ -547,7 +541,6 @@ def reset():
     global page_scroller
 
     context_help_state = ContextHelpState()
-    selected_context_page = 1
     show_enabled_contexts_only = False
     selected_list = None
     operators_text = None
@@ -770,7 +763,6 @@ def render_help_context(
     new_selected_context=None,
     use_last_active_contents=False,
 ):
-    global selected_context_page
     actions.user.help_hide()
 
     if use_last_active_contents:
@@ -784,7 +776,7 @@ def render_help_context(
 
     if new_selected_context:
         context_help_state.selected_context = new_selected_context
-        selected_context_page = 1
+        context_help_state.selected_context_page = 1
 
     update_current_gui(gui_context_help)
     register_events(True)
@@ -848,7 +840,6 @@ class Actions:
 
     def help_next():
         """Navigates to next page"""
-        global selected_context_page
         global total_page_count
 
         global current_list_page
@@ -868,10 +859,10 @@ class Actions:
                 else:
                     context_help_state.current_context_page = 1
             else:
-                if selected_context_page != total_page_count:
-                    selected_context_page += 1
+                if context_help_state.selected_context_page != total_page_count:
+                    context_help_state.selected_context_page += 1
                 else:
-                    selected_context_page = 1
+                    context_help_state.selected_context_page = 1
             refresh_gui()
 
     def help_select_index(index: int):
@@ -897,7 +888,6 @@ class Actions:
 
     def help_previous():
         """Navigates to previous page"""
-        global selected_context_page
         global total_page_count
 
         global current_list_page
@@ -918,20 +908,19 @@ class Actions:
                     context_help_state.current_context_page = total_page_count
 
             else:
-                if selected_context_page != 1:
-                    selected_context_page -= 1
+                if context_help_state.selected_context_page != 1:
+                    context_help_state.selected_context_page -= 1
                 else:
-                    selected_context_page = total_page_count
+                    context_help_state.selected_context_page = total_page_count
             refresh_gui()
 
     def help_return():
         """Returns to the main help window"""
-        global selected_context_page
         global show_enabled_contexts_only
 
         if gui_context_help.showing:
             refresh_context_command_map(show_enabled_contexts_only)
-            selected_context_page = 1
+            context_help_state.selected_context_page = 1
             context_help_state.selected_context = None
             refresh_gui()
 
