@@ -215,22 +215,26 @@ class ContextHelpState:
 
     def is_valid_index(self, index):
         return index < settings.get("user.help_max_contexts_per_page") and (  # noqa: SIM102
-            (context_help_state.current_context_page - 1)
+            (self.current_context_page - 1)
             * settings.get("user.help_max_contexts_per_page")
             + index
-            < len(context_help_state.sorted_display_list)
+            < len(self.sorted_display_list)
         )
 
     def select_index(self, index):
-        context_help_state.selected_context = (
-            context_help_state.display_name_to_context_name_map[
-                context_help_state.sorted_display_list[
-                    (context_help_state.current_context_page - 1)
+        self.selected_context = (
+            self.display_name_to_context_name_map[
+                self.sorted_display_list[
+                    (self.current_context_page - 1)
                     * settings.get("user.help_max_contexts_per_page")
                     + index
                 ][0]
             ]
         )
+
+    def clear_selected_context_page(self):
+        self.selected_context_page = 1
+        self.selected_context = None
 
 
 context_help_state = ContextHelpState()
@@ -922,8 +926,7 @@ class Actions:
 
         if gui_context_help.showing:
             context_help_state.refresh_context_command_map()
-            context_help_state.selected_context_page = 1
-            context_help_state.selected_context = None
+            context_help_state.clear_selected_context_page()
             refresh_gui()
 
     def help_refresh():
