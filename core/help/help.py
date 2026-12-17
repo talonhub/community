@@ -150,9 +150,13 @@ def update_title():
     if live_update:
         if gui_context_help.showing:
             if context_help_state.selected_context is None:
-                refresh_context_command_map(context_help_state.show_enabled_contexts_only)
+                refresh_context_command_map(
+                    context_help_state.show_enabled_contexts_only
+                )
             else:
-                context_help_state.cached_active_contexts = registry.last_active_contexts
+                context_help_state.cached_active_contexts = (
+                    registry.last_active_contexts
+                )
             refresh_gui()
         if gui_operators.showing:
             update_operators_text()
@@ -921,7 +925,9 @@ class Actions:
 
         if gui_context_help.showing:
             if context_help_state.selected_context is None:
-                refresh_context_command_map(context_help_state.show_enabled_contexts_only)
+                refresh_context_command_map(
+                    context_help_state.show_enabled_contexts_only
+                )
             else:
                 context_help_state.cached_active_contexts = (
                     registry.last_active_contexts
