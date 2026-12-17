@@ -1,7 +1,5 @@
 import copy
 import math
-import re
-from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any, Optional
 
@@ -460,78 +458,6 @@ def reset():
     operators_text = None
     current_list_page = 1
     page_scroller = None
-
-
-def update_spoken_forms(
-    context_spoken_forms: dict[str, str], display_name: str, context_name: str
-):
-    """Compute spoken forms for a display name and then update context_spoken_forms
-    to map those spoken forms to the context name"""
-    spoken_forms = actions.user.create_spoken_forms(
-        display_name,
-        generate_subsequences=False,
-    )
-
-    for spoken_form in spoken_forms:
-        context_spoken_forms[spoken_form] = context_name
-
-
-def is_any_context_command_active(context) -> bool:
-    """Returns if any command in the context is active"""
-    return any(command_alias in registry.commands for command_alias in context.commands)
-
-
-def get_sorted_display_keys(
-    context_map: dict[str, Any],
-    display_name_to_context_name_map: dict[str, str],
-):
-    if settings.get("user.help_sort_contexts_by_specificity"):
-        return get_sorted_keys_by_context_specificity(
-            context_map,
-            display_name_to_context_name_map,
-        )
-    return [
-        (display_name, "", 0)
-        for display_name in sorted(display_name_to_context_name_map.keys())
-    ]
-
-
-def get_sorted_keys_by_context_specificity(
-    context_map: dict[str, Any],
-    display_name_to_context_name_map: dict[str, str],
-) -> list[tuple[str, str, int]]:
-    def get_group(display_name) -> tuple[str, str, int]:
-        try:
-            context_name = display_name_to_context_name_map[display_name]
-            context = context_map[context_name]
-            keys = context._match.keys()
-            if any(key for key in keys if key.startswith("app.")):
-                return (display_name, "Application-specific", 2)
-            if keys:
-                return (display_name, "Context-dependent", 1)
-            return (display_name, "Global", 0)
-        except:
-            return (display_name, "", 0)
-
-    grouped_list = [
-        get_group(display_name) for display_name in display_name_to_context_name_map
-    ]
-    return sorted(
-        grouped_list,
-        key=lambda item: (-item[2], item[0]),
-    )
-
-
-def refresh_rule_word_map(context_command_map):
-    rule_word_map = defaultdict(set)
-
-    for context_name, commands in context_command_map.items():
-        for rule in commands:
-            tokens = {token for token in re.split(r"\W+", rule) if token.isalpha()}
-            for token in tokens:
-                rule_word_map[token].add((context_name, rule))
-
-    return rule_word_map
 
 
 events_registered = False
