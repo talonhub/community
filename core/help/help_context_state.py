@@ -1,10 +1,12 @@
-from dataclasses import dataclass, field
-from typing import Any, Callable
-from collections import defaultdict
 import math
 import re
+from collections import defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
 
 from talon import actions, registry, settings
+
 
 @dataclass
 class ContextHelpState:
@@ -207,9 +209,11 @@ class ContextHelpState:
         self._selected_context = new_value
         self.selected_context_page = 1
 
+
 def is_any_context_command_active(context) -> bool:
     """Returns if any command in the context is active"""
     return any(command_alias in registry.commands for command_alias in context.commands)
+
 
 def update_spoken_forms(
     context_spoken_forms: dict[str, str], display_name: str, context_name: str
@@ -223,6 +227,7 @@ def update_spoken_forms(
 
     for spoken_form in spoken_forms:
         context_spoken_forms[spoken_form] = context_name
+
 
 def get_sorted_display_keys(
     context_map: dict[str, Any],
@@ -263,6 +268,7 @@ def get_sorted_keys_by_context_specificity(
         grouped_list,
         key=lambda item: (-item[2], item[0]),
     )
+
 
 def refresh_rule_word_map(context_command_map):
     rule_word_map = defaultdict(set)

@@ -1,11 +1,9 @@
 import copy
 import math
 from collections.abc import Iterable
-from typing import Any, Optional
+from typing import Optional
 
 from talon import Context, Module, actions, registry, settings
-
-from .help_context_state import ContextHelpState
 
 from ...core.gui.gui import (
     PageScroller,
@@ -16,6 +14,7 @@ from ...core.gui.gui import (
     create_italic_text,
     open_gui,
 )
+from .help_context_state import ContextHelpState
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
@@ -45,7 +44,10 @@ ctx = Context()
 def handle_command_map_refresh(cached_context_names):
     ctx.lists["user.help_contexts"] = cached_context_names
 
-context_help_state = ContextHelpState(on_command_map_refresh_callback=handle_command_map_refresh)
+
+context_help_state = ContextHelpState(
+    on_command_map_refresh_callback=handle_command_map_refresh
+)
 
 live_update = True
 
