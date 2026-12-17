@@ -853,16 +853,8 @@ class GUI:
             self._refresh_job = None
 
     def hide(self):
-        if self._window is None:
-            return
-
-        # Defer hiding until after rendering
-        if self._egui is not None:
-            cron.after("1ms", self.hide)
-            return
-
-        self._stored_rect = self._window.rect
-        self._window.close()
+        if self._window:
+            self._window.close()
 
     def _on_hide_cleanup(self):
         if self.tag:
@@ -890,6 +882,18 @@ class GUI:
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
         )
+        cron.after("0s", self._handle_successful_onscreen_render)
+
+    def _handle_successful_onscreen_render(self):
+        if not self._window:
+            return
+
+        try:
+            rectangle = self._window.rect
+        except RuntimeError:
+            # a runtime error occurs the frame this is closed
+            return
+        self._stored_rect = rectangle
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
