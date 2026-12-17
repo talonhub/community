@@ -179,30 +179,27 @@ class ContextHelpState:
     def get_selected_context_commands(self):
         return self.context_command_map[self.selected_context].items()
 
+    def _compute_next_page(self, page):
+        if page != self.total_page_count:
+            return page + 1
+        return 1
+
+    def _compute_previous_page(self, page):
+        if page != 1:
+            return page - 1
+        return self.total_page_count
+
     def page_next(self):
         if self.is_context_selected:
-            if self.selected_context_page != self.total_page_count:
-                self.selected_context_page += 1
-            else:
-                self.selected_context_page = 1
+            self.selected_context_page = self._compute_next_page(self.selected_context_page)
         else:
-            if self.current_context_page != self.total_page_count:
-                self.current_context_page += 1
-            else:
-                self.current_context_page = 1
+            self.current_context_page = self._compute_next_page(self.current_context_page)
 
     def page_previous(self):
         if self.is_context_selected:
-            if self.selected_context_page != 1:
-                self.selected_context_page -= 1
-            else:
-                self.selected_context_page = self.total_page_count
-
+            self.selected_context_page = self._compute_previous_page(self.selected_context_page)
         else:
-            if self.current_context_page != 1:
-                self.current_context_page -= 1
-            else:
-                self.current_context_page = self.total_page_count
+            self.current_context_page = self._compute_previous_page(self.current_context_page)
 
     @property
     def is_context_selected(self):
