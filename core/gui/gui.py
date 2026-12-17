@@ -759,6 +759,7 @@ class Props:
             window.title = self.title
         window.draggable = True
         window.autosize = self.will_auto_size()
+        window.focusable = not self.will_auto_size()
         window.decorated = self.decorated
         window.toplevel = self.always_on_top
         window.set_content(callback)
