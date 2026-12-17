@@ -9,6 +9,7 @@ submitted and the time they were reviewed and merged.
 ---
 * 2026-12-14 Remove setting `deprecate_warning_interval_hours` in favour of `debounce_notify_interval_hours`
 * 2026-12-13 C function declarations inserted by the `funk` snippet now use `user.code_private_function_formatter` (default `SNAKE_CASE`) instead of `PRIVATE_CAMEL_CASE`. Set `user.code_private_function_formatter = "PRIVATE_CAMEL_CASE"` in C context to retain the previous formatting.
+* 2026-12-08 Deprecate Python list `user.python_docstring_fields` in favor of `user.restructured_text_directive`.
 * 2026-12-07 Deprecate `user.java_modifier` list in favor of `user.code_keyword_unprefixed`. Deprecate `state {user.java_modifier}` command in favor of `[put] {user.code_keyword_unprefixed}+`.
 * 2026-11-23 Remove deprecated commands `drop down <number_small>` and `drop down up <number_small>` in favor of `choose <number_small>` and `choose up <number_small>`.
 * 2026-11-23 Remove a bunch of deprecated symbol commands to insert delimiter pairs:
