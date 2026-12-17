@@ -57,7 +57,7 @@ class ContextHelpState:
     selected_context: str | None = None
     selected_context_page: int = 1
     # sorted list of diplay names
-    sorted_display_list: list = field(default_factory=list)
+    _sorted_display_list: list = field(default_factory=list)
     show_enabled_contexts_only: bool = False
     cached_active_contexts: set = field(default_factory=set)
     total_page_count: int = 1
@@ -101,10 +101,16 @@ class ContextHelpState:
             / settings.get("user.help_max_contexts_per_page")
         )
 
+    @property
+    def sorted_display_list(self):
+        return self._sorted_display_list
+
+    @sorted_display_list.setter
+    def sorted_display_list(self, new_value):
+        self._sorted_display_list = new_value
+        self.total_page_count = self.get_total_context_pages()
 
 context_help_state = ContextHelpState()
-
-total_page_count = 1
 
 cached_active_contexts = set()
 
@@ -371,10 +377,9 @@ async def gui_context_help(ui, ui_wrapper):
     state = copy.copy(context_help_state)
     global show_enabled_contexts_only
     global cached_active_contexts
-    global total_page_count
 
     new_selected_context = None
-    total_page_count = state.get_total_context_pages()
+    state.total_page_count = state.get_total_context_pages()
 
     # if there's a selected context, render the commands for it
     is_context_selected = (
@@ -447,15 +452,13 @@ async def gui_context_help(ui, ui_wrapper):
 
 
 async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
-    global total_page_count
-
     context_title = state.format_context_title(state.selected_context)
     title = f"Context: {context_title}"
     commands = context_help_state.context_command_map[state.selected_context].items()
     item_line_counts = [get_command_line_count(command) for command in commands]
     pages = get_pages(item_line_counts)
-    total_page_count = max(pages, default=1)
-    await render_commands_title(ui_wrapper, title)
+    state.total_page_count = max(pages, default=1)
+    await render_commands_title(ui_wrapper, title, state)
 
     filtered_commands = [
         command
@@ -467,8 +470,6 @@ async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
 
 
 async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
-    global total_page_count
-
     title = f"Search: {state.search_phrase}"
     commands_grouped = state.get_search_commands()
 
@@ -488,9 +489,9 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
                 get_command_line_count(command) + (3 if i == 0 else 0)
             )
     pages = get_pages(item_line_counts)
-    total_page_count = max(pages, default=1)
+    state.total_page_count = max(pages, default=1)
 
-    await render_commands_title(ui_wrapper, title)
+    await render_commands_title(ui_wrapper, title, state)
 
     current_context = None
     for (context, command), page in zip(flat_commands, pages, strict=True):
@@ -506,9 +507,7 @@ async def render_search_commands(ui, ui_wrapper, state: ContextHelpState):
 
 
 async def render_commands_title(ui_wrapper, title: str, state: ContextHelpState):
-    global total_page_count
-
-    ui_wrapper.title(f"{title} ({state.selected_context_page}/{total_page_count})")
+    ui_wrapper.title(f"{title} ({state.selected_context_page}/{state.total_page_count})")
 
 
 async def render_command(ui, ui_wrapper, command: tuple[str, str]):
@@ -842,8 +841,6 @@ class Actions:
 
     def help_next():
         """Navigates to next page"""
-        global total_page_count
-
         global current_list_page
 
         if page_scroller:
@@ -856,12 +853,12 @@ class Actions:
                 context_help_state.selected_context is None
                 and context_help_state.search_phrase is None
             ):
-                if context_help_state.current_context_page != total_page_count:
+                if context_help_state.current_context_page != context_help_state.total_page_count:
                     context_help_state.current_context_page += 1
                 else:
                     context_help_state.current_context_page = 1
             else:
-                if context_help_state.selected_context_page != total_page_count:
+                if context_help_state.selected_context_page != context_help_state.total_page_count:
                     context_help_state.selected_context_page += 1
                 else:
                     context_help_state.selected_context_page = 1
@@ -890,8 +887,6 @@ class Actions:
 
     def help_previous():
         """Navigates to previous page"""
-        global total_page_count
-
         global current_list_page
 
         if page_scroller:
@@ -907,13 +902,13 @@ class Actions:
                 if context_help_state.current_context_page != 1:
                     context_help_state.current_context_page -= 1
                 else:
-                    context_help_state.current_context_page = total_page_count
+                    context_help_state.current_context_page = context_help_state.total_page_count
 
             else:
                 if context_help_state.selected_context_page != 1:
                     context_help_state.selected_context_page -= 1
                 else:
-                    context_help_state.selected_context_page = total_page_count
+                    context_help_state.selected_context_page = context_help_state.total_page_count
             refresh_gui()
 
     def help_return():
