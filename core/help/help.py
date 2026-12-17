@@ -95,7 +95,8 @@ class ContextHelpState:
 
     def get_total_context_pages(self) -> int:
         return math.ceil(
-            len(self.sorted_display_list) / settings.get("user.help_max_contexts_per_page")
+            len(self.sorted_display_list)
+            / settings.get("user.help_max_contexts_per_page")
         )
 
 
