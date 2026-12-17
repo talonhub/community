@@ -122,9 +122,7 @@ class ContextHelpState:
         if self.selected_context is None:
             self.refresh_context_command_map()
         else:
-            self.cached_active_contexts = (
-                registry.last_active_contexts
-            )
+            self.cached_active_contexts = registry.last_active_contexts
 
     def refresh_context_command_map(self):
         """Update information on command contexts"""
@@ -138,12 +136,15 @@ class ContextHelpState:
 
         for context_name, context in registry.contexts.items():
             splits = context_name.split(".")
-            if splits[-1] != "talon" or (self.show_enabled_contexts_only and context not in active_contexts):
+            if splits[-1] != "talon" or (
+                self.show_enabled_contexts_only and context not in active_contexts
+            ):
                 continue
             current_context_map = {
                 str(val.rule.rule): val.script.code
                 for command_alias, val in context.commands.items()
-                if not self.show_enabled_contexts_only or command_alias in registry.commands
+                if not self.show_enabled_contexts_only
+                or command_alias in registry.commands
             }
             if not current_context_map:
                 continue
@@ -169,9 +170,7 @@ class ContextHelpState:
             local_display_name_to_context_name_map,
         )
         self.show_enabled_contexts_only = self.show_enabled_contexts_only
-        self.display_name_to_context_name_map = (
-            local_display_name_to_context_name_map
-        )
+        self.display_name_to_context_name_map = local_display_name_to_context_name_map
         self.rule_word_map = refresh_rule_word_map(local_context_command_map)
 
         ctx.lists["user.help_contexts"] = cached_context_names
