@@ -180,29 +180,33 @@ class ContextHelpState:
         return self.context_command_map[self.selected_context].items()
 
     def page_next(self):
-        if self.selected_context is None and self.search_phrase is None:
-            if self.current_context_page != self.total_page_count:
-                self.current_context_page += 1
-            else:
-                self.current_context_page = 1
-        else:
+        if self.is_context_selected:
             if self.selected_context_page != self.total_page_count:
                 self.selected_context_page += 1
             else:
                 self.selected_context_page = 1
+        else:
+            if self.current_context_page != self.total_page_count:
+                self.current_context_page += 1
+            else:
+                self.current_context_page = 1
 
     def page_previous(self):
-        if self.selected_context is None and self.search_phrase is None:
+        if self.is_context_selected:
+            if self.selected_context_page != 1:
+                self.selected_context_page -= 1
+            else:
+                self.selected_context_page = self.total_page_count
+
+        else:
             if self.current_context_page != 1:
                 self.current_context_page -= 1
             else:
                 self.current_context_page = self.total_page_count
 
-        else:
-            if self.selected_context_page != 1:
-                self.selected_context_page -= 1
-            else:
-                self.selected_context_page = self.total_page_count
+    @property
+    def is_context_selected(self):
+        return self.selected_context is not None or self.search_phrase is not None
 
 
 context_help_state = ContextHelpState()
@@ -456,10 +460,7 @@ async def gui_context_help(ui, ui_wrapper):
     state.total_page_count = state.get_total_context_pages()
 
     # if there's a selected context, render the commands for it
-    is_context_selected = (
-        state.selected_context is not None or state.search_phrase is not None
-    )
-    if is_context_selected:
+    if state.is_context_selected:
         if state.selected_context is not None:
             await render_context_commands(ui, ui_wrapper, state)
         elif state.search_phrase is not None:
@@ -520,7 +521,7 @@ async def gui_context_help(ui, ui_wrapper):
         if state.total_page_count > 1:
             add_page_navigation_buttons(ui_wrapper)
 
-        if is_context_selected and ui_wrapper.command_button("Help return"):
+        if state.is_context_selected and ui_wrapper.command_button("Help return"):
             actions.user.help_return()
 
     # make auto sizing conditional on width changing when updating this to use a table or scroll area
