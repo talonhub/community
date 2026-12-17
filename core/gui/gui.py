@@ -770,7 +770,6 @@ class GUI:
 
     _props: Props
     _window: Window | None
-    _egui: egui.Ui | None
     _stored_rect: Rect | None
     _refresh_period: str | None
     _last_height_taken: float | None
@@ -803,7 +802,6 @@ class GUI:
             title=title,
         )
         self._window = None
-        self._egui = None
         self._stored_rect = None
         self._refresh_period = refresh_period
         self._refresh_job = None
@@ -873,12 +871,7 @@ class GUI:
         frame = egui.Frame().inner_margin(INNER_MARGIN)
 
         async with frame.show() as content_ui:
-            try:
-                self._egui = content_ui
-                await self._props.render(content_ui, UIWrapper(content_ui))
-            finally:
-                # An egui.Ui is only valid during the current frame.
-                self._egui = None
+            await self._props.render(content_ui, UIWrapper(content_ui))
         # keep track of the amount of height actually taken
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
