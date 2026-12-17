@@ -607,7 +607,7 @@ def refresh_context_command_map(enabled_only=False):
     global show_enabled_contexts_only
     global display_name_to_context_name_map
 
-    context_map = local_context_map
+    context_help_state.context_map = local_context_map
     context_help_state.context_command_map = local_context_command_map
     sorted_display_list = get_sorted_display_keys(
         local_context_map,
