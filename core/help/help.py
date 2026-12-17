@@ -176,6 +176,9 @@ class ContextHelpState:
         ctx.lists["user.help_contexts"] = cached_context_names
         self.cached_active_contexts = active_context_cache
 
+    def get_selected_context_commands(self):
+        return self.context_command_map[self.selected_context].items()
+
 
 context_help_state = ContextHelpState()
 
@@ -502,7 +505,7 @@ async def gui_context_help(ui, ui_wrapper):
 async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     context_title = state.format_context_title(state.selected_context)
     title = f"Context: {context_title}"
-    commands = context_help_state.context_command_map[state.selected_context].items()
+    commands = state.get_selected_context_commands()
     item_line_counts = [get_command_line_count(command) for command in commands]
     pages = get_pages(item_line_counts)
     state.total_page_count = max(pages, default=1)
@@ -511,7 +514,7 @@ async def render_context_commands(ui, ui_wrapper, state: ContextHelpState):
     filtered_commands = [
         command
         for command, page in zip(commands, pages, strict=False)
-        if page == context_help_state.selected_context_page
+        if page == state.selected_context_page
     ]
 
     await render_commands(ui, ui_wrapper, filtered_commands)
