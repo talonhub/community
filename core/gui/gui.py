@@ -836,12 +836,13 @@ class GUI:
             self._window.show()
             self._window.rect = self._stored_rect
         else:
+            stored_rectangle = self._stored_rect
             screen = self._get_screen()
             self._window.show()
             rectangle = self._compute_rect_relative_to_screen(screen.rect)
-            if self._stored_rect is not None and self._props.will_auto_size():
-                rectangle.x = self._stored_rect.x
-                rectangle.y = self._stored_rect.y
+            if stored_rectangle is not None and self._props.will_auto_size():
+                rectangle.x = stored_rectangle.x
+                rectangle.y = stored_rectangle.y
             self._window.rect = rectangle
 
         if self._refresh_period:
