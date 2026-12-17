@@ -85,12 +85,11 @@ class ContextHelpState:
         return commands_grouped
 
     def format_context_title(self, context_name: str) -> str:
-        global cached_active_contexts
         return "{} [{}]".format(
             context_name,
             (
                 "ACTIVE"
-                if self.context_map.get(context_name) in cached_active_contexts
+                if self.context_map.get(context_name) in self.cached_active_contexts
                 else "INACTIVE"
             ),
         )
@@ -110,10 +109,18 @@ class ContextHelpState:
         self._sorted_display_list = new_value
         self.total_page_count = self.get_total_context_pages()
 
+    def format_context_label(self, context_label: str, context_name: str) -> str:
+        global show_enabled_contexts_only
+        should_show_asterisk: bool = (
+            not show_enabled_contexts_only
+            and self.context_map.get(context_name) in self.cached_active_contexts
+        )
+        postfix: str = "*" if should_show_asterisk else ""
+
+        return f". {context_label}{postfix}"
+
 
 context_help_state = ContextHelpState()
-
-cached_active_contexts = set()
 
 live_update = True
 show_enabled_contexts_only = False
@@ -316,18 +323,6 @@ async def gui_operators(ui, ui_wrapper):
             add_page_navigation_buttons(ui_wrapper)
 
 
-def format_context_label(context_label: str, context_name: str) -> str:
-    global cached_active_contexts
-    global show_enabled_contexts_only
-    should_show_asterisk: bool = (
-        not show_enabled_contexts_only
-        and context_map.get(context_name) in cached_active_contexts
-    )
-    postfix: str = "*" if should_show_asterisk else ""
-
-    return f". {context_label}{postfix}"
-
-
 # translates 1-based index -> actual index in sorted_context_map_keys
 def get_context_page(index: int) -> int:
     return math.ceil(index / settings.get("user.help_max_contexts_per_page"))
@@ -377,7 +372,6 @@ def get_pages(item_line_counts: list[int]) -> list[int]:
 async def gui_context_help(ui, ui_wrapper):
     state = copy.copy(context_help_state)
     global show_enabled_contexts_only
-    global cached_active_contexts
 
     new_selected_context = None
     state.total_page_count = state.get_total_context_pages()
@@ -413,7 +407,7 @@ async def gui_context_help(ui, ui_wrapper):
                     ui.strong(f"{group}:")
                     current_group = group
 
-                context_label = format_context_label(
+                context_label = state.format_context_label(
                     display_name,
                     context_name,
                 )
@@ -550,12 +544,6 @@ def reset():
     page_scroller = None
 
 
-def update_active_contexts_cache(active_contexts):
-    # print("update_active_contexts_cache")
-    global cached_active_contexts
-    cached_active_contexts = active_contexts
-
-
 def refresh_context_command_map(enabled_only=False):
     """Update information on command contexts
     enabled_only: indicates if only active contexts should be considered"""
@@ -607,7 +595,7 @@ def refresh_context_command_map(enabled_only=False):
     context_help_state.rule_word_map = refresh_rule_word_map(local_context_command_map)
 
     ctx.lists["user.help_contexts"] = cached_context_names
-    update_active_contexts_cache(active_context_cache)
+    context_help_state.cached_active_contexts = active_context_cache
 
 
 def update_spoken_forms(
@@ -770,7 +758,7 @@ def render_help_context(
     actions.user.help_hide()
 
     if use_last_active_contents:
-        update_active_contexts_cache(registry.last_active_contexts)
+        context_help_state.cached_active_contexts = registry.last_active_contexts
     else:
         reset()
         refresh_context_command_map(enabled_only=enabled_only)
@@ -942,7 +930,7 @@ class Actions:
             if context_help_state.selected_context is None:
                 refresh_context_command_map(show_enabled_contexts_only)
             else:
-                update_active_contexts_cache(registry.last_active_contexts)
+                context_help_state.cached_active_contexts = (registry.last_active_contexts)
             refresh_gui()
 
     def help_hide():
