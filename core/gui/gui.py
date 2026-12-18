@@ -860,7 +860,11 @@ class GUI:
     def hide_then_perform_callback(self, callback):
         """This makes sure the callback is called after the window is hidden"""
         self.hide()
-        cron.after("0s", callback)
+        def wrapped_callback():
+            while self.showing:
+                pass
+            callback()
+        cron.after("0s", wrapped_callback)
 
     def _on_hide_cleanup(self):
         if self.tag:
