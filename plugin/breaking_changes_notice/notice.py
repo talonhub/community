@@ -4,7 +4,6 @@ from talon import Module, actions, app, fs
 
 from ...core.gui.gui import create_italic_text, open_gui
 
-
 DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME: str = "do_not_show_breaking_changes_notice"
 STORED_STATE_SUBDIRECTORY_NAME: str = "breaking_changes_update_notice"
 
