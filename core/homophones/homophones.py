@@ -158,10 +158,6 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     gui.show()
 
 
-def deactivate_homophone_tag():
-    ctx.tags = []
-
-
 @open_gui(y=0, title=WINDOW_TITLE, tag="user.homophones_open")
 async def gui(ui, ui_wrapper):
     global active_word_list
