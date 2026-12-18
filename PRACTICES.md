@@ -226,7 +226,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ### Supporting New Languages
 
-We recommend introducing support for a new language in a small, initial PR and expanding support in incremental follow-ups. Large PRs often require several rounds of review and are sometimes abandoned by authors. 
+We recommend introducing support for a new language in a small, initial PR and expanding support in incremental follow-ups. Large PRs often require several rounds of review and are sometimes abandoned by authors.
 
 For reference, the below is a reasonable scope for an initial PR:
 
