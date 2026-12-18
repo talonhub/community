@@ -154,7 +154,6 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     active_window = ui.active_window()
     if active_window.title != WINDOW_TITLE or active_window.app.name != "Talon":
         target_window = active_window
-    ctx.tags = ["user.homophones_open"]
     gui.refresh()
     gui.show()
 
@@ -163,7 +162,7 @@ def deactivate_homophone_tag():
     ctx.tags = []
 
 
-@open_gui(y=0, title=WINDOW_TITLE, on_close=deactivate_homophone_tag)
+@open_gui(y=0, title=WINDOW_TITLE, tag="user.homophones_open")
 async def gui(ui, ui_wrapper):
     global active_word_list
     ui_wrapper.title("Select a homophone")
