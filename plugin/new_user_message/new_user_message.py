@@ -1,6 +1,6 @@
 import os
 
-from talon import Context, Module, actions, app
+from talon import Module, actions, app
 
 from ...core.gui.gui import create_italic_text, open_gui
 
@@ -75,6 +75,7 @@ async def new_user_gui(ui, ui_wrapper):
 
 mod = Module()
 mod.tag("new_user_message_showing", desc="The new user message gui is showing")
+
 
 def show_new_user_message():
     """Show the new user message
