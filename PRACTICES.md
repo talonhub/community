@@ -226,7 +226,9 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ### Supporting New Languages
 
-We recommend supporting a new language with a small initial PR and expanding support in incremental follow-ups to make code review easier. Bigger language PRs can get significantly delayed and even abandoned. It is reasonable to include the following in an initial language PR because they tend to be uncontroversial:
+We recommend introducing support for a new language in a small, initial PR and expanding support in incremental follow-ups. Large PRs often require several rounds of review and are sometimes abandoned by authors. 
+
+For reference, the below is a reasonable scope for an initial PR:
 
 - the language definition
 - operators
