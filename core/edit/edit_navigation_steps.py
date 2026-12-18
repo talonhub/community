@@ -3,7 +3,7 @@ from contextlib import suppress
 from dataclasses import dataclass
 from typing import Literal
 
-from talon import Module, actions, settings
+from talon import Context, Module, actions, settings
 
 
 @dataclass
@@ -17,8 +17,8 @@ class NavigationStep:
 mod = Module()
 
 
-@mod.capture(rule="[<number_small>] {user.edit_modifier_repeatable}")
-def navigation_step(m) -> NavigationStep:
+def _create_navigation_step(m):
+    """Create the navigation step from the capture input"""
     count = 1
     modifier = m.edit_modifier_repeatable
 
@@ -29,6 +29,25 @@ def navigation_step(m) -> NavigationStep:
         modifier=modifier,
         count=count,
     )
+
+
+@mod.capture(rule="[<number_small>] {user.edit_modifier_repeatable}")
+def navigation_step(m) -> NavigationStep:
+    return _create_navigation_step(m)
+
+
+dictation_mode_ctx = Context()
+dictation_mode_ctx.matches = r"""
+mode: dictation
+and not mode: command
+"""
+
+
+@dictation_mode_ctx.capture(
+    "user.navigation_step", rule="<number_small> {user.edit_modifier_repeatable}"
+)
+def dictation_mode_navigation_step(m) -> NavigationStep:
+    return _create_navigation_step(m)
 
 
 @mod.action_class
