@@ -831,7 +831,7 @@ class GUI:
         self._cancel_refresh_job()
 
         self._is_setting_up_window = True
-        
+
         self._window = self._props.create_window(self._render)
         self._window.register("on_close", self._on_hide_cleanup)
 
@@ -984,8 +984,8 @@ class GUI:
         # store the window object so this code does not crash if self._window is set to none during closing after the check
         window = self._window
         if not window:
-            return 
-        
+            return
+
         try:
             current_height = window.rect.height
             current_width = window.rect.width
@@ -994,7 +994,7 @@ class GUI:
             return
 
         # the rest of this function is safe to run if the window was closed
-        
+
         # do our own auto sizing instead of the builtin for now
         # our on detection of the height is flawed unless we allow the auto sizing first
         # so when we detect a height change, temporarily re enable auto sizing
@@ -1009,9 +1009,7 @@ class GUI:
                 # tolerate small differences to prevent fluctuation with small text size
                 # the auto sizing only overestimates, so this is acceptable
                 if abs(current_height - self._last_height_taken) > INNER_MARGIN:
-                    window.resize(
-                        int(current_width), int(self._last_height_taken)
-                    )
+                    window.resize(int(current_width), int(self._last_height_taken))
             self._previous_height_taken = self._last_height_taken
         window.refresh()
 
