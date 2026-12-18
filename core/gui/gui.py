@@ -6,6 +6,7 @@
 # You can see the full text of an MIT license in the LICENSE file at the top level directory of this repo.
 
 import math
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -860,13 +861,16 @@ class GUI:
     def hide_then_perform_callback(self, callback):
         """This makes sure the callback is called after the window is hidden"""
         self.hide()
-
         def wrapped_callback():
-            while self.showing:
-                pass
+            self.wait_for_hide_to_finish()
             callback()
-
         cron.after("0s", wrapped_callback)
+
+    def wait_for_hide_to_finish(self):
+        start_time = time.perf_counter()
+        while self.showing:
+            if time.perf_counter() - start_time > 3:
+                raise RuntimeError("Closing the egui window took too long")
 
     def _on_hide_cleanup(self):
         if self.tag:
