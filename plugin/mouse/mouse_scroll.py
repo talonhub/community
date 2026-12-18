@@ -234,8 +234,7 @@ async def gui_wheel(ui, ui_wrapper):
     )
     ui.label("say a number between 0 and 99 to set scrolling speed")
     ui.separator()
-    stop_button_text = create_italic_text("[Wheel] Stop")
-    if ui_wrapper.button(stop_button_text):
+    if ui_wrapper.command_button("[Wheel] Stop"):
         actions.user.mouse_scroll_stop()
 
 
