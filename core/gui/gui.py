@@ -981,27 +981,39 @@ class GUI:
             self._window.focus()
 
     def refresh(self):
-        if self._window:
-            # do our own auto sizing instead of the builtin for now
-            # our on detection of the height is flawed unless we allow the auto sizing first
-            # so when we detect a height change, temporarily re enable auto sizing
-            if self._last_height_taken is not None and self._props.will_auto_size():
-                if (
-                    self._previous_height_taken is not None
-                    and self._last_height_taken != self._previous_height_taken
-                ):
-                    self._window.autosize = True
-                else:
-                    self._window.autosize = False
-                    current_height = self._window.rect.height
-                    # tolerate small differences to prevent fluctuation with small text size
-                    # the auto sizing only overestimates, so this is acceptable
-                    if abs(current_height - self._last_height_taken) > INNER_MARGIN:
-                        self._window.resize(
-                            int(self._window.rect.width), int(self._last_height_taken)
-                        )
-                self._previous_height_taken = self._last_height_taken
-            self._window.refresh()
+        # store the window object so this code does not crash if self._window is set to none during closing after the check
+        window = self._window
+        if not window:
+            return 
+        
+        try:
+            current_height = window.rect.height
+            current_width = window.rect.width
+        except RuntimeError:
+            # runtime error here means the window was closed while this was running
+            return
+
+        # the rest of this function is safe to run if the window was closed
+        
+        # do our own auto sizing instead of the builtin for now
+        # our on detection of the height is flawed unless we allow the auto sizing first
+        # so when we detect a height change, temporarily re enable auto sizing
+        if self._last_height_taken is not None and self._props.will_auto_size():
+            if (
+                self._previous_height_taken is not None
+                and self._last_height_taken != self._previous_height_taken
+            ):
+                window.autosize = True
+            else:
+                window.autosize = False
+                # tolerate small differences to prevent fluctuation with small text size
+                # the auto sizing only overestimates, so this is acceptable
+                if abs(current_height - self._last_height_taken) > INNER_MARGIN:
+                    window.resize(
+                        int(current_width), int(self._last_height_taken)
+                    )
+            self._previous_height_taken = self._last_height_taken
+        window.refresh()
 
     def auto_size_next_frame(self):
         self._last_height_taken = None
