@@ -835,6 +835,7 @@ class GUI:
             self._window.show()
             self._window.rect = self._stored_rect
         else:
+            # only restore from the rectangle stored before showing it
             stored_rectangle = self._stored_rect
             screen = self._get_screen()
             self._window.show()
