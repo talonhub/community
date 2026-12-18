@@ -860,8 +860,9 @@ class GUI:
             self._refresh_job = None
 
     def hide(self):
-        if self._window:
-            self._window.close()
+        window = self._window
+        if window:
+            window.close()
 
     def hide_then_perform_callback(self, callback):
         """This makes sure the callback is called after the window is hidden"""
@@ -1016,5 +1017,6 @@ class GUI:
     def auto_size_next_frame(self):
         self._last_height_taken = None
         self._previous_height_taken = None
-        if self._window:
-            self._window.autosize = True
+        window = self._window
+        if window:
+            window.autosize = True
