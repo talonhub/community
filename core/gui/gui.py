@@ -761,6 +761,7 @@ class Props:
         window.autosize = self.will_auto_size()
         window.decorated = self.decorated
         window.toplevel = self.always_on_top
+        window.focusable = not self.always_on_top
         window.set_content(callback)
         return window
 
