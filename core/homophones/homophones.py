@@ -1,7 +1,7 @@
 import os
 from typing import Optional
 
-from talon import Context, Module, actions, app, cron, fs, settings, ui
+from talon import Context, Module, actions, app, fs, settings, ui
 
 from ..gui.gui import create_italic_text, open_gui
 
@@ -158,8 +158,10 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     gui.refresh()
     gui.show()
 
+
 def deactivate_homophone_tag():
     ctx.tags = []
+
 
 @open_gui(y=0, title=WINDOW_TITLE, on_close=deactivate_homophone_tag)
 async def gui(ui, ui_wrapper):
@@ -253,6 +255,7 @@ class Actions:
                 return
 
             actions.insert(text)
+
         gui.hide_then_perform_callback(callback)
 
     def homophones_insert_last():
