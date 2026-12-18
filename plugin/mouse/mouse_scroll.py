@@ -4,7 +4,7 @@ from typing import Optional
 
 from talon import Context, Module, actions, app, cron, ctrl, settings, ui
 
-from ...core.gui.gui import create_italic_text, open_gui
+from ...core.gui.gui import open_gui
 
 hiss_scroll_up = False
 
