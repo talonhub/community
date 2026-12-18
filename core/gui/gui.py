@@ -886,9 +886,9 @@ class GUI:
             self.context.tags = []
 
         self._cancel_refresh_job()
-        self._window = None
         if self._on_close:
             self._on_close()
+        self._window = None
 
     async def _render(self, ui: egui.Ui) -> None:
         self._apply_theme(ui)
