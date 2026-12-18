@@ -158,15 +158,10 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     gui.refresh()
     gui.show()
 
+def deactivate_homophone_tag():
+    ctx.tags = []
 
-def handle_homophone_button_clicked(index):
-    """This prevents a bug from how Python handles lambdas defined directly in a loop"""
-    homophone = active_word_list[index]
-    # call in another thread to prevent freeze
-    cron.after("0s", lambda: actions.user.homophones_close_with_insert(homophone))
-
-
-@open_gui(y=0, title=WINDOW_TITLE)
+@open_gui(y=0, title=WINDOW_TITLE, on_close=deactivate_homophone_tag)
 async def gui(ui, ui_wrapper):
     global active_word_list
     ui_wrapper.title("Select a homophone")
@@ -177,7 +172,8 @@ async def gui(ui, ui_wrapper):
             (create_italic_text(f"Choose {number}"), f": {word}")
         )
         if ui_wrapper.button(option_text):
-            handle_homophone_button_clicked(number - 1)
+            homophone = active_word_list[number - 1]
+            actions.user.homophones_close_with_insert(homophone)
         number = number + 1
 
     ui_wrapper.spacing()
@@ -198,7 +194,6 @@ class Actions:
     def homophones_hide():
         """Hides the homophones display"""
         gui.hide()
-        ctx.tags = []
 
     def homophones_show(m: str):
         """Show the homophones display"""
@@ -248,17 +243,17 @@ class Actions:
         global last_homophone_option
         last_homophone_option = text
 
-        actions.user.homophones_hide()
+        def callback():
+            try:
+                actions.user.switcher_focus_window(target_window)
+            except Exception:
+                app.notify(
+                    "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
+                )
+                return
 
-        try:
-            actions.user.switcher_focus_window(target_window)
-        except Exception:
-            app.notify(
-                "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
-            )
-            return
-
-        actions.insert(text)
+            actions.insert(text)
+        gui.hide_then_perform_callback(callback)
 
     def homophones_insert_last():
         """Insert the last chosen homophone"""
