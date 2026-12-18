@@ -38,8 +38,7 @@ async def gui(ui, ui_wrapper):
         ui.label(line)
 
     ui_wrapper.spacing()
-    close_button_text = create_italic_text("Command history close")
-    if ui_wrapper.button(close_button_text):
+    if ui_wrapper.command_button("Command history close"):
         actions.user.history_disable()
 
 
