@@ -868,10 +868,11 @@ class GUI:
 
         cron.after("0s", wrapped_callback)
 
-    def wait_for_hide_to_finish(self):
+    def wait_for_hide_to_finish(self, time_limit=3):
+        """Wait for the window to no longer show. This will fail if called inside the render thread"""
         start_time = time.perf_counter()
         while self.showing:
-            if time.perf_counter() - start_time > 3:
+            if time.perf_counter() - start_time > time_limit:
                 raise RuntimeError("Closing the egui window took too long")
 
     def _on_hide_cleanup(self):
