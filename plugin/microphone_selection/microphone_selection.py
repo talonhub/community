@@ -1,10 +1,9 @@
-from talon import Context, Module, actions
+from talon import Module, actions
 
 from ...core.gui.gui import create_italic_text, open_gui
 from ...core.user_settings import track_csv_rows
 
 mod = Module()
-ctx = Context()
 
 
 DEFAULT_EXCLUDE_MICROPHONES = [
@@ -53,7 +52,7 @@ mod.tag(
 )
 
 
-@open_gui(refresh_period="500ms")
+@open_gui(refresh_period="500ms", tag="user.microphone_selection_open")
 async def gui(ui, ui_wrapper):
     ui_wrapper.header("Pick a microphone")
     async with ui.horizontal():
@@ -96,13 +95,11 @@ class Actions:
             actions.user.microphone_selection_hide()
             return
         gui.show()
-        ctx.tags = ["user.microphone_selection_open"]
 
     def microphone_selection_hide():
         """Hide the microphone selection GUI"""
 
         gui.hide()
-        ctx.tags = []
 
     def microphone_select(index: int):
         """Selects a microphone"""

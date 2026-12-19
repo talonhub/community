@@ -214,7 +214,7 @@ def update_operators_text():
 
 
 def add_help_close_button(ui_wrapper):
-    if ui_wrapper.button(create_italic_text("Help close")):
+    if ui_wrapper.command_button("Help close"):
         actions.user.help_hide()
 
 
@@ -222,10 +222,10 @@ def add_page_navigation_buttons(ui_wrapper, scroller):
     if not scroller:
         return
 
-    if ui_wrapper.button(create_italic_text("Help next")):
+    if ui_wrapper.command_button("Help next"):
         scroller.page_down()
 
-    if ui_wrapper.button(create_italic_text("Help previous")):
+    if ui_wrapper.command_button("Help previous"):
         scroller.page_up()
 
 
