@@ -813,7 +813,7 @@ class GUI:
         if tag:
             self.context = Context()
         self._on_close = on_close
-        self._is_setting_up_window = True
+        self._is_creating_window = True
 
     @property
     def showing(self) -> bool:
@@ -830,7 +830,7 @@ class GUI:
 
         self._cancel_refresh_job()
 
-        self._is_setting_up_window = True
+        self._is_creating_window = True
 
         self._window = self._props.create_window(self._render)
         self._window.register("on_close", self._on_hide_cleanup)
@@ -847,7 +847,7 @@ class GUI:
                 rectangle.y = self._stored_rect.y
             self._window.rect = rectangle
 
-        self._is_setting_up_window = False
+        self._is_creating_window = False
 
         if self._refresh_period:
             self._refresh_job = cron.interval(self._refresh_period, self.refresh)
@@ -906,7 +906,7 @@ class GUI:
         cron.after("0s", self._handle_successful_render)
 
     def _handle_successful_render(self):
-        if not self._window or self._is_setting_up_window:
+        if not self._window or self._is_creating_window:
             return
 
         try:
