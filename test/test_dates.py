@@ -166,6 +166,20 @@ if hasattr(talon, "test_mode"):
             attributes["dates_year"] = year
         assert dates_day_first.dates_written(Capture(**attributes)) == expected
 
+    @pytest.mark.parametrize(
+        "month, year, expected",
+        [
+            ("1", 2026, "January 2026"),
+            ("8", 1992, "August 1992"),
+            ("12", 2005, "December 2005"),
+        ],
+    )
+    def test_month_year(month, year, expected):
+        assert (
+            dates.dates_month_year(Capture(dates_month=month, dates_year=year))
+            == expected
+        )
+
     # Relative dates (today is Saturday 2026-12-19 unless stated otherwise)
 
     @pytest.mark.parametrize(
@@ -250,4 +264,3 @@ if hasattr(talon, "test_mode"):
     )
     def test_format_from_sample(sample, expected):
         assert dates._format_from_sample(sample) == expected
-

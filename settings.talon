@@ -150,8 +150,7 @@ settings():
 # you can say "one" to write "1".
 # tag(): user.unprefixed_numbers
 
-# Uncomment the below to also accept day-first dates such as "fifth of November"
-# or "five November", and to write dates day-first, such as "5 November 2026".
+# Uncomment the below to force day-first dictation of dates such as "five November." Formal written dates will appear as day-first too, e.g. "5 November 2026".
 # tag(): user.dates_day_first
 
 # Uncomment the below to enable the experimental window layout commands
