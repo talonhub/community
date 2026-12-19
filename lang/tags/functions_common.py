@@ -1,8 +1,7 @@
-from talon import Context, Module, actions, registry
+from talon import Module, actions, registry
 
 from ...core.gui.gui import open_gui
 
-ctx = Context()
 mod = Module()
 
 mod.list("code_common_function", desc="List of common functions for active language")
@@ -32,11 +31,9 @@ class Actions:
         if gui_functions.showing:
             function_list = []
             gui_functions.hide()
-            ctx.tags = []
         else:
             update_function_list()
             gui_functions.show()
-            ctx.tags = ["user.code_functions_common_gui_active"]
 
     def code_select_function(number: int, selection: str):
         """Inserts the selected function when the gui is open"""
@@ -64,7 +61,7 @@ def update_function_list():
         function_list = []
 
 
-@open_gui(refresh_period="500ms")
+@open_gui(refresh_period="500ms", tag="user.code_functions_common_gui_active")
 async def gui_functions(ui, ui_wrapper):
     ui_wrapper.title("Functions")
 
