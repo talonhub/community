@@ -170,7 +170,7 @@ async def gui(ui, ui_wrapper):
         )
         if ui_wrapper.button(option_text):
             homophone = active_word_list[number - 1]
-            actions.user.homophones_close_with_insert(homophone, is_blocking=False)
+            actions.user.homophones_close_with_insert(homophone, block=False)
         number = number + 1
 
     ui_wrapper.spacing()
@@ -235,7 +235,7 @@ class Actions:
             return all_homophones[word]
         return None
 
-    def homophones_close_with_insert(text: str, is_blocking: bool = True):
+    def homophones_close_with_insert(text: str, block: bool = True):
         """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
         global last_homophone_option
         last_homophone_option = text
@@ -252,7 +252,7 @@ class Actions:
 
             actions.insert(text)
 
-        gui.hide_then_perform_callback(callback, is_blocking=is_blocking)
+        gui.hide_then_perform_callback(callback, block=block)
 
     def homophones_insert_last():
         """Insert the last chosen homophone"""
