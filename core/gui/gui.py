@@ -865,7 +865,7 @@ class GUI:
     def hide_then_perform_callback(self, callback, is_blocking=False):
         """This makes sure the callback is called after the window is hidden"""
         self.hide()
-        
+
         def wrapped_callback():
             self.wait_for_hide_to_finish()
             callback()
