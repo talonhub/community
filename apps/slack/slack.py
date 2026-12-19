@@ -1,4 +1,4 @@
-from talon import Context, Module, actions
+from talon import Context, Module, actions, settings
 
 ctx = Context()
 mod = Module()
@@ -117,3 +117,40 @@ class Actions:
 
     def slack_toggle_right_sidebar():
         """Toggles the visibility of the right sidebar in Slack"""
+
+
+def dialog_delay() -> str:
+    return f"{settings.get('user.messaging_contact_delay')}ms"
+
+
+def submit_to_dialog(text: str):
+    """Replaces the content of a Slack dialog that was just opened and confirms it"""
+    delay = dialog_delay()
+    actions.sleep(delay)
+    actions.edit.select_line()
+    # Let the modifier keys of the selection be released, otherwise the first
+    # character can be swallowed as a shortcut (e.g. "f" as cmd-f)
+    actions.sleep("100ms")
+    actions.insert(text)
+    actions.sleep(delay)
+    actions.key("enter")
+
+
+@ctx.action_class("user")
+class UserActions:
+    def messaging_search_messages_from(name: str):
+        actions.key("escape")
+        actions.user.messaging_open_search()
+        # This also replaces the "in:#channel" filter that Slack prefills.
+        # Best effort: Slack does not reliably recognize a typed name as a
+        # person, especially a name with spaces. If the search comes back
+        # empty, pick the person from Slack's suggestions instead.
+        submit_to_dialog(f"from:@{name}")
+
+    def messaging_message_contact(name: str):
+        actions.key("escape")
+        actions.user.messaging_open_new_message()
+        submit_to_dialog(name)
+        actions.sleep(dialog_delay())
+        # Move focus from the recipient field to the message field
+        actions.key("tab")
