@@ -47,17 +47,6 @@ if hasattr(talon, "test_mode"):
     def setup_function():
         actions.reset_test_actions()
 
-    def read_talon_list(name: str) -> dict[str, str]:
-        lines = (DATES_DIR / name).read_text(encoding="utf-8").splitlines()
-        body = lines[lines.index("-") + 1 :]
-        entries = {}
-        for line in body:
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            spoken, value = line.split(":", 1)
-            entries[spoken.strip()] = value.strip()
-        return entries
-
     class Capture(list):
         """Something like a Talon capture: a list of words with attributes"""
 
