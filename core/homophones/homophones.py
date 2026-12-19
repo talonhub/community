@@ -235,7 +235,7 @@ class Actions:
             return all_homophones[word]
         return None
 
-    def homophones_close_with_insert(text: str, is_blocking: bool=True):
+    def homophones_close_with_insert(text: str, is_blocking: bool = True):
         """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
         global last_homophone_option
         last_homophone_option = text
