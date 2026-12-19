@@ -21,7 +21,9 @@ mod.setting(
     desc="Format for inserted numeric dates (strftime format codes)",
 )
 mod.list("dates_month", desc="Month names, mapped to month numbers (1-12)")
-mod.list("dates_day_ordinal", desc="Days of the month spoken as ordinal numbers (1st-31st)")
+mod.list(
+    "dates_day_ordinal", desc="Days of the month spoken as ordinal numbers (1st-31st)"
+)
 mod.list("dates_day", desc="Days of the month spoken as cardinal numbers (1-31)")
 mod.list(
     "dates_relative",
@@ -36,6 +38,7 @@ ctx.lists["user.dates_day"] = get_spoken_form_under_one_hundred(
     31,
     include_default_variant_for_single_digits=True,
 )
+
 
 def _date_from_capture(m) -> dt.date:
     """Builds a date from a capture containing <user.dates_month_day> [<user.dates_year>]"""
@@ -63,12 +66,14 @@ def _spoken_number_rule(
     )
     return f"({' | '.join(spoken_forms)})"
 
+
 # A year spoken as two pairs of digits ("nineteen ninety two", "twenty oh five",
 # "nineteen hundred") or with thousands ("two thousand [and] five").
 # The words are converted to a number by the numbers module's `parse_number`.
 _year_digit = _spoken_number_rule(1, 9, include_default_variant_for_single_digits=True)
 _year_two_digits = _spoken_number_rule(1, 99, include_oh_variant_for_single_digits=True)
 _year_century = _spoken_number_rule(10, 99)
+
 
 @mod.capture(
     rule=" | ".join(
@@ -82,15 +87,18 @@ def dates_year(m) -> int:
     """A year as commonly spoken; must be in the range [1000-9999]"""
     return int(parse_number(list(m)))
 
+
 @mod.capture(rule="{user.dates_month} {user.dates_day_ordinal}")
 def dates_month_day(m) -> tuple[int, int]:
     """A month and day of the month, as python calendar numbers"""
     return int(m.dates_month), int(m.dates_day_ordinal)
 
+
 @mod.capture(rule="{user.dates_month} <user.dates_year>")
 def dates_month_year(m) -> str:
     """A month and year written out, e.g. January 2026"""
     return f"{calendar.month_name[int(m.dates_month)]} {m.dates_year}"
+
 
 @mod.capture(rule="date <user.dates_month_day> [<user.dates_year>]")
 def date(m) -> str:
@@ -190,6 +198,7 @@ class Actions:
         last_day = calendar.monthrange(today.year, today.month)[1]
         return actions.user.dates_format(today.replace(day=last_day))
 
+
 # Windows has no locale.nl_langinfo, so the locale's date format is recovered by
 # formatting a sample date and mapping each number back to its format code.
 _SAMPLE_CODES = {
@@ -200,6 +209,7 @@ _SAMPLE_CODES = {
     "03": "%d",
     "3": "%#d",
 }
+
 
 def _format_from_sample(sample: str) -> str | None:
     result = []

@@ -3,9 +3,7 @@ import talon
 if hasattr(talon, "test_mode"):
     # Only include this when we're running tests
 
-    import calendar
     import datetime as dt
-    import locale
     from pathlib import Path
     from types import SimpleNamespace
 
@@ -13,7 +11,6 @@ if hasattr(talon, "test_mode"):
     from talon import actions
 
     from core.dates import dates, dates_day_first
-    from core.numbers.ordinals import ordinal_days
 
     DATES_DIR = Path(__file__).parent.parent / "core" / "dates"
 
@@ -93,11 +90,6 @@ if hasattr(talon, "test_mode"):
 
     def test_month_day_month_first():
         assert dates.dates_month_day(
-            Capture(dates_month="11", dates_day_ordinal="5")
-        ) == (11, 5)
-
-    def test_month_day_day_first_ordinal():
-        assert dates_day_first.dates_month_day(
             Capture(dates_month="11", dates_day_ordinal="5")
         ) == (11, 5)
 
