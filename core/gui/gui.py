@@ -873,7 +873,7 @@ class GUI:
         cron.after("0s", wrapped_callback)
 
     def wait_for_hide_to_finish(self, time_limit=3):
-        """Wait for the window to no longer show. This will fail if called inside the render thread"""
+        """Wait for the window to finish hiding. This will fail, raising an exception if called inside the render thread"""
         start_time = time.perf_counter()
         while self.showing:
             if time.perf_counter() - start_time > time_limit:
