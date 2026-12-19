@@ -19,6 +19,7 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [GUI Practices](#gui-practices)
 - [Naming Practices](#naming-practices)
 - [Testing Practices](#testing)
+- [Programming Language Support](#programming-language-support)
 
 ## Directory Structure
 
@@ -219,3 +220,27 @@ Apply the practices from this list that seem appropriate for the complexity and 
 - If your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
 - If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
 - If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults.
+
+## Programming Language Support
+
+[The voice coding wiki documentation](https://talon.wiki/Voice%20Coding/voice-coding-overview) describes how we expect users to use programming-related commands and documents technical details of the language support implementation.
+
+### Supporting New Languages
+
+We recommend introducing support for a new language in a small, initial PR and expanding support in incremental follow-ups. Large PRs often require several rounds of review and are sometimes abandoned by authors.
+
+For reference, the below is a reasonable scope for an initial PR:
+
+- the language definition
+- operators
+- `user.code_data_bool` tag
+- `user.code_data_null` tag
+- `user.code_object_oriented` tag excluding the `user.code_common_method` list.
+
+### Practices
+
+- The `user.code_keyword` and `user.code_keyword_unprefixed` lists should provide only the keywords and spacing.
+- For full compatibility with the `help operators` window, operators implemented with lambdas should use the [described functions module](core/described_functions.py) and functions implementing an operator should have a documentation string.
+- Reserve the `state` prefix for commands that insert statements.
+- Put methods in the `user.code_common_method` list instead of the `user.code_common_function` list.
+- Use consistent command names for the same functionality across languages to make remembering commands easier. For instance, we implement the Python match statement with the `switchStatement` snippet so that the `snip switch` command works in Python.
