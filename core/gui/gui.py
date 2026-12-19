@@ -985,19 +985,19 @@ class GUI:
         if not window:
             return
 
-        try:
-            current_height = window.rect.height
-            current_width = window.rect.width
-        except RuntimeError:
-            # runtime error here means the window was closed while this was running
-            return
-
-        # the rest of this function is safe to run if the window was closed
-
         # do our own auto sizing instead of the builtin for now
-        # our on detection of the height is flawed unless we allow the auto sizing first
+        # our own detection of the height is flawed unless we allow the auto sizing first
         # so when we detect a height change, temporarily re enable auto sizing
         if self._last_height_taken is not None and self._props.will_auto_size():
+            try:
+                current_height = window.rect.height
+                current_width = window.rect.width
+            except RuntimeError:
+                # runtime error here means the window was closed while this was running
+                return
+        
+        # the rest of this function is safe to run if the window was closed
+
             if (
                 self._previous_height_taken is not None
                 and self._last_height_taken != self._previous_height_taken
