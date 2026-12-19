@@ -14,7 +14,7 @@ from textwrap import wrap
 
 import egui
 from skia import Rect
-from talon import actions, Context, Module, cron, settings, ui
+from talon import Context, Module, actions, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
 
