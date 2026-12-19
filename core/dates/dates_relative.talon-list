@@ -1,0 +1,15 @@
+list: user.dates_relative
+-
+# Each value is the offset from today as "days months years".
+# Month and year offsets keep the day of the month, clamped to the end of shorter months.
+today: 0 0 0
+now: 0 0 0
+tomorrow: 1 0 0
+yesterday: -1 0 0
+day after tomorrow: 2 0 0
+next week: 7 0 0
+last week: -7 0 0
+next month: 0 1 0
+last month: 0 -1 0
+next year: 0 0 1
+last year: 0 0 -1

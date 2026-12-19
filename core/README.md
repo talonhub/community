@@ -7,6 +7,7 @@ This folder contains `edit_settings.talon`, which has a command to open various 
 - `app_switcher` does not have commands but has the implementation of functions that allow for switching between applications
 - `command_client` has the client code for communicating with the VSCode command server
 - `contacts` has captures for inserting contact information including name and email.
+- `dates` has commands and captures for writing dates, including relative dates such as `date tomorrow`, and the current time
 - `edit` has commands for navigating and editing text with copy, paste, etc., as well as commands for zooming in and out
 - `edit_text_file` has a command for opening configuration files including .talon-list and .csv files
 - `file_extension` has a command for inserting file extensions

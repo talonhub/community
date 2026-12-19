@@ -1,0 +1,238 @@
+import calendar
+import datetime as dt
+import locale
+import re
+
+from talon import Context, Module, actions, app, settings
+
+from ..numbers.numbers import get_spoken_form_under_one_hundred, parse_number
+from ..numbers.ordinals import ordinal_days
+
+mod = Module()
+
+# Date format using standard (1989 C standard) format codes, e.g. "%Y-%m-%d" for ISO,
+# "%m/%d/%Y" for US or "%d/%m/%Y" for UK. "%x" is replaced on startup with the
+# date format of the operating system's locale, see `_on_ready`.
+# https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
+mod.setting(
+    "dates_format",
+    type=str,
+    default="%x",
+    desc="Format for inserted numeric dates (strftime format codes)",
+)
+mod.list("dates_month", desc="Month names, mapped to month numbers (1-12)")
+mod.list("dates_day_ordinal", desc="Days of the month as ordinal numbers (1-31)")
+mod.list(
+    "dates_relative",
+    desc='Dates relative to today, mapped to "days months years" offsets',
+)
+mod.list("dates_weekday", desc="Weekday names, mapped to weekday numbers (Monday is 0)")
+
+ctx = Context()
+ctx.lists["user.dates_day_ordinal"] = ordinal_days
+
+
+def _date_from_capture(m) -> dt.date:
+    """Builds a date from a capture containing <user.dates_month_day> [<user.dates_year>]"""
+    month, day = m.dates_month_day
+    year = m.dates_year if hasattr(m, "dates_year") else dt.date.today().year
+    try:
+        return dt.date(year, month, day)
+    except ValueError:
+        actions.app.notify("Invalid date spoken")
+        raise
+
+
+def _spoken_number_rule(
+    start: int,
+    end: int,
+    include_oh_variant_for_single_digits: bool = False,
+    include_default_variant_for_single_digits: bool = False,
+) -> str:
+    """A rule matching the spoken forms of the numbers in [start, end]"""
+    spoken_forms = get_spoken_form_under_one_hundred(
+        start,
+        end,
+        include_oh_variant_for_single_digits=include_oh_variant_for_single_digits,
+        include_default_variant_for_single_digits=include_default_variant_for_single_digits,
+    )
+    return f"({' | '.join(spoken_forms)})"
+
+
+# A year spoken as two pairs of digits ("nineteen ninety two", "twenty oh five",
+# "nineteen hundred") or with thousands ("two thousand [and] five").
+# The words are converted to a number by the numbers module's `parse_number`.
+_year_digit = _spoken_number_rule(1, 9, include_default_variant_for_single_digits=True)
+_year_two_digits = _spoken_number_rule(1, 99, include_oh_variant_for_single_digits=True)
+_year_century = _spoken_number_rule(10, 99)
+
+
+@mod.capture(
+    rule=" | ".join(
+        [
+            f"{_year_century} ({_year_two_digits} | hundred)",
+            f"{_year_digit} thousand [[and] ({_year_two_digits} | {_year_digit})]",
+        ]
+    )
+)
+def dates_year(m) -> int:
+    """A year as commonly spoken, e.g. "nineteen ninety two", "twenty oh five",
+    "nineteen hundred" or "two thousand [and] five" (always 1000-9999)"""
+    return int(parse_number(list(m)))
+
+
+@mod.capture(rule="{user.dates_month} {user.dates_day_ordinal}")
+def dates_month_day(m) -> tuple[int, int]:
+    """A month and day of the month, as numbers"""
+    return int(m.dates_month), int(m.dates_day_ordinal)
+
+
+@mod.capture(rule="date <user.dates_month_day> [<user.dates_year>]")
+def date(m) -> str:
+    """A date formatted with the user.dates_format setting, e.g. 11/5/2026"""
+    return actions.user.dates_format(_date_from_capture(m))
+
+
+@mod.capture(
+    rule="date ({})".format(
+        " | ".join(
+            [
+                "{user.dates_relative}",
+                "(next | last) {user.dates_weekday}",
+                "first of [the] month",
+                "last day of [the] month",
+            ]
+        )
+    )
+)
+def dates_relative(m) -> str:
+    """A date relative to today, formatted with the user.dates_format setting"""
+    if hasattr(m, "dates_relative"):
+        days, months, years = map(int, m.dates_relative.split())
+        return actions.user.dates_relative(days, months, years)
+    if hasattr(m, "dates_weekday"):
+        direction = 1 if m[1] == "next" else -1
+        return actions.user.dates_weekday_relative(int(m.dates_weekday), direction)
+    if m[1] == "first":
+        return actions.user.dates_first_of_month()
+    return actions.user.dates_last_of_month()
+
+
+@mod.capture(rule="<user.dates_month_day> [<user.dates_year>]")
+def dates_written(m) -> str:
+    """A date written out, e.g. November 5th, 2026"""
+    date = _date_from_capture(m)
+    suffix = actions.user.ordinals_suffix(date.day)
+    result = f"{calendar.month_name[date.month]} {date.day}{suffix}"
+    if hasattr(m, "dates_year"):
+        result += f", {date.year}"
+    return result
+
+
+@mod.capture(rule="<user.date> | <user.dates_relative> | <user.dates_written>")
+def dates_prose(m) -> str:
+    """A numeric, relative or written date"""
+    return m[0]
+
+
+@mod.action_class
+class Actions:
+    def time_format(fmt: str = None) -> str:
+        """Return the current time, formatted.
+        fmt: strftime()-style format string, defaults to ISO format."""
+        now = dt.datetime.now()
+        if fmt is None:
+            return now.isoformat()
+        return now.strftime(fmt)
+
+    def time_format_utc(fmt: str = None) -> str:
+        """Return the current UTC time, formatted.
+        fmt: strftime()-style format string, defaults to ISO format."""
+        now = dt.datetime.utcnow()
+        if fmt is None:
+            return now.isoformat()
+        return now.strftime(fmt)
+
+    def dates_format(date: dt.date) -> str:
+        """Format a date with the user.dates_format setting"""
+        return date.strftime(settings.get("user.dates_format"))
+
+    def dates_relative(days: int, months: int, years: int) -> str:
+        """Today's date moved by the given number of years, months and days, formatted.
+        If the target month is shorter, the day is clamped to the end of that month."""
+        today = dt.date.today()
+        year, month_index = divmod(today.month - 1 + months, 12)
+        year += today.year + years
+        month = month_index + 1
+        day = min(today.day, calendar.monthrange(year, month)[1])
+        date = dt.date(year, month, day) + dt.timedelta(days=days)
+        return actions.user.dates_format(date)
+
+    def dates_weekday_relative(weekday: int, direction: int) -> str:
+        """The next (direction 1) or previous (direction -1) occurrence of a weekday
+        (Monday is 0), formatted. Never returns today."""
+        today = dt.date.today()
+        offset = (int(weekday) - today.weekday()) * direction % 7 or 7
+        return actions.user.dates_format(today + dt.timedelta(days=offset * direction))
+
+    def dates_first_of_month() -> str:
+        """The first day of the current month, formatted"""
+        return actions.user.dates_format(dt.date.today().replace(day=1))
+
+    def dates_last_of_month() -> str:
+        """The last day of the current month, formatted"""
+        today = dt.date.today()
+        last_day = calendar.monthrange(today.year, today.month)[1]
+        return actions.user.dates_format(today.replace(day=last_day))
+
+
+# Windows has no locale.nl_langinfo, so the locale's date format is recovered by
+# formatting a sample date and mapping each number back to its format code.
+_SAMPLE_CODES = {
+    "1999": "%Y",
+    "99": "%y",
+    "02": "%m",
+    "2": "%#m",
+    "03": "%d",
+    "3": "%#d",
+}
+
+
+def _format_from_sample(sample: str) -> str | None:
+    result = []
+    for token in re.split(r"(\d+)", sample):
+        if token.isdigit():
+            if token not in _SAMPLE_CODES:
+                return None
+            result.append(_SAMPLE_CODES[token])
+        else:
+            result.append(token.replace("%", "%%"))
+    return "".join(result)
+
+
+def _locale_date_format() -> str | None:
+    """The date format of the operating system's locale, or None if unavailable"""
+    previous = locale.setlocale(locale.LC_TIME)
+    try:
+        locale.setlocale(locale.LC_TIME, "")
+        if hasattr(locale, "nl_langinfo"):
+            return locale.nl_langinfo(locale.D_FMT)
+
+        sample = dt.date(1999, 2, 3)
+        return _format_from_sample(sample.strftime("%x"))
+    except locale.Error:
+        return None
+    finally:
+        locale.setlocale(locale.LC_TIME, previous)
+
+
+def _on_ready():
+    if settings.get("user.dates_format") != "%x":
+        return
+
+    date_format = _locale_date_format()
+    if date_format:
+        ctx.settings = {"user.dates_format": date_format}
+
+
+app.register("ready", _on_ready)

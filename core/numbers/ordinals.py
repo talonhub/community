@@ -47,6 +47,8 @@ tens_words = [
 # ordinal_numbers maps ordinal words into their corresponding numbers.
 ordinal_numbers = {}
 ordinal_small = {}
+# ordinal_days covers the days of a month (1-31)
+ordinal_days = {}
 
 for n in range(1, 100):
     if n in ordinal_words:
@@ -58,6 +60,8 @@ for n in range(1, 100):
         word = f"{tens_words[tens]} {ordinal_words[units]}"
     if n <= 20:
         ordinal_small[word] = str(n)
+    if n <= 31:
+        ordinal_days[word] = str(n)
     ordinal_numbers[word] = str(n)
 
 
@@ -81,3 +85,12 @@ def ordinals(m) -> int:
 def ordinals_small(m) -> int:
     """Returns a single small ordinal as an integer"""
     return int(m.ordinals_small)
+
+
+@mod.action_class
+class Actions:
+    def ordinals_suffix(number: int) -> str:
+        """Returns the English ordinal suffix for a number, e.g. "st" for 1 and "th" for 11"""
+        if 11 <= number % 100 <= 13:
+            return "th"
+        return {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
