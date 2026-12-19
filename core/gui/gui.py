@@ -995,8 +995,8 @@ class GUI:
             except RuntimeError:
                 # runtime error here means the window was closed while this was running
                 return
-        
-        # the rest of this function is safe to run if the window was closed
+
+            # the rest of this function is safe to run if the window was closed
 
             if (
                 self._previous_height_taken is not None
