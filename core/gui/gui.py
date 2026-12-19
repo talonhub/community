@@ -862,15 +862,18 @@ class GUI:
         if window:
             window.close()
 
-    def hide_then_perform_callback(self, callback):
+    def hide_then_perform_callback(self, callback, is_blocking=False):
         """This makes sure the callback is called after the window is hidden"""
         self.hide()
-
+        
         def wrapped_callback():
             self.wait_for_hide_to_finish()
             callback()
 
-        cron.after("0s", wrapped_callback)
+        if is_blocking:
+            wrapped_callback()
+        else:
+            cron.after("0s", wrapped_callback)
 
     def wait_for_hide_to_finish(self, time_limit=3):
         """Wait for the window to finish hiding. This will fail, raising an exception if called inside the render thread"""
