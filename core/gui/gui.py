@@ -14,7 +14,7 @@ from textwrap import wrap
 
 import egui
 from skia import Rect
-from talon import Context, Module, cron, settings, ui
+from talon import actions, Context, Module, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
 
@@ -881,6 +881,7 @@ class GUI:
         while self.showing:
             if time.perf_counter() - start_time > time_limit:
                 raise RuntimeError("Closing the egui window took too long")
+            actions.sleep("1ms")
 
     def _on_hide_cleanup(self):
         if self.tag:
