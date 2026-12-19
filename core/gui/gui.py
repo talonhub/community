@@ -863,7 +863,7 @@ class GUI:
             window.close()
 
     def hide_then_perform_callback(self, callback, is_blocking=False):
-        """This makes sure the callback is called after the window is hidden. set is_blocking to true if you want to block the current thread until the window has closed. Do not do that inside a render thread because that blocks the window from from closing"""
+        """This makes sure the callback is called after the window is hidden. set is_blocking to True if you want to block the current thread until the window has closed. Do not do that inside a render thread because that blocks the window from from closing"""
         self.hide()
 
         def wrapped_callback():
