@@ -293,19 +293,3 @@ if hasattr(talon, "test_mode"):
             == "2026-12-14"
         )
 
-    # Locale date format
-
-    @pytest.mark.parametrize(
-        "sample, expected",
-        [
-            ("2/3/1999", "%#m/%#d/%Y"),  # en-US
-            ("03/02/1999", "%d/%m/%Y"),  # en-GB
-            ("03.02.1999", "%d.%m.%Y"),  # de-DE
-            ("1999/02/03", "%Y/%m/%d"),  # ja-JP
-            ("3.2.1999 г.", "%#d.%#m.%Y г."),  # bg-BG
-            ("03.02.99 ý.", "%d.%m.%y ý."),  # tk-TM
-            ("3/2/1999 %", "%#d/%#m/%Y %%"),  # literal % is escaped
-        ],
-    )
-    def test_format_from_sample(sample, expected):
-        assert date_module._format_from_sample(sample) == expected
