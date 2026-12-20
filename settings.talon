@@ -128,7 +128,7 @@ settings():
     # The default, "%x", uses your operating system's regional date format.
     # ISO: "%Y-%m-%d", US: "%m/%d/%Y", UK: "%d/%m/%Y"
     # https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
-    # user.dates_format = "%Y-%m-%d"
+    # user.date_format = "%Y-%m-%d"
 
 # Uncomment to enable the curse yes/curse no commands (show/hide mouse cursor).
 # See issue #688 for more detail: https://github.com/talonhub/community/issues/688
@@ -151,7 +151,7 @@ settings():
 # tag(): user.unprefixed_numbers
 
 # Uncomment the below to force day-first dictation of dates such as "five November." Formal written dates will appear as day-first too, e.g. "5 November 2026".
-# tag(): user.dates_day_first
+# tag(): user.date_day_first
 
 # Uncomment the below to enable the experimental window layout commands
 # defined in window_layout.talon

@@ -1,4 +1,4 @@
-list: user.dates_month
+list: user.date_month
 -
 
 # Python month numbers: January is 1

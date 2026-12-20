@@ -1,4 +1,4 @@
-list: user.dates_weekday
+list: user.date_weekday
 -
 
 # Python weekday numbers: Monday is 0

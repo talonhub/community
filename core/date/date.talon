@@ -14,12 +14,12 @@ timestamp insert UTC: insert(user.time_format_utc("%Y-%m-%d %H:%M:%S"))
 timestamp insert UTC high resolution:
     insert(user.time_format_utc("%Y-%m-%d %H:%M:%S.%f"))
 
-# The commands below insert dates using the user.dates_format setting.
+# The commands below insert dates using the user.date_format setting.
 
 # e.g. "date November fifth" or "date November fifth twenty twenty six".
-# Enable the user.dates_day_first tag to also say "date fifth of November" or "date five November".
+# Enable the user.date_day_first tag to also say "date fifth of November" or "date five November".
 <user.date>: insert(date)
 
 # e.g. "date today", "date next week", "date next Wednesday", "date first of the month".
-# See dates_relative.talon-list for the full list.
-<user.dates_relative>: insert(dates_relative)
+# See date_relative.talon-list for the full list.
+<user.date_relative>: insert(date_relative)
