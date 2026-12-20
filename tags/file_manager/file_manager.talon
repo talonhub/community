@@ -1,5 +1,7 @@
 tag: user.file_manager
 -
+
+tag(): user.address
 tag(): user.navigation
 
 title force: user.file_manager_refresh_title()
@@ -26,7 +28,7 @@ go <user.system_path>: user.file_manager_open_directory(system_path)
     user.file_manager_open_file(file)
 
 #new folder
-folder new <user.text>: user.file_manager_new_folder(text)
+folder new [<user.text>]: user.file_manager_new_folder(text or "")
 
 #show properties
 properties show: user.file_manager_show_properties()

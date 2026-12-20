@@ -7,6 +7,88 @@ and when the change was applied given the delay between changes being
 submitted and the time they were reviewed and merged.
 
 ---
+* 2026-12-15 Deprecate a bunch of dictation mode edit and navigation commands in favor of the equivalent command mode spoken forms:
+    "go up <number_small> (line | lines)" was deprecated in favor of "go <number_small> up".
+    "go down <number_small> (line | lines)" was deprecated in favor of "go <number_small> down".
+    "go left <number_small> (word | words)" was deprecated in favor of "go <number_small> word left".
+    "go right <number_small> (word | words)" was deprecated in favor of "go <number_small> word right".
+    "go left <number_small> (character | characters)" was deprecated in favor of "go <number_small> left".
+    "go right <number_small> (character | characters)" was deprecated in favor of "go <number_small> right".
+    "select left <number_small> (word | words)" was deprecated in favor of "select <number_small> word left".
+    "select right <number_small> (word | words)" was deprecated in favor of "select <number_small> word right".
+    "select left <number_small> (character | characters)" was deprecated in favor of "select <number_small> left".
+    "select right <number_small> (character | characters)" was deprecated in favor of "select <number_small> right".
+    "clear left <number_small> (word | words)" was deprecated in favor of "clear <number_small> word left".
+    "clear right <number_small> (word | words)" was deprecated in favor of "clear <number_small> word right".
+    "clear left <number_small> (character | characters)" was deprecated in favor of "clear <number_small> left".
+    "clear right <number_small> (character | characters)" was deprecated in favor of "clear <number_small> right".
+* 2026-12-14 Remove setting `deprecate_warning_interval_hours` in favour of `debounce_notify_interval_hours`
+* 2026-12-13 C function declarations inserted by the `funk` snippet now use `user.code_private_function_formatter` (default `SNAKE_CASE`) instead of `PRIVATE_CAMEL_CASE`. Set `user.code_private_function_formatter = "PRIVATE_CAMEL_CASE"` in C context to retain the previous formatting.
+* 2026-12-08 Deprecate Python list `user.python_docstring_fields` in favor of `user.restructured_text_directive`.
+* 2026-12-07 Deprecate `user.java_modifier` list in favor of `user.code_keyword_unprefixed`. Deprecate `state {user.java_modifier}` command in favor of `[put] {user.code_keyword_unprefixed}+`.
+* 2026-11-23 Remove deprecated commands `drop down <number_small>` and `drop down up <number_small>` in favor of `choose <number_small>` and `choose up <number_small>`.
+* 2026-11-23 Remove a bunch of deprecated symbol commands to insert delimiter pairs:
+    `empty dub string` was removed in favor of `quad`.
+    `empty escaped (dub string | dub quotes)` was removed in favor of `escaped quad`.
+    `empty string` was removed in favor of `twin`.
+    `empty escaped string` was removed in favor of `escaped twin`.
+    `inside (parens | args)` was removed in favor of `round`.
+    `inside (squares | brackets | square brackets | list)` was removed in favor of `box`.
+    `inside (braces | curly brackets)` was removed in favor of `curly`.
+    `inside percent` was removed in favor of `percentages`.
+    `inside (quotes | string)` was removed in favor of `twin`.
+    `inside (double quotes | dub quotes)` was removed in favor of `quad`.
+    `inside (graves | back ticks)` was removed in favor of `skis`.
+    `angle that` was removed in favor of `diamond that`.
+    `(square | bracket | square bracket) that` was removed in favor of `box that`.
+    `(brace | curly bracket) that` was removed in favor of `curly that`.
+    `(parens | args) that` was removed in favor of `round that`.
+    `percent that` was removed in favor of `percentages that`.
+    `quote that` was removed in favor of `twin that`.
+    `(double quote | dub quote) that` was removed in favor of `quad that`.
+    `(grave | back tick) that` was removed in favor of `skis that`,
+* 2026-11-17 Deprecate `state import` in favor of `snip import`
+* 2026-11-16 Deprecate Python commands `state (def | deaf | deft)`, `state except`, `state raise`, `state past` in favor of `put (deaf | define)`, `put except`, `put raise`, `put pass`.
+* 2026-11-13 Deprecate Java `state var` command in favor of the keyword command `put var`.
+* 2026-11-11 Deprecate Elixir commands `state def`, `state defp`, `state if`, `state else`, `state case`, `state rescue`, `state after`, `state end` in favor of the keyword commands `put def`, `put def p`, `put if`, `put else`, `put case`, `put rescue`, `put after`, `put end`.
+* 2026-11-10 Deprecate Ruby `dock string` command in favor of `dock comment`.
+* 2026-11-10 Deprecate capture `user.vimscript_functions` in favor of `user.code_common_function`.
+* 2026-11-10 Deprecate `state {user.scala_keyword}` and `state {user.scala_modifier}` commands in favor `(keyword | put) (<user.code_keyword>+)`.
+* 2026-11-10 Deprecate `user.scala_keyword` and `user.scala_modifier` lists in favor of the `user.code_keyword` list.
+* 2026-11-09 Deprecate Ruby commands `state end`, `state begin`, `state rescue`, `state module` in favor of `put end`, `put begin`, `put rescue`, `put module`.
+* 2026-11-06 Remove deprecated Javascript commands `state map`, `state filter`, `state reduce` in favor of `dot map`, `dot filter`, `dot reduce`.
+* 2026-10-26 List `user.code_macros` as defined by the Rust language support has been removed. Use the `user.code_macro_like` list and capture instead.
+* 2026-10-23 Rust macros are no longer part of list `user.code_common_function` due to further generalization of macro-like syntax.
+* 2026-10-19 Deprecate rust-specific macro actions in favor of the new macro-like implementation in `macro_like.py` and `macro_like.talon`; see those files and PR #2381 for more info.
+* 2026-10-08 Deprecate r programming language command `^function define <user.text>$` in favor of the `funky <user.text>` command associated with the `user.code_functions` tag.
+* 2026-08-20 `snip block comment` now inserts a multiline comment. Use `snip inline comment` for the old behavior of inserting an inline comment.
+* 2026-08-30 Tmux shell commands are now considered UNIX utilities and need to be enabled with the user.unix_utilities tag.
+* 2026-08-23 Remove `split` and `update` from the Python function vocabulary. These are methods, not built-in Python functions, and should now be invoked with the method voice command instead (e.g. "dot split" instead of "funk split").
+* 2026-08-23 Removed deprecated Jetbrains command `action` in favour of the `please` command.
+* 2026-08-10 Change tmux split commands to match the orientation conventions we use for other applications such as VS Code and Obsidian. (PR #2290)
+* 2026-07-25 Remove unused code for `presentation mode`. Use the `user.deep_sleep` tag instead.
+* 2026-05-17 Deprecate `state local`, `state end`, etc. for Lua in favour of using `put` via the list/capture/tag `user.code_keyword`.
+* 2025-12-22 the `user.mouse_wake` action now restores the eye tracking state to what it was before the last use of the `user.mouse_sleep` action instead of always enabling zoom mouse.
+* 2025-12-22 Removed deprecated `M grid` command and the associated deprecated tag `user.mouse_grid_enabled`.
+* 2025-12-11 Deprecated i3wm commands `port [left | right | <number_small>]` in favour of standard `desk [left | right | <number_small>]` commands.
+* 2025-11-21 Deprecated i3wm commands `[grow | shrink | center] window` in favour of `(win | window) [grow | shrink | center] for consistency with other window commands.
+* 2025-10-12 Change the prefix for bitwise operators from `op bitwise` to `(bit | bitwise)`. Bitwise assignment operators have been moved to the `user.code_operators_bitwise` list.
+* 2025-09-04 Remove `user.c_keywords` list and capture to instead rely on the `user.code_keyword` and `user.code_keyword_unprefixed` lists for consistency.
+* 2025-08-30 Updated community snippet commands to add a snippet stop to the end of snippets so that the final `snip next` can be used to move the cursor after the snippet. The original snippet insertion actions (user.insert_snippet_by_name and user.insert_snippet_by_name_with_phrase) still insert snippets with the old behavior and can be used for specific snippets where you do not want a stop added at the end. You can revert the snippet commands to the old behavior in core/snippets/snippets.talon by following the commented instructions in that file.
+* 2025-08-23 Rename `user.code_common_member_function` to `user.code_common_method` now that support is getting added to other languages.
+* 2025-08-09 Rename `user.code_keyword_bare` to `user.code_keyword_unprefixed` to improve clarity.
+* 2025-07-10 Make `state do` for ruby insert a do while loop instead of the `do` keyword to make the behavior consistent with other languages.
+* 2025-06-28 Remove user.code_block_c_like tag in favor of using `codeBlock.snippet` to handle code blocks.
+* 2025-06-24 Deprecate imperative.py code state actions in favor of their corresponding snippets.
+* 2025-05-26 Change the `genericForLoopStatement` snippet's name to `forLoopStatement` and change the existing `forLoopStatement` snippet's name to `forRangeStatement`. `forRangeStatement` is now used with `snip for range`.
+* 2025-04-20 Deprecated php commands `(op | is) loosely equal` and `(op | is) loosely not equal` in favor of `is weak equal` and `is weak not equal`. The names of the comparison operators can be updated in lang/tags/operators_math_comparison.talon-list if desired.
+* 2025-03-04 Deprecated javascript commands `(op | is) strict equal` and `(op | is) strict not equal` in favor of `is equal` and `is not equal`. Weak comparison can be done with `is weak equal` and `is weak not equal`.
+* 2025-02-01 Removed snippet language inheritance. From now on typescript will not automatically use javascript snippets. Each snippet need to define every language it should be active in.
+* 2025-01-19 Deprecated a bunch of programming language operator commands in favor of using Talon lists
+* 2024-12-03 Introduced an intermediate layer for naming snap window positions instead of using the raw spoken forms. Instead of calling snap_window_to_position("top right") you should now call snap_window_to_position("TOP_RIGHT")
+* 2024-12-26 Deprecated action `user.zoom_close` in favor of `tracking.zoom_cancel`.
+* 2024-11-24 Deprecated a bunch of symbol commands to insert delimited pairs
+  ("", '', []) in favor of the new `delimiter_pair` Talon list file.
 * 2024-09-07 Removed `get_list_from_csv` from `user_settings.py`. Please
   use the new `track_csv_list` decorator, which leverages Talon's
   `talon.watch` API for robustness on Talon launch.
@@ -36,7 +118,7 @@ submitted and the time they were reviewed and merged.
   `numbers_unprefixed.talon.` If in the future you want to still use
   unprefixed numbers, you will need to comment out the
   `tag(): user.prefixed_numbers` line in your `settings.talon` file.
-* 2023-06-06 Deprecate `go` command for VSCode. Use 'bar marks' instead.
+* 2023-06-06 Deprecate `go marks` command for VSCode. Use 'bar marks' instead.
 * 2023-02-04 Deprecate `murder` command for i3wm. Use 'win kill' instead.
 * 2022-12-11 Deprecate user.insert_with_history. Just use
   `user.add_phrase_to_history(text); insert(text)` instead. See #939.

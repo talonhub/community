@@ -1,5 +1,4 @@
 from talon import Context, Module, actions, ui
-from talon.mac import applescript
 
 ctx = Context()
 mod = Module()
@@ -8,6 +7,7 @@ mod.apps.safari = """
 os: mac
 app.bundle: com.apple.Safari
 app.bundle: com.apple.SafariTechnologyPreview
+app.bundle: /^com.apple.Safari.WebApp.*$/i
 """
 
 ctx.matches = r"""
@@ -24,6 +24,8 @@ class UserActions:
 @ctx.action_class("browser")
 class BrowserActions:
     def address() -> str:
+        if "WebApp" in actions.app.bundle():
+            return ""
         try:
             window = ui.active_app().windows()[0]
         except IndexError:
@@ -35,17 +37,17 @@ class BrowserActions:
                 AXIdentifier="WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD",
             )
             address = address_field.AXValue
-        except (ui.UIErr, AttributeError):
-            address = applescript.run(
-                f"""
+        except ui.UIErr, AttributeError:
+            from talon.mac import applescript
+
+            address = applescript.run(f"""
                 tell application id "{actions.app.bundle()}"
                     with timeout of 0.1 seconds
                         if not (exists (window 1)) then return ""
                         return window 1's current tab's URL
                     end timeout
                 end tell
-            """
-            )
+            """)
         return address
 
     def bookmark_tabs():

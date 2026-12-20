@@ -6,6 +6,10 @@ from talon import Context, Module, actions, app, imgui, scope, settings, ui
 
 mod = Module()
 ctx = Context()
+ctx_file_manager = Context()
+ctx_file_manager.matches = r"""
+tag: user.file_manager
+"""
 
 mod.tag("file_manager", desc="Tag for enabling generic file management commands")
 mod.list("file_manager_directories", desc="List of subdirectories for the current path")

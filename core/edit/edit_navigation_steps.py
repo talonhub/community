@@ -1,37 +1,53 @@
+from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
-from typing import Callable, Literal
+from typing import Literal
 
-from talon import Module, actions
+from talon import Context, Module, actions, settings
 
 
 @dataclass
 class NavigationStep:
-    direction: Literal["up", "right", "down", "left"]
-    type: Literal["word", "character"]
+    modifier: Literal[
+        "wordLeft", "wordRight", "word", "left", "right", "lineUp", "lineDown"
+    ]
     count: int
 
 
 mod = Module()
 
 
-@mod.capture(rule="[<number_small>] [word | words] {user.arrow_key}")
-def navigation_step(m) -> NavigationStep:
-    type = "character"
+def _create_navigation_step(m):
+    """Create the navigation step from the capture input"""
     count = 1
-
-    with suppress(IndexError):
-        if m[-2] in ["word", "words"]:
-            type = "word"
+    modifier = m.edit_modifier_repeatable
 
     with suppress(AttributeError):
         count = m.number_small
 
     return NavigationStep(
-        direction=m.arrow_key,
-        type=type,
+        modifier=modifier,
         count=count,
     )
+
+
+@mod.capture(rule="[<number_small>] {user.edit_modifier_repeatable}")
+def navigation_step(m) -> NavigationStep:
+    return _create_navigation_step(m)
+
+
+dictation_mode_ctx = Context()
+dictation_mode_ctx.matches = r"""
+mode: dictation
+and not mode: command
+"""
+
+
+@dictation_mode_ctx.capture(
+    "user.navigation_step", rule="<number_small> {user.edit_modifier_repeatable}"
+)
+def dictation_mode_navigation_step(m) -> NavigationStep:
+    return _create_navigation_step(m)
 
 
 @mod.action_class
@@ -39,23 +55,31 @@ class Actions:
     def perform_navigation_steps(steps: list[NavigationStep]):
         """Navigate by a series of steps"""
         for step in steps:
-            match step.direction:
-                case "up":
-                    repeat_action(actions.edit.up, step.count)
-                case "down":
-                    repeat_action(actions.edit.down, step.count)
+            match step.modifier:
+                case "wordLeft":
+                    repeat_action(actions.edit.word_left, step.count, True)
+                case "wordRight":
+                    repeat_action(actions.edit.word_right, step.count, True)
+                case "word":
+                    repeat_action(actions.edit.word_right, step.count, True)
                 case "left":
-                    if step.type == "word":
-                        repeat_action(actions.edit.word_left, step.count)
-                    else:
-                        repeat_action(actions.edit.left, step.count)
+                    repeat_action(actions.edit.left, step.count)
                 case "right":
-                    if step.type == "word":
-                        repeat_action(actions.edit.word_right, step.count)
-                    else:
-                        repeat_action(actions.edit.right, step.count)
+                    repeat_action(actions.edit.right, step.count)
+                case "lineUp":
+                    repeat_action(actions.edit.up, step.count)
+                case "lineDown":
+                    repeat_action(actions.edit.down, step.count)
 
 
-def repeat_action(action: Callable, count: int):
+def repeat_action(action: Callable[[], None], count: int, delay: bool = False):
+    delay_string = None
+
+    if delay:
+        delay_string = f"{settings.get('user.edit_command_word_selection_delay')}ms"
+
     for _ in range(count):
         action()
+
+        if delay_string:
+            actions.sleep(delay_string)

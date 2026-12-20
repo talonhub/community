@@ -1,5 +1,7 @@
 from talon import Context, Module, actions, app, registry
 
+from ..tags.operators import Operators
+
 mod = Module()
 ctx_talon = Context()
 ctx_talon_python = Context()
@@ -24,7 +26,6 @@ mod.list("talon_lists")
 mod.list("talon_captures")
 mod.list("talon_apps")
 mod.list("talon_tags")
-mod.list("talon_modes")
 mod.list("talon_settings")
 mod.list("talon_scopes")
 mod.list("talon_modes")
@@ -39,7 +40,6 @@ tag: user.talon_python
 
 
 def on_update_decls(decls):
-    # todo modes?
     for thing in [
         "actions",
         "lists",
@@ -116,33 +116,30 @@ class TalonPythonActions:
             actions.user.paste(f'ctx.settings["{setting}"] = ')
 
 
+operators = Operators(
+    MATH_AND=" and ",
+    MATH_OR=" or ",
+    MATH_SUBTRACT=" - ",
+    MATH_ADD=" + ",
+    MATH_MULTIPLY=" * ",
+    MATH_DIVIDE=" / ",
+    MATH_MODULO=" % ",
+    ASSIGNMENT=" = ",
+)
+
+
 @ctx_talon.action_class("user")
 class UserActions:
-    def code_operator_and():
-        actions.auto_insert(" and ")
-
-    def code_operator_or():
-        actions.auto_insert(" or ")
-
-    def code_operator_subtraction():
-        actions.auto_insert(" - ")
-
-    def code_operator_addition():
-        actions.auto_insert(" + ")
-
-    def code_operator_multiplication():
-        actions.auto_insert(" * ")
-
-    def code_operator_division():
-        actions.auto_insert(" / ")
-
-    def code_operator_assignment():
-        actions.auto_insert(" = ")
-
-    def code_comment_line_prefix():
-        actions.auto_insert("#")
+    def code_get_operators() -> Operators:
+        return operators
 
     def code_insert_function(text: str, selection: str):
         text += f"({selection or ''})"
         actions.user.paste(text)
         actions.edit.left()
+
+    def code_insert_true():
+        actions.insert("true")
+
+    def code_insert_false():
+        actions.insert("false")

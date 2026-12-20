@@ -1,0 +1,54 @@
+list: user.code_keyword
+code.language: java
+-
+
+assert: "assert "
+boolean: "boolean "
+break
+byte: "byte "
+case: "case "
+catch
+char: "char "
+class: "class "
+continue
+default
+do: "do "
+double: "double "
+else
+enum: "enum "
+exports: "exports "
+extends: " extends "
+finally: "finally "
+float: "float "
+for: "for "
+if: "if "
+implements: " implements "
+import: "import "
+instance of: "instanceof "
+int: "int "
+long: "long "
+module: "module "
+native: "native "
+new: "new "
+open: "open "
+opens: "opens "
+package: "package "
+provides: "provides "
+requires: "requires "
+return: "return "
+short: "short "
+strict eff pee: "strictfp "
+super
+switch: "switch "
+this
+throw: "throw "
+throws: "throws "
+to: " to "
+transitive: "transitive "
+try: "try "
+uses: "uses "
+var: "var "
+void: "void "
+while: "while "
+with: " with "
+yield: "yield "

@@ -4,7 +4,7 @@ if hasattr(talon, "test_mode"):
     # Only include this when we're running tests
 
     import itertools
-    from typing import IO, Callable
+    from collections.abc import Callable
 
     from talon import actions
 
@@ -64,7 +64,7 @@ if hasattr(talon, "test_mode"):
     def test_expands_special_chars():
         result = actions.user.create_spoken_forms("hi $world", None, 0, True)
 
-        assert "hi dollar sign world" in result
+        assert "hi world" in result
 
     def test_expands_file_extensions():
         result = actions.user.create_spoken_forms("hi .cs", None, 0, True)
@@ -98,13 +98,33 @@ if hasattr(talon, "test_mode"):
 
         assert "read me" in result
 
+    def test_email():
+        result = actions.user.create_spoken_forms("stupid@test.com", None, 0, True)
+        assert "stupid at test dot com" in result
+
+    def test_symbol_removal():
+        result = actions.user.create_spoken_forms("$ this_is_a-'test'", None, 0, True)
+
+        assert "this is a test" in result
+
+    def test_and_symbol():
+        result = actions.user.create_spoken_forms("movies & tv", None, 0, True)
+
+        assert "movies tv" in result
+        assert "movies and tv" in result
+
+    def test_apostrophe_stripping():
+        result = actions.user.create_spoken_forms("Sam's club", None, 0, True)
+
+        assert "sams club" in result
+
     def test_properties():
         """
         Throw some random inputs at the function to make sure it behaves itself
         """
 
         def _example_generator():
-            pieces = ["hi", "world", "$", ".cs", "1900"]
+            pieces = ["hi", "world", "dollar", ".cs", "1900"]
             params = list(
                 itertools.product(
                     [None, ["world"], ["dot"]],  # Dot is from the expanded ".cs"
@@ -143,3 +163,46 @@ if hasattr(talon, "test_mode"):
             # Generated forms at least as numerous as input if subseq is True
             if subseq:
                 assert len(result) >= len(tokens), statement
+
+    def _assert_year_spoken_form_matches_expected(year: str, expected: str):
+        result = core.create_spoken_forms.create_spoken_form_years(year)
+        print(
+            f"test_year: test string = {year}, result = {result}, expected = {expected}"
+        )
+        assert result == expected
+
+    def test_eleven_hundred_year():
+        _assert_year_spoken_form_matches_expected("1100", "eleven hundred")
+
+    def test_teen_century_single_digit_year():
+        _assert_year_spoken_form_matches_expected("1905", "nineteen five")
+
+    def test_teen_century_decade_year():
+        _assert_year_spoken_form_matches_expected("1910", "nineteen ten")
+
+    def test_teen_century_two_digit_year():
+        _assert_year_spoken_form_matches_expected("1925", "nineteen twenty five")
+
+    def test_single_digit_century_hundred_year():
+        _assert_year_spoken_form_matches_expected("2000", "two thousand")
+
+    def test_single_digit_century_single_digit_year():
+        _assert_year_spoken_form_matches_expected("2005", "two thousand five")
+
+    def test_tens_century_decade_year():
+        _assert_year_spoken_form_matches_expected("2020", "twenty twenty")
+
+    def test_tens_century_teen_year():
+        _assert_year_spoken_form_matches_expected("2019", "twenty nineteen")
+
+    def test_tens_century_two_digit_year():
+        _assert_year_spoken_form_matches_expected("2085", "twenty eighty five")
+
+    def test_two_digit_century_hundred_year():
+        _assert_year_spoken_form_matches_expected("2100", "twenty one hundred")
+
+    def test_two_digit_century_single_digit_year():
+        _assert_year_spoken_form_matches_expected("2105", "twenty one five")
+
+    def test_two_digit_century_two_digit_year():
+        _assert_year_spoken_form_matches_expected("9999", "ninety nine ninety nine")

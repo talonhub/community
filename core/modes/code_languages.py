@@ -19,8 +19,8 @@ code_languages = [
     # Language("bash", "bash", ["sh", "bashbook"]),
     Language("batch", "batch", ["bat"]),
     Language("c", "see", ["c", "h"]),
+    Language("cpp", "see plus plus", ["cpp", "hpp"]),
     # Language("cmake", "see make", ["cmake"]),
-    # Language("cplusplus", "see plus plus", ["cpp", "hpp"]),
     Language("csharp", "see sharp", ["cs"]),
     Language("css", "c s s", ["css"]),
     # Language("elisp", "elisp", ["el"]),
@@ -28,12 +28,10 @@ code_languages = [
     # Language("elm", "elm", ["elm"]),
     Language("gdb", "g d b", ["gdb"]),
     Language("go", ["go lang", "go language"], ["go"]),
-    # html doesn't actually have a language mode, but we do have snippets.
     Language("html", "html", ["html"]),
     Language("java", "java", ["java"]),
     Language("javascript", "java script", ["js"]),
     Language("javascriptreact", "java script react", ["jsx"]),
-    # Language("json", "json", ["json"]),
     # Language("jsonl", "json lines", ["jsonl"]),
     Language("kotlin", "kotlin", ["kt"]),
     Language("lua", "lua", ["lua"]),
@@ -42,14 +40,14 @@ code_languages = [
     Language("php", "p h p", ["php"]),
     # Language("powershell", "power shell", ["ps1"]),
     Language("protobuf", "proto buf", ["proto"]),
-    Language("python", "python", ["py"]),
+    Language("python", "python", ["py", "ipynb"]),
     Language("r", "are language", ["r"]),
     # Language("racket", "racket", ["rkt"]),
     Language("ruby", "ruby", ["rb"]),
     Language("rust", "rust", ["rs"]),
     Language("scala", "scala", ["scala"]),
     Language("scss", "scss", ["scss"]),
-    # Language("snippets", "snippets", ["snippets"]),
+    Language("snippet", "snippet", ["snippet"]),
     Language("sql", "sql", ["sql"]),
     Language("stata", "stata", ["do", "ado"]),
     Language("talon", "talon", ["talon"]),
@@ -60,6 +58,13 @@ code_languages = [
     Language("typescriptreact", "type script react", ["tsx"]),
     # Language("vba", "vba", ["vba"]),
     Language("vimscript", "vim script", ["vim", "vimrc"]),
+    # These languages doesn't actually have a language mode, but we do have snippets.
+    Language("csv", "csv", ["csv"]),
+    # In order to make HTML snippets work in aspnetcorerazor files, include Razor and CSHTML
+    Language("html", "html", ["html", "razor", "cshtml"]),
+    Language("json", "json", ["json"]),
+    Language("shellscript", "shell script", ["sh"]),
+    Language("xml", "xml", ["xml"]),
 ]
 
 # Files without specific extensions but are associated with languages

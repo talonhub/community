@@ -6,28 +6,98 @@ $0.wrapperPhrase: funk
 $0.wrapperScope: statement
 ---
 
-language: javascript
+language: c | cpp | csharp | java
 
-$1.insertionFormatter: PRIVATE_CAMEL_CASE
--
-function $1($2) {
-    $0
-}
----
-
-language: java
-
-$1.insertionFormatter: PRIVATE_CAMEL_CASE
+$1.insertionFormatter: setting(user.code_private_function_formatter)
 -
 void $1($2) {
     $0
 }
 ---
 
+language: javascript | typescript | javascriptreact | typescriptreact
+
+$1.insertionFormatter: setting(user.code_private_function_formatter)
+-
+function $1($2) {
+    $0
+}
+---
+
 language: python
 
-$1.insertionFormatter: SNAKE_CASE
+$1.insertionFormatter: setting(user.code_public_function_formatter)
 -
 def $1($2):
     $0
+---
+
+language: rust
+
+$1.insertionFormatter: setting(user.code_private_function_formatter)
+-
+fn $1($2) {
+    $0
+}
+---
+
+language: ruby
+
+$1.insertionFormatter: setting(user.code_public_function_formatter)
+-
+def $1($2)
+    $0
+end
+---
+
+language: vimscript
+-
+function $1($2)
+    $0
+endfunction
+---
+
+language: php
+
+$1.insertionFormatter: setting(user.code_public_function_formatter)
+-
+function $1($2) {
+    $0
+}
+---
+
+language: r
+
+$1.insertionFormatter: setting(user.code_private_function_formatter)
+-
+$1 <- function($2){
+    $0
+}
+---
+
+language: go
+
+$1.insertionFormatter: setting(user.code_private_function_formatter)
+-
+func $1($2) {
+    $0
+}
+---
+
+language: lua
+
+$1.insertionFormatter: setting(user.code_private_function_formatter)
+-
+function $1 ($2)
+    $0
+end
+---
+
+language: stata
+
+$1.insertionFormatter: setting(user.code_private_function_formatter)
+-
+program $1
+    $0
+end
 ---

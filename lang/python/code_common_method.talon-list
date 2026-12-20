@@ -1,0 +1,56 @@
+list: user.code_common_method
+code.language: python
+-
+
+add
+append
+are strip: rstrip
+elle strip: lstrip
+capitalize
+case fold: "casefold"
+clear
+copy
+count
+difference
+discard
+ends with: "endswith"
+extend
+find
+format
+get
+index
+insert
+intersection
+is alnum: "isalnum"
+is alpha: "isalpha"
+is ascii: "isascii"
+is decimal: "isdecimal"
+is digit: "isdigit"
+is disjoint: "isdisjoint"
+is identifier: "isidentifier"
+is lower: "islower"
+is numeric: "isnumeric"
+is printable: "isprintable"
+is space: "isspace"
+is subset: "issubset"
+is superset: "issuperset"
+is title: "istitle"
+is upper: "isupper"
+items
+join
+keys
+lower
+pop
+remove
+replace
+reverse
+sort
+split
+starts with: "startswith"
+strip
+symmetric difference: "symmetric_difference"
+title
+union
+update
+upper
+values
