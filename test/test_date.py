@@ -4,7 +4,6 @@ if hasattr(talon, "test_mode"):
     # Only include this when we're running tests
 
     import datetime as dt
-    from pathlib import Path
     from types import SimpleNamespace
 
     import pytest
@@ -12,8 +11,6 @@ if hasattr(talon, "test_mode"):
 
     from core.date import date as date_module
     from core.date import date_day_first
-
-    DATE_DIR = Path(__file__).parent.parent / "core" / "date"
 
     class FakeDate(dt.date):
         """A date whose today() is fixed by the `today` fixture"""
@@ -36,7 +33,11 @@ if hasattr(talon, "test_mode"):
             "dt",
             SimpleNamespace(date=FakeDate, timedelta=dt.timedelta),
         )
-        actions.register_test_action("user", "date_format", lambda d: d.isoformat())
+        monkeypatch.setattr(
+            date_module,
+            "settings",
+            SimpleNamespace(get=lambda name: {"user.date_format": "%Y-%m-%d"}[name]),
+        )
         return set_today
 
     @pytest.fixture
@@ -74,22 +75,22 @@ if hasattr(talon, "test_mode"):
         ],
     )
     def test_year(spoken, year):
-        assert date_module.date_year(spoken.split()) == year
+        assert date_module.year(spoken.split()) == year
 
     # Month and day
 
     def test_month_day_month_first():
         assert date_module.date_month_day(
-            Capture(date_month="11", date_day_ordinal="5")
+            Capture(month="11", date_day_ordinal="5")
         ) == (11, 5)
 
     def test_month_day_day_first_cardinal():
         assert date_day_first.date_month_day(
-            Capture(date_month="1", date_day="31")
+            Capture(month="1", day="31")
         ) == (1, 31)
 
     def test_date_from_capture_with_year():
-        m = Capture(date_month_day=(2, 29), date_year=2028)
+        m = Capture(date_month_day=(2, 29), year=2028)
         assert date_module._date_from_capture(m) == dt.date(2028, 2, 29)
 
     def test_date_from_capture_defaults_to_this_year(today):
@@ -110,7 +111,7 @@ if hasattr(talon, "test_mode"):
     def test_invalid_date_notifies_and_raises(month_day, year, message, notifications):
         with pytest.raises(ValueError):
             date_module._date_from_capture(
-                Capture(date_month_day=month_day, date_year=year)
+                Capture(date_month_day=month_day, year=year)
             )
         assert notifications == [message]
 
@@ -118,7 +119,7 @@ if hasattr(talon, "test_mode"):
 
     def test_numeric_date(today):
         today(2026, 12, 19)
-        m = Capture(date_month_day=(11, 5), date_year=2022)
+        m = Capture(date_month_day=(11, 5), year=2022)
         assert date_module.date(m) == "2022-11-05"
 
     @pytest.mark.parametrize(
@@ -139,7 +140,7 @@ if hasattr(talon, "test_mode"):
         today(2026, 12, 19)
         attributes = {"date_month_day": month_day}
         if year is not None:
-            attributes["date_year"] = year
+            attributes["year"] = year
         assert date_module.date_written(Capture(**attributes)) == expected
 
     @pytest.mark.parametrize(
@@ -150,7 +151,7 @@ if hasattr(talon, "test_mode"):
         today(2026, 12, 19)
         attributes = {"date_month_day": month_day}
         if year is not None:
-            attributes["date_year"] = year
+            attributes["year"] = year
         assert date_day_first.date_written(Capture(**attributes)) == expected
 
     @pytest.mark.parametrize(
@@ -163,7 +164,7 @@ if hasattr(talon, "test_mode"):
     )
     def test_month_year(month, year, expected):
         assert (
-            date_module.date_month_year(Capture(date_month=month, date_year=year))
+            date_module.date_month_year(Capture(month=month, year=year))
             == expected
         )
 
@@ -282,13 +283,14 @@ if hasattr(talon, "test_mode"):
         )
         assert (
             date_module.date_relative(
-                Capture(date_relative_weekday="nextWeekday", date_weekday="0")
+                Capture(date_relative_weekday="nextWeekday", weekday="0")
             )
             == "2026-12-21"
         )
         assert (
             date_module.date_relative(
-                Capture(date_relative_weekday="previousWeekday", date_weekday="0")
+                Capture(date_relative_weekday="previousWeekday", weekday="0")
             )
             == "2026-12-14"
         )
+

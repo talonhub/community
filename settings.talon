@@ -128,7 +128,7 @@ settings():
     # The default is the US format, "%m/%d/%Y".
     # ISO: "%Y-%m-%d", US: "%m/%d/%Y", UK: "%d/%m/%Y"
     # https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
-    # user.date_format = "%d/%m/%Y"
+    # user.date_format = "%Y-%m-%d"
 
 # Uncomment to enable the curse yes/curse no commands (show/hide mouse cursor).
 # See issue #688 for more detail: https://github.com/talonhub/community/issues/688

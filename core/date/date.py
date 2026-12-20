@@ -19,11 +19,17 @@ mod.setting(
     default="%m/%d/%Y",
     desc="Format for inserted numeric dates (strftime format codes)",
 )
-mod.list("date_month", desc="Month names, mapped to month numbers (1-12)")
+
+mod.list("day", desc="Days of the month spoken as cardinal numbers (1-31)")
 mod.list(
     "date_day_ordinal", desc="Days of the month spoken as ordinal numbers (1st-31st)"
 )
-mod.list("date_day", desc="Days of the month spoken as cardinal numbers (1-31)")
+mod.list("month", desc="Month names, mapped to month numbers (1-12)")
+
+mod.list(
+    "weekday",
+    desc="Weekday names, mapped to python's weekday numbers (Monday is 0)",
+)
 mod.list(
     "date_relative",
     desc='Dates relative to today, e.g. "tomorrow" or "next week"',
@@ -32,14 +38,10 @@ mod.list(
     "date_relative_weekday",
     desc='Words such as "next" or "last" that pick a weekday after or before today, e.g. "date next monday"',
 )
-mod.list(
-    "date_weekday",
-    desc="Weekday names, mapped to python's weekday numbers (Monday is 0)",
-)
 
 ctx = Context()
 ctx.lists["user.date_day_ordinal"] = ordinal_days
-ctx.lists["user.date_day"] = get_spoken_form_under_one_hundred(
+ctx.lists["user.day"] = get_spoken_form_under_one_hundred(
     1,
     31,
     include_default_variant_for_single_digits=True,
@@ -47,9 +49,9 @@ ctx.lists["user.date_day"] = get_spoken_form_under_one_hundred(
 
 
 def _date_from_capture(m) -> dt.date:
-    """Builds a date from a capture containing <user.date_month_day> [<user.date_year>]"""
+    """Builds a date from a capture containing <user.date_month_day> [<user.year>]"""
     month, day = m.date_month_day
-    year = m.date_year if hasattr(m, "date_year") else dt.date.today().year
+    year = m.year if hasattr(m, "year") else dt.date.today().year
     try:
         return dt.date(year, month, day)
     except ValueError:
@@ -89,26 +91,26 @@ _year_century = _spoken_number_rule(10, 99)
         ]
     )
 )
-def date_year(m) -> int:
+def year(m) -> int:
     """A year as commonly spoken, e.g. "nineteen ninety two" or "two thousand five" (1000-9999)"""
     return int(parse_number(list(m)))
 
 
-@mod.capture(rule="{user.date_month} {user.date_day_ordinal}")
+@mod.capture(rule="{user.month} {user.date_day_ordinal}")
 def date_month_day(m) -> tuple[int, int]:
     """A month and day of the month, as python calendar numbers"""
-    return int(m.date_month), int(m.date_day_ordinal)
+    return int(m.month), int(m.date_day_ordinal)
 
 
-@mod.capture(rule="{user.date_month} <user.date_year>")
+@mod.capture(rule="{user.month} <user.year>")
 def date_month_year(m) -> str:
     """A month and year written out, e.g. January 2026"""
-    return f"{calendar.month_name[int(m.date_month)]} {m.date_year}"
+    return f"{calendar.month_name[int(m.month)]} {m.year}"
 
 
-@mod.capture(rule="date <user.date_month_day> [<user.date_year>]")
+@mod.capture(rule="date <user.date_month_day> [<user.year>]")
 def date(m) -> str:
-    """A date formatted with the user.date_format setting, e.g. 11/5/2026"""
+    """A date formatted with the user.date_format setting, e.g. 11/05/2026"""
     return actions.user.date_format(_date_from_capture(m))
 
 
@@ -171,7 +173,7 @@ def _resolve_date_relative_weekday(relative_weekday: str, weekday: int) -> dt.da
 
 
 @mod.capture(
-    rule="date ({user.date_relative} | {user.date_relative_weekday} {user.date_weekday})"
+    rule="date ({user.date_relative} | {user.date_relative_weekday} {user.weekday})"
 )
 def date_relative(m) -> str:
     """A date relative to today, formatted with the user.date_format setting"""
@@ -179,18 +181,18 @@ def date_relative(m) -> str:
         date = _resolve_date_relative(m.date_relative)
     else:
         date = _resolve_date_relative_weekday(
-            m.date_relative_weekday, int(m.date_weekday)
+            m.date_relative_weekday, int(m.weekday)
         )
     return actions.user.date_format(date)
 
 
-@mod.capture(rule="<user.date_month_day> [<user.date_year>]")
+@mod.capture(rule="<user.date_month_day> [<user.year>]")
 def date_written(m) -> str:
     """A date written out 'formally', e.g. November 5th, 2026"""
     date = _date_from_capture(m)
     day = actions.user.ordinals_from_number(date.day)
     result = f"{calendar.month_name[date.month]} {day}"
-    if hasattr(m, "date_year"):
+    if hasattr(m, "year"):
         result += f", {date.year}"
     return result
 

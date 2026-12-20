@@ -20,19 +20,19 @@ tag: user.date_day_first
     "user.date_month_day",
     rule=" | ".join(
         [
-            "{user.date_day} {user.date_month}",
+            "{user.day} {user.month}",
         ]
     ),
 )
 def date_month_day(m) -> tuple[int, int]:
-    day = m.date_day
-    return int(m.date_month), int(day)
+    day = m.day
+    return int(m.month), int(day)
 
 
-@ctx.capture("user.date_written", rule="<user.date_month_day> [<user.date_year>]")
+@ctx.capture("user.date_written", rule="<user.date_month_day> [<user.year>]")
 def date_written(m) -> str:
     date = _date_from_capture(m)
     result = f"{date.day} {calendar.month_name[date.month]}"
-    if hasattr(m, "date_year"):
+    if hasattr(m, "year"):
         result += f" {date.year}"
     return result
