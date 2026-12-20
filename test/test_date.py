@@ -85,9 +85,7 @@ if hasattr(talon, "test_mode"):
         ) == (11, 5)
 
     def test_month_day_day_first_cardinal():
-        assert date_day_first.date_month_day(
-            Capture(month="1", day="31")
-        ) == (1, 31)
+        assert date_day_first.date_month_day(Capture(month="1", day="31")) == (1, 31)
 
     def test_date_from_capture_with_year():
         m = Capture(date_month_day=(2, 29), year=2028)
@@ -110,9 +108,7 @@ if hasattr(talon, "test_mode"):
     )
     def test_invalid_date_notifies_and_raises(month_day, year, message, notifications):
         with pytest.raises(ValueError):
-            date_module._date_from_capture(
-                Capture(date_month_day=month_day, year=year)
-            )
+            date_module._date_from_capture(Capture(date_month_day=month_day, year=year))
         assert notifications == [message]
 
     # Numeric and written dates
@@ -163,10 +159,7 @@ if hasattr(talon, "test_mode"):
         ],
     )
     def test_month_year(month, year, expected):
-        assert (
-            date_module.date_month_year(Capture(month=month, year=year))
-            == expected
-        )
+        assert date_module.date_month_year(Capture(month=month, year=year)) == expected
 
     # Relative dates (today is Saturday 2026-12-19 unless stated otherwise)
 
@@ -293,4 +286,3 @@ if hasattr(talon, "test_mode"):
             )
             == "2026-12-14"
         )
-

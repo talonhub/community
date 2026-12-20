@@ -180,9 +180,7 @@ def date_relative(m) -> str:
     if hasattr(m, "date_relative"):
         date = _resolve_date_relative(m.date_relative)
     else:
-        date = _resolve_date_relative_weekday(
-            m.date_relative_weekday, int(m.weekday)
-        )
+        date = _resolve_date_relative_weekday(m.date_relative_weekday, int(m.weekday))
     return actions.user.date_format(date)
 
 
