@@ -89,8 +89,10 @@ def ordinals_small(m) -> int:
 
 @mod.action_class
 class Actions:
-    def ordinals_suffix(number: int) -> str:
-        """Returns the English ordinal suffix for a number, e.g. "st" for 1 and "th" for 11"""
+    def ordinals_from_number(number: int) -> str:
+        """Returns the English ordinal for a number, e.g. "1st", "22nd" or "11th\""""
         if 11 <= number % 100 <= 13:
-            return "th"
-        return {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+            suffix = "th"
+        else:
+            suffix = {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+        return f"{number}{suffix}"

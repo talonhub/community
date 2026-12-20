@@ -190,8 +190,8 @@ def date_relative(m) -> str:
 def date_written(m) -> str:
     """A date written out 'formally', e.g. November 5th, 2026"""
     date = _date_from_capture(m)
-    suffix = actions.user.ordinals_suffix(date.day)
-    result = f"{calendar.month_name[date.month]} {date.day}{suffix}"
+    day = actions.user.ordinals_from_number(date.day)
+    result = f"{calendar.month_name[date.month]} {day}"
     if hasattr(m, "date_year"):
         result += f", {date.year}"
     return result
