@@ -4,6 +4,7 @@ list: user.date_relative
 # dates relative to today
 # Format: #days #months #years, or the name of a relative date defined in date.py
 today: 0 0 0
+now: 0 0 0
 tomorrow: 1 0 0
 yesterday: -1 0 0
 day after tomorrow: 2 0 0

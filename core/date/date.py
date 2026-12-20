@@ -216,7 +216,7 @@ class Actions:
     def time_format_utc(fmt: str = None) -> str:
         """Return the current UTC time, formatted.
         fmt: strftime()-style format string, defaults to ISO format."""
-        now = dt.datetime.utcnow()
+        now = dt.datetime.now(dt.UTC)
         if fmt is None:
             return now.isoformat()
         return now.strftime(fmt)
