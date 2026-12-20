@@ -1,24 +1,22 @@
 import calendar
 import datetime as dt
-import locale
 import re
 from collections.abc import Callable
 
-from talon import Context, Module, actions, app, settings
+from talon import Context, Module, actions, settings
 
 from ..numbers.numbers import get_spoken_form_under_one_hundred, parse_number
 from ..numbers.ordinals import ordinal_days
 
 mod = Module()
 
-# Date format using standard (1989 C standard) format codes, e.g. "%Y-%m-%d" for ISO,
-# "%m/%d/%Y" for US or "%d/%m/%Y" for UK. "%x" is replaced on startup with the
-# date format of the operating system's locale, see `_on_ready`.
+# Date format using standard (1989 C standard) format codes, e.g. "%m/%d/%Y" for US,
+# "%Y-%m-%d" for ISO or "%d/%m/%Y" for UK.
 # https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
 mod.setting(
     "date_format",
     type=str,
-    default="%x",
+    default="%m/%d/%Y",
     desc="Format for inserted numeric dates (strftime format codes)",
 )
 mod.list("date_month", desc="Month names, mapped to month numbers (1-12)")
@@ -232,54 +230,3 @@ class Actions:
         date = _offset_date(dt.date.today(), days, months, years)
         return actions.user.date_format(date)
 
-
-# Windows has no locale.nl_langinfo, so the locale's date format is recovered by
-# formatting a sample date and mapping each number back to its format code.
-_SAMPLE_CODES = {
-    "1999": "%Y",
-    "99": "%y",
-    "02": "%m",
-    "2": "%#m",
-    "03": "%d",
-    "3": "%#d",
-}
-
-
-def _format_from_sample(sample: str) -> str | None:
-    result = []
-    for token in re.split(r"(\d+)", sample):
-        if token.isdigit():
-            if token not in _SAMPLE_CODES:
-                return None
-            result.append(_SAMPLE_CODES[token])
-        else:
-            result.append(token.replace("%", "%%"))
-    return "".join(result)
-
-
-def _locale_date_format() -> str | None:
-    """The date format of the operating system's locale, or None if unavailable"""
-    previous = locale.setlocale(locale.LC_TIME)
-    try:
-        locale.setlocale(locale.LC_TIME, "")
-        if hasattr(locale, "nl_langinfo"):
-            return locale.nl_langinfo(locale.D_FMT)
-
-        sample = dt.date(1999, 2, 3)
-        return _format_from_sample(sample.strftime("%x"))
-    except locale.Error:
-        return None
-    finally:
-        locale.setlocale(locale.LC_TIME, previous)
-
-
-def on_ready():
-    if settings.get("user.date_format") != "%x":
-        return
-
-    date_format = _locale_date_format()
-    if date_format:
-        ctx.settings = {"user.date_format": date_format}
-
-
-app.register("ready", on_ready)

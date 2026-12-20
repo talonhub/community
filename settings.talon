@@ -125,10 +125,10 @@ settings():
     # user.strict_command_deprecation = true
 
     # Uncomment to change the format of inserted numeric dates, e.g. "date today".
-    # The default, "%x", uses your operating system's regional date format.
+    # The default is the US format, "%m/%d/%Y".
     # ISO: "%Y-%m-%d", US: "%m/%d/%Y", UK: "%d/%m/%Y"
     # https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
-    # user.date_format = "%Y-%m-%d"
+    # user.date_format = "%d/%m/%Y"
 
 # Uncomment to enable the curse yes/curse no commands (show/hide mouse cursor).
 # See issue #688 for more detail: https://github.com/talonhub/community/issues/688
