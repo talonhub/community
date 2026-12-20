@@ -229,4 +229,3 @@ class Actions:
         clamped to the end of that month."""
         date = _offset_date(dt.date.today(), days, months, years)
         return actions.user.date_format(date)
-
