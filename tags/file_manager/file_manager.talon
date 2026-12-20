@@ -6,7 +6,7 @@ tag(): user.navigation
 
 title force: user.file_manager_refresh_title()
 go <user.system_path>: user.file_manager_open_directory(system_path)
-(go parent | daddy): user.file_manager_open_parent()
+go parent | daddy: user.file_manager_open_parent()
 ^follow {user.file_manager_directories}$:
     user.file_manager_open_directory(file_manager_directories)
 ^follow numb <number_small>$:

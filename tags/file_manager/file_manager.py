@@ -1,8 +1,7 @@
-import math
 from itertools import islice
 from pathlib import Path
 
-from talon import Context, Module, actions, app, imgui, scope, settings, ui
+from talon import Context, Module, actions, settings
 
 mod = Module()
 ctx = Context()
