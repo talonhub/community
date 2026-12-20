@@ -2,6 +2,7 @@ import calendar
 import datetime as dt
 import locale
 import re
+from collections.abc import Callable
 
 from talon import Context, Module, actions, app, settings
 
@@ -27,7 +28,11 @@ mod.list(
 mod.list("dates_day", desc="Days of the month spoken as cardinal numbers (1-31)")
 mod.list(
     "dates_relative",
-    desc='Dates relative to today, mapped to "days months years" offsets',
+    desc='Dates relative to today, mapped to "days months years" offsets or a named relative date',
+)
+mod.list(
+    "dates_relative_weekday",
+    desc="Directions for a weekday relative to today, mapped to a named relative weekday",
 )
 mod.list("dates_weekday", desc="Weekday names, mapped to weekday numbers (Monday is 0)")
 
@@ -106,29 +111,69 @@ def date(m) -> str:
     return actions.user.dates_format(_date_from_capture(m))
 
 
+def _offset_date(today: dt.date, days: int, months: int, years: int) -> dt.date:
+    """Today moved by years, months and days. If the target month is shorter, the
+    day is clamped to the end of that month."""
+    year, month_index = divmod(today.month - 1 + months, 12)
+    month = month_index + 1
+    day = min(today.day, calendar.monthrange(year, month)[1])
+    return dt.date(year, month, day) + dt.timedelta(days=days)
+
+
+def _next_weekday(today: dt.date, weekday: int) -> dt.date:
+    """The next occurrence of a weekday (Monday is 0) after today"""
+    return today + dt.timedelta(days=(weekday - today.weekday() - 1) % 7 + 1)
+
+
+def _previous_weekday(today: dt.date, weekday: int) -> dt.date:
+    """The most recent occurrence of a weekday (Monday is 0) before today"""
+    return today - dt.timedelta(days=(today.weekday() - weekday - 1) % 7 + 1)
+
+
+# Named values for user.dates_relative and user.dates_relative_weekday
+_relative_dates: dict[str, Callable[[dt.date], dt.date]] = {
+    "firstOfMonth": lambda today: today.replace(day=1),
+    "lastOfMonth": lambda today: today.replace(
+        day=calendar.monthrange(today.year, today.month)[1]
+    ),
+}
+_relative_weekdays: dict[str, Callable[[dt.date, int], dt.date]] = {
+    "nextWeekday": _next_weekday,
+    "previousWeekday": _previous_weekday,
+}
+_offset_pattern = re.compile(r"-?\d+ -?\d+ -?\d+")
+
+
+def _resolve_relative(relative: str) -> dt.date:
+    """The date for a user.dates_relative value: either "days months years"
+    offsets from today, or the name of a relative date such as firstOfMonth"""
+    today = dt.date.today()
+    if _offset_pattern.fullmatch(relative):
+        days, months, years = map(int, relative.split())
+        return _offset_date(today, days, months, years)
+    if relative not in _relative_dates:
+        raise ValueError(f"Unknown relative date: {relative}")
+    return _relative_dates[relative](today)
+
+
+def _resolve_relative_weekday(relative_weekday: str, weekday: int) -> dt.date:
+    """The date for a user.dates_relative_weekday value, such as nextWeekday,
+    and a weekday (Monday is 0)"""
+    if relative_weekday not in _relative_weekdays:
+        raise ValueError(f"Unknown relative weekday: {relative_weekday}")
+    return _relative_weekdays[relative_weekday](dt.date.today(), weekday)
+
+
 @mod.capture(
-    rule="date ({})".format(
-        " | ".join(
-            [
-                "{user.dates_relative}",
-                "(next | last) {user.dates_weekday}",
-                "first of [the] month",
-                "last day of [the] month",
-            ]
-        )
-    )
+    rule="date ({user.dates_relative} | {user.dates_relative_weekday} {user.dates_weekday})"
 )
 def dates_relative(m) -> str:
     """A date relative to today, formatted with the user.dates_format setting"""
     if hasattr(m, "dates_relative"):
-        days, months, years = map(int, m.dates_relative.split())
-        return actions.user.dates_relative(days, months, years)
-    if hasattr(m, "dates_weekday"):
-        direction = 1 if m[1] == "next" else -1
-        return actions.user.dates_weekday_relative(int(m.dates_weekday), direction)
-    if m[1] == "first":
-        return actions.user.dates_first_of_month()
-    return actions.user.dates_last_of_month()
+        date = _resolve_relative(m.dates_relative)
+    else:
+        date = _resolve_relative_weekday(m.dates_relative_weekday, int(m.dates_weekday))
+    return actions.user.dates_format(date)
 
 
 @mod.capture(rule="<user.dates_month_day> [<user.dates_year>]")
@@ -171,32 +216,11 @@ class Actions:
         return date.strftime(settings.get("user.dates_format"))
 
     def dates_relative(days: int, months: int, years: int) -> str:
-        """Today's date moved by the given number of years, months and days, formatted.
-        If the target month is shorter, the day is clamped to the end of that month."""
-        today = dt.date.today()
-        year, month_index = divmod(today.month - 1 + months, 12)
-        year += today.year + years
-        month = month_index + 1
-        day = min(today.day, calendar.monthrange(year, month)[1])
-        date = dt.date(year, month, day) + dt.timedelta(days=days)
+        """Today's date moved by the given number of days, months and years, formatted
+        with the user.dates_format setting. If the target month is shorter, the day is
+        clamped to the end of that month."""
+        date = _offset_date(dt.date.today(), days, months, years)
         return actions.user.dates_format(date)
-
-    def dates_weekday_relative(weekday: int, direction: int) -> str:
-        """The next (direction 1) or previous (direction -1) occurrence of a weekday
-        (Monday is 0), formatted. Never returns today."""
-        today = dt.date.today()
-        offset = (int(weekday) - today.weekday()) * direction % 7 or 7
-        return actions.user.dates_format(today + dt.timedelta(days=offset * direction))
-
-    def dates_first_of_month() -> str:
-        """The first day of the current month, formatted"""
-        return actions.user.dates_format(dt.date.today().replace(day=1))
-
-    def dates_last_of_month() -> str:
-        """The last day of the current month, formatted"""
-        today = dt.date.today()
-        last_day = calendar.monthrange(today.year, today.month)[1]
-        return actions.user.dates_format(today.replace(day=last_day))
 
 
 # Windows has no locale.nl_langinfo, so the locale's date format is recovered by
