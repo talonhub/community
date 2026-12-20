@@ -292,4 +292,3 @@ if hasattr(talon, "test_mode"):
             )
             == "2026-12-14"
         )
-
