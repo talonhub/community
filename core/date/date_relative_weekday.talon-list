@@ -1,6 +1,7 @@
 list: user.date_relative_weekday
 -
-# dates relative to today 
+
+# dates relative to today
 # Each value is the name of a relative weekday defined in date.py, e.g. nextWeekday
 next: nextWeekday
 last: previousWeekday
