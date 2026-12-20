@@ -17,7 +17,7 @@ timestamp insert UTC high resolution:
 # The commands below insert dates using the user.date_format setting.
 
 # e.g. "date November fifth" or "date November fifth twenty twenty six".
-# Enable the user.date_day_first tag to also say "date fifth of November" or "date five November".
+# Enable the user.date_day_first tag to switch to day-first dictation e.g. "date five November".
 <user.date>: insert(date)
 
 # e.g. "date today", "date next week", "date next Wednesday", "date first of the month".
