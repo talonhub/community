@@ -48,6 +48,3 @@ class messaging_actions:
 
     def messaging_message_contact(name: str):
         """Open a direct message to the given person"""
-
-    def messaging_search_messages_from(name: str):
-        """Search for messages sent by the given person"""

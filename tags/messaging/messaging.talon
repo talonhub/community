@@ -20,8 +20,6 @@ upload file: user.messaging_upload_file()
 # Contacts
 new message: user.messaging_open_new_message()
 message {user.contact_full_names}: user.messaging_message_contact(contact_full_names)
-message from {user.contact_full_names}:
-    user.messaging_search_messages_from(contact_full_names)
 # provide both anchored and unanchored commands via 'over'
 text {user.contact_full_names} <user.text>$:
     user.messaging_message_contact(contact_full_names)

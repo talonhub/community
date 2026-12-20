@@ -1,4 +1,4 @@
-from talon import Context, Module, actions, clip, settings
+from talon import Context, Module, actions, settings
 
 ctx = Context()
 mod = Module()
@@ -129,46 +129,14 @@ def dialog_delay() -> str:
     return f"{settings.get('user.slack_dialog_delay')}ms"
 
 
-def select_search_filter(attempts: int = 10) -> bool:
-    """Waits for Slack's search field to open and selects the "in:" filter it prefills.
-
-    Copies the line until the filter shows up on the clipboard, then restores the clipboard.
-    """
-    with clip.revert():
-        for _ in range(attempts):
-            serial = clip.serial()
-            actions.edit.select_line()
-            actions.edit.copy()
-            # A change also means the copy's modifier keys were handled, so the
-            # first character typed next won't be swallowed as a shortcut
-            changed = clip.await_change(0.05, after=serial) is not None
-            if changed and (clip.text() or "").startswith("in:"):
-                return True
-    return False
-
-
 @ctx.action_class("user")
 class UserActions:
-    def messaging_search_messages_from(name: str):
-        actions.key("escape")
-        actions.user.messaging_open_search()
-        # Typing over anything else could replace and send a message draft
-        if not select_search_filter():
-            actions.app.notify("Slack search did not open with an 'in:' filter")
-            return
-        # Best effort: Slack does not reliably recognize a typed name as a
-        # person, especially a name with spaces. If the search comes back
-        # empty, pick the person from Slack's suggestions instead.
-        actions.insert(f"from:@{name}")
-        actions.sleep(dialog_delay())
-        actions.key("enter")
-
     def messaging_message_contact(name: str):
         actions.key("escape")
         actions.user.messaging_open_new_message()
         delay = dialog_delay()
-        # The recipient field opens empty, so there is nothing to select or replace.
-        # It can't be detected through the clipboard, hence the delays.
+        # The recipient field opens empty, so there is no text whose change
+        # could be detected through the clipboard instead of waiting
         actions.sleep(delay)
         actions.insert(name)
         actions.sleep(delay)
