@@ -231,9 +231,9 @@ class Actions:
             return now.isoformat()
         return now.strftime(fmt)
 
-    def date_format(date: dt.date) -> str:
+    def date_format(target_date: dt.date) -> str:
         """Format a date with the user.date_format setting"""
-        return date.strftime(settings.get("user.date_format"))
+        return target_date.strftime(settings.get("user.date_format"))
 
     def date_relative(days: int, months: int, years: int) -> str:
         """Today's date moved by the given number of days, months and years, formatted
