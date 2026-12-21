@@ -158,7 +158,7 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     gui.show()
 
 
-@open_gui(y=0, title=WINDOW_TITLE, tag="user.homophones_open")
+@open_gui(y=0, title=WINDOW_TITLE, tag="user.homophones_open", id="homophones")
 async def gui(ui, ui_wrapper):
     global active_word_list
     ui_wrapper.title("Select a homophone")
