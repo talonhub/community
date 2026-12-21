@@ -976,9 +976,9 @@ class GUI:
             self._on_close()
         self._window = None
 
-    def _update_stored_rectangle(self):
-        if self._offscreen_render_count is None:
-            self._stored_rect = RelativeRectangle.from_rectangle(self._window.rect)
+    def _update_stored_rectangle(self, rectangle):
+        if self._offscreen_render_count is None or self._is_creating_window:
+            self._stored_rect = rectangle
         if self._props.id and self._stored_rect:
             store_relative_rectangle(self._props.id, self._stored_rect)
 
@@ -1000,7 +1000,7 @@ class GUI:
             cron.after("0ms", self._handle_successful_onscreen_render)
 
     def _handle_successful_onscreen_render(self):
-        if not self._window or self._is_creating_window:
+        if not self._window:
             return
 
         try:
@@ -1011,7 +1011,7 @@ class GUI:
 
         relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
         if relative_rectangle != self._stored_rect:
-            self._update_stored_rectangle()
+            self._update_stored_rectangle(relative_rectangle)
 
     def _handle_offscreen_render(self):
         """The window might get moved offscreen so it can be sized correctly before the user sees it. Make sure the window gets refreshed enough frames for proper auto sizing and then move it onto the screen"""
