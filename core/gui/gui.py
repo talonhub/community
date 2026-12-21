@@ -6,6 +6,7 @@
 # You can see the full text of an MIT license in the LICENSE file at the top level directory of this repo.
 
 import math
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from textwrap import wrap
 
 import egui
 from skia import Rect
-from talon import Context, Module, cron, settings, ui
+from talon import Context, Module, actions, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
 
@@ -773,6 +774,7 @@ class Props:
         window.autosize = self.will_auto_size()
         window.decorated = self.decorated
         window.toplevel = self.always_on_top
+        window.focusable = not self.always_on_top
         window.set_content(callback)
         return window
 
@@ -820,7 +822,6 @@ class GUI:
 
     _props: Props
     _window: Window | None
-    _egui: egui.Ui | None
     _stored_rect: RelativeRectangle | None
     _refresh_period: str | None
     _last_height_taken: float | None
@@ -861,7 +862,6 @@ class GUI:
             title=title,
         )
         self._window = None
-        self._egui = None
         self._stored_rect = None
         self._refresh_period = refresh_period
         self._refresh_job = None
@@ -873,6 +873,7 @@ class GUI:
         if tag:
             self.context = Context()
         self._on_close = on_close
+        self._is_creating_window = True
 
     @property
     def showing(self) -> bool:
@@ -888,6 +889,8 @@ class GUI:
             self.context.tags = [self.tag]
 
         self._cancel_refresh_job()
+
+        self._is_creating_window = True
 
         self._window = self._props.create_window(self._render)
         self._window.register("on_close", self._on_hide_cleanup)
@@ -906,6 +909,8 @@ class GUI:
             screen = self._get_screen()
             self._window.rect = self._props.create_rectangle(screen.rect)
         self._window.show()
+
+        self._is_creating_window = False
 
         if self._refresh_period:
             self._refresh_job = cron.interval(self._refresh_period, self.refresh)
@@ -936,15 +941,30 @@ class GUI:
         self._offscreen_render_job = None
 
     def hide(self):
-        if self._window is None:
-            return
+        window = self._window
+        if window:
+            window.close()
 
-        # Defer hiding until after rendering
-        if self._egui is not None:
-            cron.after("1ms", self.hide)
-            return
+    def hide_then_perform_callback(self, callback, block=False):
+        """This makes sure the callback is called after the window is hidden. set block to True if you want to block the current thread until the window has closed. Do not do that inside a render thread because that blocks the window from from closing"""
+        self.hide()
 
-        self._window.close()
+        def wrapped_callback():
+            self.wait_for_hide_to_finish()
+            callback()
+
+        if block:
+            wrapped_callback()
+        else:
+            cron.after("0s", wrapped_callback)
+
+    def wait_for_hide_to_finish(self, time_limit=3):
+        """Wait for the window to finish hiding. This will fail, raising an exception if called inside the render thread"""
+        start_time = time.perf_counter()
+        while self.showing:
+            if time.perf_counter() - start_time > time_limit:
+                raise RuntimeError("Closing the egui window took too long")
+            actions.sleep("1ms")
 
     def _on_hide_cleanup(self):
         if self.tag:
@@ -952,9 +972,9 @@ class GUI:
 
         self._cancel_offscreen_render()
         self._cancel_refresh_job()
-        self._window = None
         if self._on_close:
             self._on_close()
+        self._window = None
 
     def _update_stored_rectangle(self):
         if self._offscreen_render_count is None:
@@ -969,12 +989,7 @@ class GUI:
         frame = egui.Frame().inner_margin(INNER_MARGIN)
 
         async with frame.show() as content_ui:
-            try:
-                self._egui = content_ui
-                await self._props.render(content_ui, UIWrapper(content_ui))
-            finally:
-                # An egui.Ui is only valid during the current frame.
-                self._egui = None
+            await self._props.render(content_ui, UIWrapper(content_ui))
         # keep track of the amount of height actually taken
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
@@ -984,8 +999,9 @@ class GUI:
         else:
             cron.after("0ms", self._handle_successful_onscreen_render)
 
+
     def _handle_successful_onscreen_render(self):
-        if not self._window:
+        if not self._window or self._is_creating_window:
             return
 
         try:
@@ -993,6 +1009,7 @@ class GUI:
         except RuntimeError:
             # a runtime error occurs the frame this is closed
             return
+
         relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
         if relative_rectangle != self._stored_rect:
             self._update_stored_rectangle()
@@ -1029,6 +1046,7 @@ class GUI:
         self._offscreen_render_count = None
         self._offscreen_render_job = None
         self.refresh()
+
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
@@ -1074,30 +1092,41 @@ class GUI:
             self._window.focus()
 
     def refresh(self):
-        if self._window:
-            # do our own auto sizing instead of the builtin for now
-            # our on detection of the height is flawed unless we allow the auto sizing first
-            # so when we detect a height change, temporarily re enable auto sizing
-            if self._last_height_taken is not None and self._props.will_auto_size():
-                if (
-                    self._previous_height_taken is not None
-                    and self._last_height_taken != self._previous_height_taken
-                ):
-                    self._window.autosize = True
-                else:
-                    self._window.autosize = False
-                    current_height = self._window.rect.height
-                    # tolerate small differences to prevent fluctuation with small text size
-                    # the auto sizing only overestimates, so this is acceptable
-                    if abs(current_height - self._last_height_taken) > INNER_MARGIN:
-                        self._window.resize(
-                            int(self._window.rect.width), int(self._last_height_taken)
-                        )
-                self._previous_height_taken = self._last_height_taken
-            self._window.refresh()
+        # store the window object so this code does not crash if self._window is set to none during closing after the check
+        window = self._window
+        if not window:
+            return
+
+        # do our own auto sizing instead of the builtin for now
+        # our own detection of the height is flawed unless we allow the auto sizing first
+        # so when we detect a height change, temporarily re enable auto sizing
+        if self._last_height_taken is not None and self._props.will_auto_size():
+            try:
+                current_height = window.rect.height
+                current_width = window.rect.width
+            except RuntimeError:
+                # runtime error here means the window was closed while this was running
+                return
+
+            # the rest of this function is safe to run if the window was closed
+
+            if (
+                self._previous_height_taken is not None
+                and self._last_height_taken != self._previous_height_taken
+            ):
+                window.autosize = True
+            else:
+                window.autosize = False
+                # tolerate small differences to prevent fluctuation with small text size
+                # the auto sizing only overestimates, so this is acceptable
+                if abs(current_height - self._last_height_taken) > INNER_MARGIN:
+                    window.resize(int(current_width), int(self._last_height_taken))
+            self._previous_height_taken = self._last_height_taken
+        window.refresh()
 
     def auto_size_next_frame(self):
         self._last_height_taken = None
         self._previous_height_taken = None
-        if self._window:
-            self._window.autosize = True
+        window = self._window
+        if window:
+            window.autosize = True

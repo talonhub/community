@@ -217,7 +217,7 @@ def update_operators_text():
 
 
 def add_help_close_button(ui_wrapper):
-    if ui_wrapper.button(create_italic_text("Help close")):
+    if ui_wrapper.command_button("Help close"):
         actions.user.help_hide()
 
 
@@ -225,10 +225,10 @@ def add_page_navigation_buttons(ui_wrapper, scroller):
     if not scroller:
         return
 
-    if ui_wrapper.button(create_italic_text("Help next")):
+    if ui_wrapper.command_button("Help next"):
         scroller.page_down()
 
-    if ui_wrapper.button(create_italic_text("Help previous")):
+    if ui_wrapper.command_button("Help previous"):
         scroller.page_up()
 
 
@@ -724,11 +724,16 @@ def register_events(register: bool):
         registry.unregister("update_commands", commands_updated)
 
 
-def hide_all_help_guis():
+def hide_all_help_guis(block_until_hidden=False):
+    egui_windows = (gui_formatters, gui_list_help, gui_operators)
+
+    for egui_window in egui_windows:
+        egui_window.hide()
     gui_context_help.hide()
-    gui_formatters.hide()
-    gui_list_help.hide()
-    gui_operators.hide()
+
+    if block_until_hidden:
+        for egui_window in egui_windows:
+            egui_window.wait_for_hide_to_finish()
 
 
 MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
@@ -800,7 +805,7 @@ class Actions:
         """Provides the symbol dictionary"""
         # what you say is stored as a trigger
         global selected_list, current_gui, page_scroller
-        hide_all_help_guis()
+        hide_all_help_guis(block_until_hidden=True)
         reset()
         current_gui = gui_list_help
         selected_list = ab
@@ -817,7 +822,7 @@ class Actions:
         formatters_reformat = reformat
         reset()
         current_gui = gui_formatters
-        hide_all_help_guis()
+        hide_all_help_guis(block_until_hidden=True)
         gui_formatters.show()
         register_events(False)
         ctx.tags = ["user.help_open"]
@@ -826,7 +831,7 @@ class Actions:
         """Displays the list of operator names"""
         global page_scroller, current_gui
         reset()
-        hide_all_help_guis()
+        hide_all_help_guis(block_until_hidden=True)
         current_gui = gui_operators
         page_scroller = PageScroller()
         update_operators_text()
