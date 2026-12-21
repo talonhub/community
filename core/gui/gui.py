@@ -820,6 +820,7 @@ class Props:
 def _compute_translated_window_rectangle(window, x, y):
     return Rect(x, y, window.rect.width, window.rect.height)
 
+
 class GUI:
     """Manages an egui window"""
 
@@ -1007,7 +1008,7 @@ class GUI:
         window, rectangle = self._get_window_with_rectangle()
         if not window:
             return
-        
+
         relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
         if relative_rectangle != self._stored_rect:
             self._update_stored_rectangle(relative_rectangle)
@@ -1028,10 +1029,10 @@ class GUI:
     def _move_window_onto_screen(self):
         window, current_rectangle = self._get_window_with_rectangle()
         if not window:
-            return 
+            return
         current_width = current_rectangle.width
         current_height = current_rectangle.height
-         
+
         screen_rect = self._get_screen().rect
         if self._stored_rect is not None:
             absolute_stored_rectangle = self._compute_absolute_stored_rectangle()
