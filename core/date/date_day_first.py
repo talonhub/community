@@ -29,10 +29,15 @@ def date_month_day(m) -> tuple[int, int]:
     return int(m.month), int(day)
 
 
-@ctx.capture("user.date_written", rule="<user.date_month_day> [<user.year>]")
+@ctx.capture(
+    "user.date_written",
+    rule="<user.date_month_day> [<user.year>] | <user.date_month_year_written>",
+)
 def date_written(m) -> str:
-    date = _date_from_capture(m)
-    result = f"{date.day} {calendar.month_name[date.month]}"
+    if hasattr(m, "date_month_year_written"):
+        return m.date_month_year_written
+    date_parsed = _date_from_capture(m)
+    result = f"{date_parsed.day} {calendar.month_name[date_parsed.month]}"
     if hasattr(m, "year"):
-        result += f" {date.year}"
+        result += f" {date_parsed.year}"
     return result

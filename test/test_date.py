@@ -81,7 +81,7 @@ if hasattr(talon, "test_mode"):
 
     def test_month_day_month_first():
         assert date_module.date_month_day(
-            Capture(month="11", date_day_ordinal="5")
+            Capture(month="11", day_ordinal="5")
         ) == (11, 5)
 
     def test_month_day_day_first_cardinal():
@@ -116,7 +116,7 @@ if hasattr(talon, "test_mode"):
     def test_numeric_date(today):
         today(2026, 12, 19)
         m = Capture(date_month_day=(11, 5), year=2022)
-        assert date_module.date(m) == "2022-11-05"
+        assert date_module.date_numeric(m) == "2022-11-05"
 
     @pytest.mark.parametrize(
         "month_day, year, expected",
@@ -158,8 +158,8 @@ if hasattr(talon, "test_mode"):
             ("12", 2005, "December 2005"),
         ],
     )
-    def test_month_year(month, year, expected):
-        assert date_module.date_month_year(Capture(month=month, year=year)) == expected
+    def test_month_year_written(month, year, expected):
+        assert date_module.date_month_year_written(Capture(month=month, year=year)) == expected
 
     # Relative dates (today is Saturday 2026-12-19 unless stated otherwise)
 
@@ -179,6 +179,52 @@ if hasattr(talon, "test_mode"):
     def test_relative_resolve_offsets(today_date, relative, expected, today):
         today(*today_date)
         assert date_module._resolve_date_relative(relative).isoformat() == expected
+
+    @pytest.mark.parametrize(
+        "relative, offsets",
+        [
+            ("7 0 0", (7, 0, 0)),
+            ("-1 -2 -3", (-1, -2, -3)),
+            ("+1 +2 +3", (1, 2, 3)),
+            ("  1 0 0", (1, 0, 0)),  # leading spaces
+            ("1 0 0  ", (1, 0, 0)),  # trailing spaces
+            ("1   0    0", (1, 0, 0)),  # several spaces between
+            ("1\t0\n0", (1, 0, 0)),  # tabs and newlines
+            ("10 12 100", (10, 12, 100)),  # multiple digits
+            ("007 0 0", (7, 0, 0)),  # leading zeros
+            ("\u0663 0 0", (3, 0, 0)),  # non-ASCII decimal digit (Arabic-Indic three)
+        ],
+    )
+    def test_date_offset_pattern_matches(relative, offsets):
+        match = date_module._date_offset_pattern.fullmatch(relative)
+        assert match is not None
+        assert tuple(map(int, match.groups())) == offsets
+
+    @pytest.mark.parametrize(
+        "relative",
+        [
+            "",
+            "   ",
+            "1 0",  # too few numbers
+            "1 0 0 0",  # too many numbers
+            "100",  # no separators
+            "1,0,0",
+            "1 0 0x",
+            "- 1 0 0",  # sign separated from its number
+            "+-1 0 0",
+            "1.5 0 0",
+            "\u00b2 0 0",  # superscript two is not a decimal digit
+            "firstOfMonth",
+        ],
+    )
+    def test_date_offset_pattern_rejects(relative):
+        assert date_module._date_offset_pattern.fullmatch(relative) is None
+
+    def test_relative_resolve_offsets_with_extra_whitespace(today):
+        today(2026, 12, 19)
+        resolve = date_module._resolve_date_relative
+        assert resolve("  1   0  0 ").isoformat() == "2026-12-20"
+        assert resolve("+7\t0\t0").isoformat() == "2026-12-26"
 
     def test_relative_action(today):
         today(2026, 1, 31)
@@ -269,20 +315,30 @@ if hasattr(talon, "test_mode"):
 
     def test_relative_capture(today):
         today(2026, 12, 19)
-        assert date_module.date_relative(Capture(date_relative="7 0 0")) == "2026-12-26"
+        assert date_module.date_relative_numeric(Capture(date_relative="7 0 0")) == "2026-12-26"
         assert (
-            date_module.date_relative(Capture(date_relative="lastOfMonth"))
+            date_module.date_relative_numeric(Capture(date_relative="lastOfMonth"))
             == "2026-12-31"
         )
         assert (
-            date_module.date_relative(
+            date_module.date_relative_numeric(
                 Capture(date_relative_weekday="nextWeekday", weekday="0")
             )
             == "2026-12-21"
         )
         assert (
-            date_module.date_relative(
+            date_module.date_relative_numeric(
                 Capture(date_relative_weekday="previousWeekday", weekday="0")
             )
             == "2026-12-14"
         )
+
+    def test_date_passes_through_its_alternative():
+        # The alternatives already produce the formatted string; date returns it unchanged
+        for formatted in ["11/05/2026", "2026-12-26", "November 5th, 2026", "March 2025"]:
+            assert date_module.date(Capture([formatted])) == formatted
+
+    @pytest.mark.parametrize("module", [date_module, date_day_first])
+    def test_written_month_year_passes_through(module):
+        m = Capture(date_month_year_written="March 2025")
+        assert module.date_written(m) == "March 2025"

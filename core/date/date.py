@@ -22,7 +22,7 @@ mod.setting(
 
 mod.list("day", desc="Days of the month spoken as cardinal numbers (1-31)")
 mod.list(
-    "date_day_ordinal", desc="Days of the month spoken as ordinal numbers (1st-31st)"
+    "day_ordinal", desc="Days of the month spoken as ordinal numbers (1st-31st)"
 )
 mod.list("month", desc="Month names, mapped to month numbers (1-12)")
 
@@ -40,24 +40,60 @@ mod.list(
 )
 
 ctx = Context()
-ctx.lists["user.date_day_ordinal"] = ordinal_days
+ctx.lists["user.day_ordinal"] = ordinal_days
 ctx.lists["user.day"] = get_spoken_form_under_one_hundred(
     1,
     31,
     include_default_variant_for_single_digits=True,
 )
 
+# "days months years" offsets, e.g. "7 0 0", tolerating extra whitespace and +/- signs
+_date_offset_pattern = re.compile(r"\s*([+-]?\d+)\s+([+-]?\d+)\s+([+-]?\d+)\s*")
 
 def _date_from_capture(m) -> dt.date:
     """Builds a date from a capture containing <user.date_month_day> [<user.year>]"""
     month, day = m.date_month_day
-    year = m.year if hasattr(m, "year") else dt.date.today().year
+    year_parsed = m.year if hasattr(m, "year") else dt.date.today().year
     try:
-        return dt.date(year, month, day)
+        return dt.date(year_parsed, month, day)
     except ValueError:
-        actions.app.notify(f"Invalid date spoken: {year}-{month:02}-{day:02}")
-        raise
+        actions.app.notify(f"Invalid date spoken: {year_parsed}-{month:02}-{day:02}")
+        raise 
 
+def _next_weekday(today: dt.date, weekday: int) -> dt.date:
+    """The next occurrence of a weekday (Monday is 0) after today"""
+    return today + dt.timedelta(days=(weekday - today.weekday() - 1) % 7 + 1)
+
+def _previous_weekday(today: dt.date, weekday: int) -> dt.date:
+    """The most recent occurrence of a weekday (Monday is 0) before today"""
+    return today - dt.timedelta(days=(today.weekday() - weekday - 1) % 7 + 1)
+
+def _offset_date(today: dt.date, days: int, months: int, years: int) -> dt.date:
+    """Today moved by years, months and days. If the target month is shorter, the
+    day is clamped to the end of that month."""
+    new_year, month_index = divmod(today.month - 1 + months, 12)
+    new_year += today.year + years
+    month = month_index + 1
+    day = min(today.day, calendar.monthrange(new_year, month)[1])
+    return dt.date(new_year, month, day) + dt.timedelta(days=days)
+
+def _resolve_date_relative(relative: str) -> dt.date:
+    """The date for a user.date_relative value: either "days months years"
+    offsets from today, or the name of a relative date such as firstOfMonth"""
+    today = dt.date.today()
+    if match := _date_offset_pattern.fullmatch(relative):
+        days, months, years = map(int, match.groups())
+        return _offset_date(today, days, months, years)
+    if relative not in relative_dates:
+        raise ValueError(f"Unknown relative date: {relative}")
+    return relative_dates[relative](today)
+
+def _resolve_date_relative_weekday(relative_weekday: str, weekday: int) -> dt.date:
+    """The date for a user.date_relative_weekday value, such as nextWeekday,
+    and a weekday (Monday is 0)"""
+    if relative_weekday not in relative_weekdays:
+        raise ValueError(f"Unknown relative weekday: {relative_weekday}")
+    return relative_weekdays[relative_weekday](dt.date.today(), weekday)
 
 def _spoken_number_rule(
     start: int,
@@ -74,20 +110,32 @@ def _spoken_number_rule(
     )
     return f"({' | '.join(spoken_forms)})"
 
+# Named values for user.date_relative
+relative_dates: dict[str, Callable[[dt.date], dt.date]] = {
+    "firstOfMonth": lambda today: today.replace(day=1),
+    "lastOfMonth": lambda today: today.replace(
+        day=calendar.monthrange(today.year, today.month)[1]
+    ),
+}
+
+# Named values for user.date_relative_weekday
+relative_weekdays: dict[str, Callable[[dt.date, int], dt.date]] = {
+    "nextWeekday": _next_weekday,
+    "previousWeekday": _previous_weekday,
+}
 
 # A year spoken as two pairs of digits ("nineteen ninety two", "twenty oh five",
 # "nineteen hundred") or with thousands ("two thousand [and] five").
 # The words are converted to a number by the numbers module's `parse_number`.
-_year_digit = _spoken_number_rule(1, 9, include_default_variant_for_single_digits=True)
-_year_two_digits = _spoken_number_rule(1, 99, include_oh_variant_for_single_digits=True)
-_year_century = _spoken_number_rule(10, 99)
-
+year_digit = _spoken_number_rule(1, 9, include_default_variant_for_single_digits=True)
+year_two_digits = _spoken_number_rule(1, 99, include_oh_variant_for_single_digits=True)
+year_century = _spoken_number_rule(10, 99)
 
 @mod.capture(
     rule=" | ".join(
         [
-            f"{_year_century} ({_year_two_digits} | hundred)",
-            f"{_year_digit} thousand [[and] ({_year_two_digits} | {_year_digit})]",
+            f"{year_century} ({year_two_digits} | hundred)",
+            f"{year_digit} thousand [[and] ({year_two_digits} | {year_digit})]",
         ]
     )
 )
@@ -96,110 +144,58 @@ def year(m) -> int:
     return int(parse_number(list(m)))
 
 
-@mod.capture(rule="{user.month} {user.date_day_ordinal}")
+@mod.capture(rule="{user.month} {user.day_ordinal}")
 def date_month_day(m) -> tuple[int, int]:
     """A month and day of the month, as python calendar numbers"""
-    return int(m.month), int(m.date_day_ordinal)
+    return int(m.month), int(m.day_ordinal)
 
 
 @mod.capture(rule="{user.month} <user.year>")
-def date_month_year(m) -> str:
+def date_month_year_written(m) -> str:
     """A month and year written out, e.g. January 2026"""
     return f"{calendar.month_name[int(m.month)]} {m.year}"
 
 
 @mod.capture(rule="date <user.date_month_day> [<user.year>]")
-def date(m) -> str:
+def date_numeric(m) -> str:
     """A date formatted with the user.date_format setting, e.g. 11/05/2026"""
     return actions.user.date_format(_date_from_capture(m))
-
-
-_date_offset_pattern = re.compile(r"-?\d+ -?\d+ -?\d+")
-
-
-def _next_weekday(today: dt.date, weekday: int) -> dt.date:
-    """The next occurrence of a weekday (Monday is 0) after today"""
-    return today + dt.timedelta(days=(weekday - today.weekday() - 1) % 7 + 1)
-
-
-def _previous_weekday(today: dt.date, weekday: int) -> dt.date:
-    """The most recent occurrence of a weekday (Monday is 0) before today"""
-    return today - dt.timedelta(days=(today.weekday() - weekday - 1) % 7 + 1)
-
-
-# Named values for user.date_relative
-_relative_dates: dict[str, Callable[[dt.date], dt.date]] = {
-    "firstOfMonth": lambda today: today.replace(day=1),
-    "lastOfMonth": lambda today: today.replace(
-        day=calendar.monthrange(today.year, today.month)[1]
-    ),
-}
-
-# Named values for user.date_relative_weekday
-_relative_weekdays: dict[str, Callable[[dt.date, int], dt.date]] = {
-    "nextWeekday": _next_weekday,
-    "previousWeekday": _previous_weekday,
-}
-
-
-def _offset_date(today: dt.date, days: int, months: int, years: int) -> dt.date:
-    """Today moved by years, months and days. If the target month is shorter, the
-    day is clamped to the end of that month."""
-    year, month_index = divmod(today.month - 1 + months, 12)
-    year += today.year + years
-    month = month_index + 1
-    day = min(today.day, calendar.monthrange(year, month)[1])
-    return dt.date(year, month, day) + dt.timedelta(days=days)
-
-
-def _resolve_date_relative(relative: str) -> dt.date:
-    """The date for a user.date_relative value: either "days months years"
-    offsets from today, or the name of a relative date such as firstOfMonth"""
-    today = dt.date.today()
-    if _date_offset_pattern.fullmatch(relative):
-        days, months, years = map(int, relative.split())
-        return _offset_date(today, days, months, years)
-    if relative not in _relative_dates:
-        raise ValueError(f"Unknown relative date: {relative}")
-    return _relative_dates[relative](today)
-
-
-def _resolve_date_relative_weekday(relative_weekday: str, weekday: int) -> dt.date:
-    """The date for a user.date_relative_weekday value, such as nextWeekday,
-    and a weekday (Monday is 0)"""
-    if relative_weekday not in _relative_weekdays:
-        raise ValueError(f"Unknown relative weekday: {relative_weekday}")
-    return _relative_weekdays[relative_weekday](dt.date.today(), weekday)
-
 
 @mod.capture(
     rule="date ({user.date_relative} | {user.date_relative_weekday} {user.weekday})"
 )
-def date_relative(m) -> str:
+def date_relative_numeric(m) -> str:
     """A date relative to today, formatted with the user.date_format setting"""
     if hasattr(m, "date_relative"):
-        date = _resolve_date_relative(m.date_relative)
+        date_parsed = _resolve_date_relative(m.date_relative)
     else:
-        date = _resolve_date_relative_weekday(m.date_relative_weekday, int(m.weekday))
-    return actions.user.date_format(date)
+        date_parsed = _resolve_date_relative_weekday(m.date_relative_weekday, int(m.weekday))
+    return actions.user.date_format(date_parsed)
 
-
-@mod.capture(rule="<user.date_month_day> [<user.year>]")
+@mod.capture(rule="<user.date_month_day> [<user.year>] | <user.date_month_year_written>")
 def date_written(m) -> str:
-    """A date written out 'formally', e.g. November 5th, 2026"""
-    date = _date_from_capture(m)
-    day = actions.user.ordinals_from_number(date.day)
-    result = f"{calendar.month_name[date.month]} {day}"
+    """A date written out 'formally', e.g. November 5th, 2026 or January 2026"""
+    if hasattr(m, "date_month_year_written"):
+        return m.date_month_year_written
+    
+    date_parsed = _date_from_capture(m)
+    day = actions.user.ordinals_from_number(date_parsed.day)
+    result = f"{calendar.month_name[date_parsed.month]} {day}"
     if hasattr(m, "year"):
-        result += f", {date.year}"
+        result += f", {date_parsed.year}"
     return result
 
-
-@mod.capture(rule="<user.date> | <user.date_written> | <user.date_month_year>")
+@mod.capture(rule="<user.date_numeric> | <user.date_written>")
 def date_prose(m) -> str:
-    """A date for dictation: numeric, written out, or month and year. Relative dates are not included."""
+    """Date capture for prose: numeric or written out. Relative dates are not included."""
     return m[0]
 
+@mod.capture(
+    rule="<user.date_numeric> | <user.date_relative_numeric> | <user.date_written>"
+)
+def date(m) -> str:
+    """Any single date: numeric, relative to today, or written out"""
+    return m[0]
 
 @mod.action_class
 class Actions:
@@ -227,5 +223,5 @@ class Actions:
         """Today's date moved by the given number of days, months and years, formatted
         with the user.date_format setting. If the target month is shorter, the day is
         clamped to the end of that month."""
-        date = _offset_date(dt.date.today(), days, months, years)
-        return actions.user.date_format(date)
+        new_date = _offset_date(dt.date.today(), days, months, years)
+        return actions.user.date_format(new_date)

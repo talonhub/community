@@ -18,8 +18,8 @@ timestamp insert UTC high resolution:
 
 # e.g. "date November fifth" or "date November fifth twenty twenty six".
 # Enable the user.date_day_first tag to switch to day-first dictation e.g. "date five November".
-<user.date>: insert(date)
+<user.date_numeric>: insert(date_numeric)
 
 # e.g. "date today", "date next week", "date next Wednesday", "date first of the month".
 # See date_relative.talon-list for the full list.
-<user.date_relative>: insert(date_relative)
+<user.date_relative_numeric>: insert(date_relative_numeric)
