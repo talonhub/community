@@ -999,7 +999,6 @@ class GUI:
         else:
             cron.after("0ms", self._handle_successful_onscreen_render)
 
-
     def _handle_successful_onscreen_render(self):
         if not self._window or self._is_creating_window:
             return
@@ -1046,7 +1045,6 @@ class GUI:
         self._offscreen_render_count = None
         self._offscreen_render_job = None
         self.refresh()
-
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
