@@ -164,7 +164,7 @@ class Actions:
                 current_file_page += 1
             else:
                 current_file_page = 1
-            gui_files.refresh()
+            run_in_cron_after_job(gui_files.refresh)
 
     def file_manager_previous_file_page():
         """previous_file_page"""
@@ -175,7 +175,7 @@ class Actions:
             else:
                 current_file_page = total_file_pages
 
-            gui_files.refresh()
+            run_in_cron_after_job(gui_files.refresh)
 
     def file_manager_next_folder_page():
         """next_folder_page"""
@@ -186,7 +186,7 @@ class Actions:
             else:
                 current_folder_page = 1
 
-            gui_folders.refresh()
+            run_in_cron_after_job(gui_folders.refresh)
 
     def file_manager_previous_folder_page():
         """previous_folder_page"""
@@ -197,7 +197,7 @@ class Actions:
             else:
                 current_folder_page = total_folder_pages
 
-            gui_folders.refresh()
+            run_in_cron_after_job(gui_folders.refresh)
 
 
 def is_dir(f):
@@ -283,14 +283,14 @@ async def gui_folders(ui, ui_wrapper):
         ui_wrapper.spacing()
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("Folder next"):
-                run_in_cron_after_job(actions.user.file_manager_next_folder_page)
+                actions.user.file_manager_next_folder_page()
             if ui_wrapper.command_button("Folder last"):
-                run_in_cron_after_job(actions.user.file_manager_previous_folder_page)
+                actions.user.file_manager_previous_folder_page()
 
     ui_wrapper.spacing()
     if ui_wrapper.command_button("Manager close"):
         # we need to hide gui_files in another thread to avoid freezing
-        run_in_cron_after_job(actions.user.file_manager_hide_pickers)
+        actions.user.file_manager_hide_pickers()
 
     gui_folders.auto_size_next_frame()
 
@@ -332,9 +332,9 @@ async def gui_files(ui, ui_wrapper):
         ui_wrapper.spacing()
         async with ui.horizontal_wrapped():
             if ui_wrapper.command_button("File next"):
-                run_in_cron_after_job(actions.user.file_manager_next_file_page)
+                actions.user.file_manager_next_file_page()
             if ui_wrapper.command_button("File last"):
-                run_in_cron_after_job(actions.user.file_manager_previous_file_page)
+                actions.user.file_manager_previous_file_page()
 
     gui_files.auto_size_next_frame()
 
