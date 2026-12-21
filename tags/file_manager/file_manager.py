@@ -68,7 +68,6 @@ mod.setting(
 cached_path = None
 file_selections = folder_selections = []
 current_file_page = current_folder_page = 1
-file_manager_window = None
 
 ctx.lists["user.file_manager_directories"] = []
 ctx.lists["user.file_manager_files"] = []
@@ -393,18 +392,11 @@ def update_lists(path=None):
 
 
 def win_event_handler(window):
-    global cached_path, file_manager_window
+    global cached_path
 
     # on windows, we get events from the clock
     # and such, so this check is important
-    if (
-        not window.app.exe
-        or window != ui.active_window()
-        or (
-            window.app.name == "Talon"
-            and window.title in (FILES_WINDOW_TITLE, FOLDERS_WINDOW_TITLE)
-        )
-    ):
+    if not window.app.exe or window != ui.active_window():
         return
 
     if "user.file_manager" not in scope.get("tag"):
@@ -414,7 +406,6 @@ def win_event_handler(window):
         return
 
     path = actions.user.file_manager_current_path()
-    file_manager_window = window
 
     if path:
         if cached_path != path:
