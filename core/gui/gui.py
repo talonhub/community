@@ -817,6 +817,9 @@ class Props:
         return relative_rectangle.compute_absolute_rectangle(screen_rect)
 
 
+def _compute_translated_window_rectangle(window, x, y):
+    return Rect(x, y, window.rect.width, window.rect.height)
+
 class GUI:
     """Manages an egui window"""
 
@@ -921,6 +924,7 @@ class GUI:
         return self._stored_rect.compute_absolute_rectangle(screen.rect)
 
     def _move_window_offscreen(self):
+        # because this is only called during setup, this code can assume that the window has not been closed
         self._offscreen_render_count = 0
         self._window.rect = Rect(
             OFFSCREEN_X,
@@ -1000,15 +1004,10 @@ class GUI:
             cron.after("0ms", self._handle_successful_onscreen_render)
 
     def _handle_successful_onscreen_render(self):
-        if not self._window:
+        window, rectangle = self._get_window_with_rectangle()
+        if not window:
             return
-
-        try:
-            rectangle = self._window.rect
-        except RuntimeError:
-            # a runtime error occurs the frame this is closed
-            return
-
+        
         relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
         if relative_rectangle != self._stored_rect:
             self._update_stored_rectangle(relative_rectangle)
@@ -1026,25 +1025,40 @@ class GUI:
                 "0ms", self._move_window_onto_screen
             )
 
-    def _compute_translated_window_rectangle(self, x, y):
-        return Rect(x, y, self._window.rect.width, self._window.rect.height)
-
     def _move_window_onto_screen(self):
+        window, current_rectangle = self._get_window_with_rectangle()
+        if not window:
+            return 
+        current_width = current_rectangle.width
+        current_height = current_rectangle.height
+         
         screen_rect = self._get_screen().rect
         if self._stored_rect is not None:
             absolute_stored_rectangle = self._compute_absolute_stored_rectangle()
             x = absolute_stored_rectangle.x
             y = absolute_stored_rectangle.y
         else:
-            x = self._props.compute_absolute_x(screen_rect, self._window.rect.width)
-            y = self._props.compute_absolute_y(screen_rect, self._window.rect.height)
+            x = self._props.compute_absolute_x(screen_rect, current_width)
+            y = self._props.compute_absolute_y(screen_rect, current_height)
         x, y = compute_clamped_rectangle_coordinates(
-            self._compute_translated_window_rectangle(x, y), screen_rect
+            Rect(x, y, current_width, current_height), screen_rect
         )
-        self._window.rect = self._compute_translated_window_rectangle(x, y)
+        window.rect = Rect(x, y, current_width, current_height)
         self._offscreen_render_count = None
         self._offscreen_render_job = None
         self.refresh()
+
+    def _get_window_with_rectangle(self):
+        """Return the current verson of the window alongside its width and height to avoid dealing with a stale version of the window is closed while this is running or during the client function"""
+        window = self._window
+        if not window:
+            return None, None
+        try:
+            rectangle = self._window.rect
+        except RuntimeError:
+            # the window was closed
+            return None, None
+        return window, rectangle
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
