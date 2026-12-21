@@ -393,10 +393,14 @@ class UIWrapper:
         ui = self._ui(ui)
         return ui.spacing().item_spacing.y
 
-    def vertical_separator(self, y_min, y2_max, ui=None):
+    def vertical_separator(self, y_min=None, y2_max=None, ui=None):
         ui = self._ui(ui)
         x = ui.next_widget_position().x
         separator_stroke = ui.visuals().widgets.noninteractive.bg_stroke
+        if y_min is None:
+            y_min = INNER_MARGIN
+        if y2_max is None:
+            y2_max = ui.available_height() + y_min
         ui.painter().vline(
             x,
             y_min,
