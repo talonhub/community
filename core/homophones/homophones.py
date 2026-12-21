@@ -154,12 +154,11 @@ def raise_homophones(word_to_find_homophones_for, forced=False, selection=False)
     active_window = ui.active_window()
     if active_window.title != WINDOW_TITLE or active_window.app.name != "Talon":
         target_window = active_window
-    ctx.tags = ["user.homophones_open"]
     gui.refresh()
     gui.show()
 
 
-@open_gui(y=0, title=WINDOW_TITLE)
+@open_gui(y=0, title=WINDOW_TITLE, tag="user.homophones_open")
 async def gui(ui, ui_wrapper):
     global active_word_list
     ui_wrapper.title("Select a homophone")
@@ -171,7 +170,7 @@ async def gui(ui, ui_wrapper):
         )
         if ui_wrapper.button(option_text):
             homophone = active_word_list[number - 1]
-            actions.user.homophones_close_with_insert(homophone)
+            actions.user.homophones_close_with_insert(homophone, block=False)
         number = number + 1
 
     ui_wrapper.spacing()
@@ -192,7 +191,6 @@ class Actions:
     def homophones_hide():
         """Hides the homophones display"""
         gui.hide()
-        ctx.tags = []
 
     def homophones_show(m: str):
         """Show the homophones display"""
@@ -237,14 +235,15 @@ class Actions:
             return all_homophones[word]
         return None
 
-    def homophones_close_with_insert(text: str):
+    def homophones_close_with_insert(text: str, block: bool = True):
         """Close the homophone window and insert the text in the window that was focused just before first opening the homophone window"""
         global last_homophone_option
         last_homophone_option = text
+        current_target_window = target_window
 
         def callback():
             try:
-                actions.user.switcher_focus_window(target_window)
+                actions.user.switcher_focus_window(current_target_window)
             except Exception:
                 app.notify(
                     "Failed to focus original window, manually focus intended destination and say 'phones last' to insert homophone"
@@ -253,9 +252,7 @@ class Actions:
 
             actions.insert(text)
 
-        # we need this for callback to happen after the window is finished closing when this is called from the render thread
-        gui.on_next_hide_callback = callback
-        actions.user.homophones_hide()
+        gui.hide_then_perform_callback(callback, block=block)
 
     def homophones_insert_last():
         """Insert the last chosen homophone"""

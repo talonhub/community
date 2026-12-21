@@ -1,18 +1,14 @@
 # notifies the user if the breaking changes document has updated
 
-from talon import Context, Module, actions, app, fs
+from talon import Module, actions, app, fs
 
 from ...core.gui.gui import create_italic_text, open_gui
-
-# used to activate the tag for when the notice is showing
-ctx = Context()
-
 
 DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME: str = "do_not_show_breaking_changes_notice"
 STORED_STATE_SUBDIRECTORY_NAME: str = "breaking_changes_update_notice"
 
 
-@open_gui(y=0)
+@open_gui(y=0, tag="user.breaking_changes_notice_showing")
 async def notice_gui(ui, ui_wrapper):
     """Notifies the user that breaking changes has changed"""
     ui_wrapper.header("There was a new breaking change.")
@@ -54,7 +50,6 @@ def show_breaking_changes_message_if_needed():
     previous_size = compute_previous_breaking_changes_file_size(previous_size_file_name)
     if previous_size is not None and (current_size != previous_size):
         notice_gui.show()
-        ctx.tags = ["user.breaking_changes_notice_showing"]
     save_breaking_changes_file_size(previous_size_file_name, current_size)
 
 
@@ -124,7 +119,6 @@ mod.tag(
 class Actions:
     def breaking_changes_notice_hide():
         """Hide the breaking changes notice"""
-        ctx.tags = []
         notice_gui.hide()
 
     def breaking_changes_notice_never_show_again():

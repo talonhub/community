@@ -197,16 +197,19 @@ def update_operators_text():
 
 
 def add_help_close_button(ui_wrapper):
-    if ui_wrapper.button(create_italic_text("Help close")):
+    if ui_wrapper.command_button("Help close"):
         actions.user.help_hide()
 
 
-def add_page_navigation_buttons(ui_wrapper):
-    if ui_wrapper.button(create_italic_text("Help next")):
-        actions.user.help_next()
+def add_page_navigation_buttons(ui_wrapper, scroller):
+    if not scroller:
+        return
 
-    if ui_wrapper.button(create_italic_text("Help previous")):
-        actions.user.help_previous()
+    if ui_wrapper.command_button("Help next"):
+        scroller.page_down()
+
+    if ui_wrapper.command_button("Help previous"):
+        scroller.page_up()
 
 
 @open_gui(y=0, refresh_period="500ms")
@@ -464,6 +467,20 @@ def register_events(register: bool):
         registry.unregister("update_commands", commands_updated)
 
 
+def hide_all_help_guis(block_until_hidden=False):
+    egui_windows = (gui_formatters, gui_list_help, gui_operators)
+
+    for egui_window in egui_windows:
+        egui_window.hide()
+    gui_context_help.hide()
+
+    if block_until_hidden:
+        for egui_window in egui_windows:
+            egui_window.wait_for_hide_to_finish()
+    
+    reset()
+
+
 MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
 LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
@@ -548,9 +565,8 @@ def render_help_context(
     if new_selected_context:
         context_help_state.selected_context = new_selected_context
 
-    update_current_gui(gui_context_help)
     register_events(True)
-    ctx.tags = ["user.help_open"]
+    update_current_gui(gui_context_help)
 
 
 @mod.action_class
@@ -559,36 +575,30 @@ class Actions:
         """Provides the symbol dictionary"""
         # what you say is stored as a trigger
         global selected_list, page_scroller
-        actions.user.help_hide()
-        reset()
-        update_current_gui(gui_list_help)
+        hide_all_help_guis(block_until_hidden=True)
         selected_list = ab
         page_scroller = PageScroller()
         register_events(True)
-        ctx.tags = ["user.help_open"]
+        update_current_gui(gui_list_help)
 
     def help_formatters(ab: dict, reformat: bool):
         """Provides the list of formatter keywords"""
         # what you say is stored as a trigger
-        global formatters_words, formatters_reformat, current_gui
+        global formatters_words, formatters_reformat
+        hide_all_help_guis(block_until_hidden=True)
         formatters_words = ab
         formatters_reformat = reformat
-        actions.user.help_hide()
-        reset()
-        update_current_gui(gui_formatters)
         register_events(False)
-        ctx.tags = ["user.help_open"]
+        update_current_gui(gui_formatters)
 
     def help_operators():
         """Displays the list of operator names"""
         global page_scroller
-        actions.user.help_hide()
-        reset()
-        update_current_gui(gui_operators)
+        hide_all_help_guis(block_until_hidden=True)
         page_scroller = PageScroller()
         update_operators_text()
         register_events(True)
-        ctx.tags = ["user.help_open"]
+        update_current_gui(gui_operators)
 
     def help_context_enabled():
         """Display contextual command info"""
@@ -684,12 +694,7 @@ def refresh_gui():
 
 def update_current_gui(gui):
     global current_gui
-    if current_gui != gui:
-        if current_gui:
-            current_gui.hide()
-        if gui:
-            gui.show()
-    elif current_gui:
-        current_gui.auto_size_next_frame()
-        current_gui.refresh()
+    if gui:
+        ctx.tags = ["user.help_open"]
+        gui.show()
     current_gui = gui

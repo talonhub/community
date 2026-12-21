@@ -1,3 +1,4 @@
+import logging
 import os
 import shlex
 import subprocess
@@ -243,7 +244,12 @@ elif app.platform == "mac":
         for base in paths:
             if not os.path.isdir(base):
                 continue
-            for entry in os.scandir(base):
+            try:
+                entries = list(os.scandir(base))
+            except PermissionError:
+                logging.exception(f"Skipping directory that can't be read: {base}")
+                continue
+            for entry in entries:
                 if (not entry.is_dir()) or entry.name.startswith("."):
                     continue
                 if entry.name.endswith(".app"):
