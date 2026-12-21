@@ -116,7 +116,9 @@ if hasattr(talon, "test_mode"):
     )
     def test_invalid_date_notifies_and_raises(month_day, year, message, notifications):
         with pytest.raises(ValueError):
-            date_module.date_from_capture(Capture(date_month_day=PartialDate(*month_day), year=year))
+            date_module.date_from_capture(
+                Capture(date_month_day=PartialDate(*month_day), year=year)
+            )
         assert notifications == [message]
 
     # Numeric and written dates

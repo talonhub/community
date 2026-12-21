@@ -46,15 +46,18 @@ ctx.lists["user.day"] = get_spoken_form_under_one_hundred(
     include_default_variant_for_single_digits=True,
 )
 
+
 @dataclass(frozen=True)
 class PartialDate:
     # python calendar month index, 1-12 (January is 1)
-    month: int  
+    month: int
     # day of the month, 1-31. Unvalidated.
     day: int
 
+
 # "days months years" offsets, e.g. "7 0 0", tolerating extra whitespace and +/- signs
 _date_offset_pattern = re.compile(r"\s*([+-]?\d+)\s+([+-]?\d+)\s+([+-]?\d+)\s*")
+
 
 def date_from_capture(m) -> dt.date:
     """Builds a date from a capture containing <user.date_month_day> [<user.year>]"""
@@ -247,7 +250,9 @@ class Actions:
         """Format a date with the user.date_format setting"""
         return target_date.strftime(settings.get("user.date_format"))
 
-    def date_relative_formatted(start_date: dt.date, days: int, months: int, years: int) -> str:
+    def date_relative_formatted(
+        start_date: dt.date, days: int, months: int, years: int
+    ) -> str:
         """Returns the start_date moved by the given number of days, months and years, formatted
         with the user.date_format setting. If the target month is shorter, the day is
         clamped to the end of that month."""
