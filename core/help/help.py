@@ -994,7 +994,7 @@ class MultiTableRenderer:
         async with self.ui.scope() as scope, scope.style_mut() as style:
             spacing = style.spacing
             original_spacing = egui.Vec2(spacing.item_spacing.x, spacing.item_spacing.y)
-            spacing.item_spacing = egui.Vec2(1.0, spacing.item_spacing.y)
+            spacing.item_spacing = egui.Vec2(spacing.item_spacing.x*2, spacing.item_spacing.y)
             style.spacing = spacing
             for column in columns:
                 column_width = max(t.desired_width for t in column)
@@ -1003,7 +1003,6 @@ class MultiTableRenderer:
                     spacing.item_spacing = original_spacing
                     style.spacing = spacing
                     await self.render_column(column, column_width)
-                
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
