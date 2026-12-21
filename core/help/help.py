@@ -201,15 +201,12 @@ def add_help_close_button(ui_wrapper):
         actions.user.help_hide()
 
 
-def add_page_navigation_buttons(ui_wrapper, scroller):
-    if not scroller:
-        return
-
+def add_page_navigation_buttons(ui_wrapper):
     if ui_wrapper.command_button("Help next"):
-        scroller.page_down()
+        actions.user.help_next()
 
     if ui_wrapper.command_button("Help previous"):
-        scroller.page_up()
+        actions.user.help_previous()
 
 
 @open_gui(y=0, refresh_period="500ms")

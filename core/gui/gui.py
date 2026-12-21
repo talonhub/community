@@ -850,7 +850,7 @@ class GUI:
         self._is_creating_window = False
 
         if self._refresh_period:
-            self._refresh_job = cron.interval(self._refresh_period, self.refresh_unsafe)
+            self._refresh_job = cron.interval(self._refresh_period, self._refresh_unsafe)
 
     def _cancel_refresh_job(self):
         if self._refresh_job:
