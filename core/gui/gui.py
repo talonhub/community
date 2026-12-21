@@ -393,6 +393,19 @@ class UIWrapper:
         ui = self._ui(ui)
         return ui.spacing().item_spacing.y
 
+    def vertical_separator(self, y_min, y2_max, ui=None):
+        ui = self._ui(ui)
+        x = ui.next_widget_position().x
+        separator_stroke = ui.visuals().widgets.noninteractive.bg_stroke
+        ui.painter().vline(
+            x,
+            y_min,
+            y2_max,
+            separator_stroke
+        )
+        ui.add_space(ui.style().spacing.item_spacing.x)
+        
+
     def concatenate_formatted_text(
         self, texts: list[str | egui.RichText], ui=None
     ) -> egui.WidgetText:
