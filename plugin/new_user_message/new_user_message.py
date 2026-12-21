@@ -1,6 +1,6 @@
 import os
 
-from talon import Context, Module, actions, app
+from talon import Module, actions, app
 
 from ...core.gui.gui import create_italic_text, open_gui
 
@@ -17,7 +17,7 @@ else:
     talon_menu_location = "system tray or status area"
 
 
-@open_gui(y=0)
+@open_gui(y=0, tag="user.new_user_message_showing")
 async def new_user_gui(ui, ui_wrapper):
     ui_wrapper.title("Welcome to Talon Community!")
 
@@ -76,15 +76,12 @@ async def new_user_gui(ui, ui_wrapper):
 mod = Module()
 mod.tag("new_user_message_showing", desc="The new user message gui is showing")
 
-ctx = Context()
-
 
 def show_new_user_message():
     """Show the new user message
     Having this show up on startup with a fresh install required calling a function instead of an action, which is why this function exists
     """
     new_user_gui.show()
-    ctx.tags = ["user.new_user_message_showing"]
 
 
 @mod.action_class
@@ -96,7 +93,6 @@ class Actions:
     def new_user_message_hide():
         """Hides the new user message gui"""
         new_user_gui.hide()
-        ctx.tags = []
 
     def new_user_message_stop_showing_on_startup():
         """Stops showing the new user message gui on startup"""
