@@ -246,7 +246,9 @@ def run_in_cron_after_job(callback):
     """Run the callback immediately in another thread. This is used because having some actions run in the egui render function can cause all Talon egui windows to freeze"""
     cron.after("0s", callback)
 
+
 FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
+
 
 @open_gui(y=0.01, x=0.5, title=FOLDERS_WINDOW_TITLE)
 async def gui_folders(ui, ui_wrapper):
@@ -294,7 +296,9 @@ async def gui_folders(ui, ui_wrapper):
 
     gui_folders.auto_size_next_frame()
 
+
 FILES_WINDOW_TITLE = "Community File Manager Files"
+
 
 @open_gui(y=0.01, x=0.75, title=FILES_WINDOW_TITLE)
 async def gui_files(ui, ui_wrapper):
@@ -405,7 +409,9 @@ def update_lists(path=None):
 
     update_guis()
 
+
 file_manager_window = None
+
 
 def win_event_handler(window):
     global cached_path, file_manager_window
@@ -415,11 +421,14 @@ def win_event_handler(window):
     if not window.app.exe or window != ui.active_window():
         return
 
-    if window.app.name == "Talon" and window.title in (FOLDERS_WINDOW_TITLE, FILES_WINDOW_TITLE):
+    if window.app.name == "Talon" and window.title in (
+        FOLDERS_WINDOW_TITLE,
+        FILES_WINDOW_TITLE,
+    ):
         if file_manager_window:
             actions.user.switcher_focus_window(file_manager_window)
-        return 
-    
+        return
+
     if "user.file_manager" not in scope.get("tag"):
         actions.user.file_manager_hide_pickers()
         clear_lists()
