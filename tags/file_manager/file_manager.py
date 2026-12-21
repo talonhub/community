@@ -415,10 +415,7 @@ def win_event_handler(window):
     if not window.app.exe or window != ui.active_window():
         return
 
-    print('window.app.name', window.app.name)
-    print('window.title', window.title)
     if window.app.name == "Talon" and window.title in (FOLDERS_WINDOW_TITLE, FILES_WINDOW_TITLE):
-        print("detected")
         if file_manager_window:
             actions.user.switcher_focus_window(file_manager_window)
         return 
