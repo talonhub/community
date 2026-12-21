@@ -984,7 +984,7 @@ class GUI:
             self._window.focus()
 
     def _refresh_unsafe(self):
-        """This will freeze Talon's egui windows if called inside a render thread"""
+        """This can freeze Talon's egui windows if called inside a render thread"""
         # store the window object so this code does not crash if self._window is set to none during closing after the check
         window = self._window
         if not window:
