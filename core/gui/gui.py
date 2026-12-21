@@ -983,7 +983,7 @@ class GUI:
         if self._window:
             self._window.focus()
 
-    def refresh(self):
+    def _refresh_unsafe(self):
         # store the window object so this code does not crash if self._window is set to none during closing after the check
         window = self._window
         if not window:
@@ -1015,6 +1015,9 @@ class GUI:
                     window.resize(int(current_width), int(self._last_height_taken))
             self._previous_height_taken = self._last_height_taken
         window.refresh()
+
+    def refresh(self):
+        cron.after("0s", self._refresh_unsafe)
 
     def auto_size_next_frame(self):
         self._last_height_taken = None
