@@ -477,7 +477,7 @@ def hide_all_help_guis(block_until_hidden=False):
     if block_until_hidden:
         for egui_window in egui_windows:
             egui_window.wait_for_hide_to_finish()
-    
+
     reset()
 
 
