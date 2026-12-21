@@ -80,9 +80,10 @@ if hasattr(talon, "test_mode"):
     # Month and day
 
     def test_month_day_month_first():
-        assert date_module.date_month_day(
-            Capture(month="11", day_ordinal="5")
-        ) == (11, 5)
+        assert date_module.date_month_day(Capture(month="11", day_ordinal="5")) == (
+            11,
+            5,
+        )
 
     def test_month_day_day_first_cardinal():
         assert date_day_first.date_month_day(Capture(month="1", day="31")) == (1, 31)
@@ -159,7 +160,10 @@ if hasattr(talon, "test_mode"):
         ],
     )
     def test_month_year_written(month, year, expected):
-        assert date_module.date_month_year_written(Capture(month=month, year=year)) == expected
+        assert (
+            date_module.date_month_year_written(Capture(month=month, year=year))
+            == expected
+        )
 
     # Relative dates (today is Saturday 2026-12-19 unless stated otherwise)
 
@@ -315,7 +319,10 @@ if hasattr(talon, "test_mode"):
 
     def test_relative_capture(today):
         today(2026, 12, 19)
-        assert date_module.date_relative_numeric(Capture(date_relative="7 0 0")) == "2026-12-26"
+        assert (
+            date_module.date_relative_numeric(Capture(date_relative="7 0 0"))
+            == "2026-12-26"
+        )
         assert (
             date_module.date_relative_numeric(Capture(date_relative="lastOfMonth"))
             == "2026-12-31"
@@ -335,7 +342,12 @@ if hasattr(talon, "test_mode"):
 
     def test_date_passes_through_its_alternative():
         # The alternatives already produce the formatted string; date returns it unchanged
-        for formatted in ["11/05/2026", "2026-12-26", "November 5th, 2026", "March 2025"]:
+        for formatted in [
+            "11/05/2026",
+            "2026-12-26",
+            "November 5th, 2026",
+            "March 2025",
+        ]:
             assert date_module.date(Capture([formatted])) == formatted
 
     @pytest.mark.parametrize("module", [date_module, date_day_first])
