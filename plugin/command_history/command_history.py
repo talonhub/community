@@ -2,7 +2,7 @@ from typing import Optional
 
 from talon import Module, actions, settings, speech_system
 
-from ...core.gui.gui import create_italic_text, open_gui
+from ...core.gui.gui import open_gui
 from ..subtitles.on_phrase import skip_phrase
 
 # We keep command_history_size lines of history, but by default display only
@@ -38,8 +38,7 @@ async def gui(ui, ui_wrapper):
         ui.label(line)
 
     ui_wrapper.spacing()
-    close_button_text = create_italic_text("Command history close")
-    if ui_wrapper.button(close_button_text):
+    if ui_wrapper.command_button("Command history close"):
         actions.user.history_disable()
 
 

@@ -1,22 +1,14 @@
 # notifies the user if the breaking changes document has updated
-# this expects the breaking changes document to be two directory levels above the current one
-# if the breaking changes file is moved or renamed, update the compute_breaking_changes_path_from_current_directory function
 
-import pathlib
-
-from talon import Context, Module, actions, app, fs
+from talon import Module, actions, app, fs
 
 from ...core.gui.gui import create_italic_text, open_gui
-
-# used to activate the tag for when the notice is showing
-ctx = Context()
-
 
 DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME: str = "do_not_show_breaking_changes_notice"
 STORED_STATE_SUBDIRECTORY_NAME: str = "breaking_changes_update_notice"
 
 
-@open_gui(y=0)
+@open_gui(y=0, tag="user.breaking_changes_notice_showing")
 async def notice_gui(ui, ui_wrapper):
     """Notifies the user that breaking changes has changed"""
     ui_wrapper.header("There was a new breaking change.")
@@ -36,7 +28,7 @@ async def notice_gui(ui, ui_wrapper):
 
 def on_ready():
     show_breaking_changes_message_if_needed()
-    fs.watch(compute_breaking_changes_path(), on_breaking_changes_file_change)
+    fs.watch(actions.user.breaking_changes_path(), on_breaking_changes_file_change)
 
 
 def on_breaking_changes_file_change(path, flags):
@@ -58,7 +50,6 @@ def show_breaking_changes_message_if_needed():
     previous_size = compute_previous_breaking_changes_file_size(previous_size_file_name)
     if previous_size is not None and (current_size != previous_size):
         notice_gui.show()
-        ctx.tags = ["user.breaking_changes_notice_showing"]
     save_breaking_changes_file_size(previous_size_file_name, current_size)
 
 
@@ -83,8 +74,8 @@ def should_not_show_breaking_changes_notice():
 
 def get_current_breaking_changes_file_size():
     """Gets the current size of the breaking changes file"""
-    breaking_changes_path = compute_breaking_changes_path_from_current_directory()
-    stats = breaking_changes_path.stat()
+    get_breaking_changes_path = actions.user.breaking_changes_path()
+    stats = get_breaking_changes_path.stat()
     return stats.st_size
 
 
@@ -116,17 +107,6 @@ def save_breaking_changes_file_size(file_name, size):
     )
 
 
-def compute_breaking_changes_path():
-    return compute_breaking_changes_path_from_current_directory()
-
-
-def compute_breaking_changes_path_from_current_directory():
-    """Compute the path to the breaking changes file"""
-    current_directory = pathlib.Path(__file__).parent
-    grandparent = current_directory.parent.parent
-    return grandparent / "BREAKING_CHANGES.txt"
-
-
 mod = Module()
 
 mod.tag(
@@ -139,7 +119,6 @@ mod.tag(
 class Actions:
     def breaking_changes_notice_hide():
         """Hide the breaking changes notice"""
-        ctx.tags = []
         notice_gui.hide()
 
     def breaking_changes_notice_never_show_again():
@@ -148,11 +127,6 @@ class Actions:
         actions.user.stored_state_create_signal_file(
             STORED_STATE_SUBDIRECTORY_NAME, DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME
         )
-
-    def breaking_changes_open():
-        """Opens the breaking changes file"""
-        path = compute_breaking_changes_path()
-        actions.user.edit_text_file(path)
 
 
 app.register("ready", on_ready)
