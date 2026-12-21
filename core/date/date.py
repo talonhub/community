@@ -2,6 +2,7 @@ import calendar
 import datetime as dt
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from talon import Context, Module, actions, settings
 
@@ -45,13 +46,20 @@ ctx.lists["user.day"] = get_spoken_form_under_one_hundred(
     include_default_variant_for_single_digits=True,
 )
 
+@dataclass(frozen=True)
+class PartialDate:
+    # python calendar month index, 1-12 (January is 1)
+    month: int  
+    # day of the month, 1-31. Unvalidated.
+    day: int
+
 # "days months years" offsets, e.g. "7 0 0", tolerating extra whitespace and +/- signs
 _date_offset_pattern = re.compile(r"\s*([+-]?\d+)\s+([+-]?\d+)\s+([+-]?\d+)\s*")
 
-
-def _date_from_capture(m) -> dt.date:
+def date_from_capture(m) -> dt.date:
     """Builds a date from a capture containing <user.date_month_day> [<user.year>]"""
-    month, day = m.date_month_day
+    partial_date: PartialDate = m.date_month_day
+    month, day = partial_date.month, partial_date.day
     year_parsed = m.year if hasattr(m, "year") else dt.date.today().year
     try:
         return dt.date(year_parsed, month, day)
@@ -70,13 +78,13 @@ def _previous_weekday(today: dt.date, weekday: int) -> dt.date:
     return today - dt.timedelta(days=(today.weekday() - weekday - 1) % 7 + 1)
 
 
-def _offset_date(today: dt.date, days: int, months: int, years: int) -> dt.date:
-    """Today moved by years, months and days. If the target month is shorter, the
+def _offset_date(start_date: dt.date, days: int, months: int, years: int) -> dt.date:
+    """start_date moved by years, months and days. If the target month is shorter, the
     day is clamped to the end of that month."""
-    new_year, month_index = divmod(today.month - 1 + months, 12)
-    new_year += today.year + years
+    new_year, month_index = divmod(start_date.month - 1 + months, 12)
+    new_year += start_date.year + years
     month = month_index + 1
-    day = min(today.day, calendar.monthrange(new_year, month)[1])
+    day = min(start_date.day, calendar.monthrange(new_year, month)[1])
     return dt.date(new_year, month, day) + dt.timedelta(days=days)
 
 
@@ -88,7 +96,9 @@ def _resolve_date_relative(relative: str) -> dt.date:
         days, months, years = map(int, match.groups())
         return _offset_date(today, days, months, years)
     if relative not in relative_dates:
-        raise ValueError(f"Unknown relative date: {relative}")
+        message = f"Unknown relative date: {relative!r}"
+        actions.app.notify(message)
+        raise ValueError(message)
     return relative_dates[relative](today)
 
 
@@ -96,7 +106,9 @@ def _resolve_date_relative_weekday(relative_weekday: str, weekday: int) -> dt.da
     """The date for a user.date_relative_weekday value, such as nextWeekday,
     and a weekday (Monday is 0)"""
     if relative_weekday not in relative_weekdays:
-        raise ValueError(f"Unknown relative weekday: {relative_weekday}")
+        message = f"Unknown relative weekday: {relative_weekday!r}"
+        actions.app.notify(message)
+        raise ValueError(message)
     return relative_weekdays[relative_weekday](dt.date.today(), weekday)
 
 
@@ -152,9 +164,9 @@ def year(m) -> int:
 
 
 @mod.capture(rule="{user.month} {user.day_ordinal}")
-def date_month_day(m) -> tuple[int, int]:
-    """A month and day of the month, as python calendar numbers"""
-    return int(m.month), int(m.day_ordinal)
+def date_month_day(m) -> PartialDate:
+    """A month and day of the month, without a year"""
+    return PartialDate(month=int(m.month), day=int(m.day_ordinal))
 
 
 @mod.capture(rule="{user.month} <user.year>")
@@ -166,7 +178,7 @@ def date_month_year_written(m) -> str:
 @mod.capture(rule="date <user.date_month_day> [<user.year>]")
 def date_numeric(m) -> str:
     """A date formatted with the user.date_format setting, e.g. 11/05/2026"""
-    return actions.user.date_formatted(_date_from_capture(m))
+    return actions.user.date_formatted(date_from_capture(m))
 
 
 @mod.capture(
@@ -191,7 +203,7 @@ def date_written(m) -> str:
     if hasattr(m, "date_month_year_written"):
         return m.date_month_year_written
 
-    date_parsed = _date_from_capture(m)
+    date_parsed = date_from_capture(m)
     day = actions.user.ordinals_from_number(date_parsed.day)
     result = f"{calendar.month_name[date_parsed.month]} {day}"
     if hasattr(m, "year"):
@@ -235,9 +247,7 @@ class Actions:
         """Format a date with the user.date_format setting"""
         return target_date.strftime(settings.get("user.date_format"))
 
-    def date_relative_formatted(
-        start_date: dt.date, days: int, months: int, years: int
-    ) -> str:
+    def date_relative_formatted(start_date: dt.date, days: int, months: int, years: int) -> str:
         """Returns the start_date moved by the given number of days, months and years, formatted
         with the user.date_format setting. If the target month is shorter, the day is
         clamped to the end of that month."""

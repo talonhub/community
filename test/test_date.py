@@ -12,6 +12,8 @@ if hasattr(talon, "test_mode"):
     from core.date import date as date_module
     from core.date import date_day_first
 
+    PartialDate = date_module.PartialDate
+
     class FakeDate(dt.date):
         """A date whose today() is fixed by the `today` fixture"""
 
@@ -80,22 +82,27 @@ if hasattr(talon, "test_mode"):
     # Month and day
 
     def test_month_day_month_first():
-        assert date_module.date_month_day(Capture(month="11", day_ordinal="5")) == (
-            11,
-            5,
-        )
+        assert date_module.date_month_day(
+            Capture(month="11", day_ordinal="5")
+        ) == PartialDate(month=11, day=5)
 
     def test_month_day_day_first_cardinal():
-        assert date_day_first.date_month_day(Capture(month="1", day="31")) == (1, 31)
+        assert date_day_first.date_month_day(
+            Capture(month="1", day="31")
+        ) == PartialDate(month=1, day=31)
 
-    def test_date_from_capture_with_year():
-        m = Capture(date_month_day=(2, 29), year=2028)
-        assert date_module._date_from_capture(m) == dt.date(2028, 2, 29)
+    def test_partial_date_is_frozen():
+        with pytest.raises(AttributeError):
+            PartialDate(month=1, day=1).day = 2
 
-    def test_date_from_capture_defaults_to_this_year(today):
+    def testdate_from_capture_with_year():
+        m = Capture(date_month_day=PartialDate(2, 29), year=2028)
+        assert date_module.date_from_capture(m) == dt.date(2028, 2, 29)
+
+    def testdate_from_capture_defaults_to_this_year(today):
         today(2025, 12, 19)
-        assert date_module._date_from_capture(
-            Capture(date_month_day=(1, 5))
+        assert date_module.date_from_capture(
+            Capture(date_month_day=PartialDate(1, 5))
         ) == dt.date(2025, 1, 5)
 
     @pytest.mark.parametrize(
@@ -109,14 +116,14 @@ if hasattr(talon, "test_mode"):
     )
     def test_invalid_date_notifies_and_raises(month_day, year, message, notifications):
         with pytest.raises(ValueError):
-            date_module._date_from_capture(Capture(date_month_day=month_day, year=year))
+            date_module.date_from_capture(Capture(date_month_day=PartialDate(*month_day), year=year))
         assert notifications == [message]
 
     # Numeric and written dates
 
     def test_numeric_date(today):
         today(2026, 12, 19)
-        m = Capture(date_month_day=(11, 5), year=2022)
+        m = Capture(date_month_day=PartialDate(11, 5), year=2022)
         assert date_module.date_numeric(m) == "2022-11-05"
 
     @pytest.mark.parametrize(
@@ -135,7 +142,7 @@ if hasattr(talon, "test_mode"):
     )
     def test_written_month_first(month_day, year, expected, today):
         today(2026, 12, 19)
-        attributes = {"date_month_day": month_day}
+        attributes = {"date_month_day": PartialDate(*month_day)}
         if year is not None:
             attributes["year"] = year
         assert date_module.date_written(Capture(**attributes)) == expected
@@ -146,7 +153,7 @@ if hasattr(talon, "test_mode"):
     )
     def test_written_day_first(month_day, year, expected, today):
         today(2026, 12, 19)
-        attributes = {"date_month_day": month_day}
+        attributes = {"date_month_day": PartialDate(*month_day)}
         if year is not None:
             attributes["year"] = year
         assert date_day_first.date_written(Capture(**attributes)) == expected
@@ -256,10 +263,11 @@ if hasattr(talon, "test_mode"):
     @pytest.mark.parametrize(
         "relative", ["firstOfTheMonth", "nextWeekday", "1 0", "1 0 0 0", ""]
     )
-    def test_relative_resolve_unknown(relative, today):
+    def test_relative_resolve_unknown(relative, today, notifications):
         today(2026, 12, 19)
         with pytest.raises(ValueError):
             date_module._resolve_date_relative(relative)
+        assert notifications == [f"Unknown relative date: {relative!r}"]
 
     @pytest.mark.parametrize(
         "today_date, weekday, expected",
@@ -314,10 +322,11 @@ if hasattr(talon, "test_mode"):
                 assert 1 <= (current - previous_date).days <= 7
 
     @pytest.mark.parametrize("relative_weekday", ["next", "firstOfMonth"])
-    def test_relative_weekday_resolve_unknown(relative_weekday, today):
+    def test_relative_weekday_resolve_unknown(relative_weekday, today, notifications):
         today(2026, 12, 19)
         with pytest.raises(ValueError):
             date_module._resolve_date_relative_weekday(relative_weekday, 0)
+        assert notifications == [f"Unknown relative weekday: {relative_weekday!r}"]
 
     def test_relative_capture(today):
         today(2026, 12, 19)
