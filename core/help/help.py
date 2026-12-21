@@ -1004,7 +1004,8 @@ class MultiTableRenderer:
                     style.spacing = spacing
                     await self.render_column(column, column_width)
                 if separator_height and i < len(columns) - 1:
-                    self.ui_wrapper.vertical_separator(INNER_MARGIN, INNER_MARGIN + separator_height)
+                    y1 = self.ui.next_widget_position().y
+                    self.ui_wrapper.vertical_separator(y1, y1 + separator_height)
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
