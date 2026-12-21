@@ -166,7 +166,7 @@ def date_month_year_written(m) -> str:
 @mod.capture(rule="date <user.date_month_day> [<user.year>]")
 def date_numeric(m) -> str:
     """A date formatted with the user.date_format setting, e.g. 11/05/2026"""
-    return actions.user.date_format(_date_from_capture(m))
+    return actions.user.date_formatted(_date_from_capture(m))
 
 
 @mod.capture(
@@ -180,7 +180,7 @@ def date_relative_numeric(m) -> str:
         date_parsed = _resolve_date_relative_weekday(
             m.date_relative_weekday, int(m.weekday)
         )
-    return actions.user.date_format(date_parsed)
+    return actions.user.date_formatted(date_parsed)
 
 
 @mod.capture(
@@ -231,13 +231,13 @@ class Actions:
             return now.isoformat()
         return now.strftime(fmt)
 
-    def date_format(target_date: dt.date) -> str:
+    def date_formatted(target_date: dt.date) -> str:
         """Format a date with the user.date_format setting"""
         return target_date.strftime(settings.get("user.date_format"))
 
-    def date_relative(days: int, months: int, years: int) -> str:
-        """Today's date moved by the given number of days, months and years, formatted
+    def date_relative_formatted(start_date: dt.date, days: int, months: int, years: int) -> str:
+        """Returns the start_date moved by the given number of days, months and years, formatted
         with the user.date_format setting. If the target month is shorter, the day is
         clamped to the end of that month."""
-        new_date = _offset_date(dt.date.today(), days, months, years)
-        return actions.user.date_format(new_date)
+        new_date = _offset_date(start_date, days, months, years)
+        return actions.user.date_formatted(new_date)

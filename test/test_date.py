@@ -230,11 +230,13 @@ if hasattr(talon, "test_mode"):
         assert resolve("  1   0  0 ").isoformat() == "2026-12-20"
         assert resolve("+7\t0\t0").isoformat() == "2026-12-26"
 
-    def test_relative_action(today):
-        today(2026, 1, 31)
-        assert date_module.Actions.date_relative(1, 1, 1) == "2027-03-01"
-        assert date_module.Actions.date_relative(0, 0, 0) == "2026-01-31"
-        assert date_module.Actions.date_relative(-1, 0, 0) == "2026-01-30"
+    def test_relative_formatted_action(today):
+        start = dt.date(2026, 1, 31)
+        relative = date_module.Actions.date_relative_formatted
+        assert relative(start, 1, 1, 1) == "2027-03-01"
+        assert relative(start, 0, 0, 0) == "2026-01-31"
+        assert relative(start, -1, 0, 0) == "2026-01-30"
+        assert relative(dt.date(2024, 2, 29), 0, 0, 1) == "2025-02-28"  # leap day
 
     @pytest.mark.parametrize(
         "today_date, first, last",
