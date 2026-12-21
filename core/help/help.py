@@ -1183,6 +1183,7 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui.vertical()
                 ):
                     await _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
+            ui_wrapper.vertical_separator(INNER_MARGIN, INNER_MARGIN + total_available_height)
             await _render_key_lists(ui, ui_wrapper, total_available_height, alphabet, modifiers, special_keys, arrow_keys)
 
 @mod.action_class
