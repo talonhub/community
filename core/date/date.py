@@ -235,7 +235,9 @@ class Actions:
         """Format a date with the user.date_format setting"""
         return target_date.strftime(settings.get("user.date_format"))
 
-    def date_relative_formatted(start_date: dt.date, days: int, months: int, years: int) -> str:
+    def date_relative_formatted(
+        start_date: dt.date, days: int, months: int, years: int
+    ) -> str:
         """Returns the start_date moved by the given number of days, months and years, formatted
         with the user.date_format setting. If the target month is shorter, the day is
         clamped to the end of that month."""
