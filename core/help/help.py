@@ -1000,7 +1000,6 @@ class MultiTableRenderer:
             for i, column in enumerate(columns):
                 column_width = max(t.desired_width for t in column)
                 async with self.ui.scope() as scope, scope.style_mut() as style:
-
                     spacing.item_spacing = original_spacing
                     style.spacing = spacing
                     await self.render_column(column, column_width)
@@ -1008,11 +1007,12 @@ class MultiTableRenderer:
                     x = self.ui.next_widget_position().x
                     y1 = INNER_MARGIN
                     y2 = y1 + separator_height
+                    separator_stroke = self.ui.visuals().widgets.noninteractive.bg_stroke
                     self.ui.painter().vline(
                         x,
                         y1,
                         y2,
-                        egui.Stroke(1.0, egui.Color32.black())
+                        separator_stroke
                     )
                     self.ui.add_space(original_spacing.x)
 
