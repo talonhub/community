@@ -951,19 +951,18 @@ class MultiTableRenderer:
 
         column_titles = subtable.column_titles
         table = subtable.table
-        async with self.ui.group():
-            await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length, table=table, minimum_column_sizes=subtable.minimum_column_sizes)
-            self.minimum_column_sizes.extend(subtable.minimum_column_sizes)
+        await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length, table=table, minimum_column_sizes=subtable.minimum_column_sizes)
+        self.minimum_column_sizes.extend(subtable.minimum_column_sizes)
 
-            # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
-            if len(table) > page_size:
-                self.ui_wrapper.spacing()
-                async with self.ui.horizontal_wrapped():
-                    if self.ui_wrapper.command_button(f"{scroller_name} next"):
-                        scroller.page_down()
+        # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
+        if len(table) > page_size:
+            self.ui_wrapper.spacing()
+            async with self.ui.horizontal_wrapped():
+                if self.ui_wrapper.command_button(f"{scroller_name} next"):
+                    scroller.page_down()
 
-                    if self.ui_wrapper.command_button(f"{scroller_name} previous"):
-                        scroller.page_up()
+                if self.ui_wrapper.command_button(f"{scroller_name} previous"):
+                    scroller.page_up()
 
     async def render_column(self, subtables: list[SubTable], minimum_width):
         header_size = 5
