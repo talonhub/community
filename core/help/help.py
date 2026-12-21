@@ -21,6 +21,7 @@ from ...core.gui.gui import (
     does_scroll_area_need_scrollbar,
     open_gui,
     scroll_scroll_area,
+    INNER_MARGIN
 )
 
 mod = Module()
@@ -990,19 +991,30 @@ class MultiTableRenderer:
                         
                 await self._render_list(table, page_size, minimum_width)
 
-    async def render_columns(self, columns: list[list[SubTable]]):
+    async def render_columns(self, columns: list[list[SubTable]], separator_height=None):
         async with self.ui.scope() as scope, scope.style_mut() as style:
             spacing = style.spacing
             original_spacing = egui.Vec2(spacing.item_spacing.x, spacing.item_spacing.y)
-            spacing.item_spacing = egui.Vec2(spacing.item_spacing.x*2, spacing.item_spacing.y)
+            spacing.item_spacing = egui.Vec2(original_spacing.x, original_spacing.y)
             style.spacing = spacing
-            for column in columns:
+            for i, column in enumerate(columns):
                 column_width = max(t.desired_width for t in column)
                 async with self.ui.scope() as scope, scope.style_mut() as style:
 
                     spacing.item_spacing = original_spacing
                     style.spacing = spacing
                     await self.render_column(column, column_width)
+                if separator_height and i < len(columns) - 1:
+                    x = self.ui.next_widget_position().x
+                    y1 = INNER_MARGIN
+                    y2 = y1 + separator_height
+                    self.ui.painter().vline(
+                        x,
+                        y1,
+                        y2,
+                        egui.Stroke(1.0, egui.Color32.black())
+                    )
+                    self.ui.add_space(original_spacing.x)
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
@@ -1126,7 +1138,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
         async with ui.horizontal_wrapped():
             add_page_navigation_buttons(ui_wrapper, page_scroller)
 
-async def _render_key_lists(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
+async def _render_key_lists(ui, ui_wrapper, height, alphabet, modifiers, special_keys, arrow_keys):
     page_size = settings.get("user.help_max_command_lines_per_page")
 
     sub_table_factory = SubTableFactory(
@@ -1157,7 +1169,7 @@ async def _render_key_lists(ui, ui_wrapper, alphabet, modifiers, special_keys, a
         [sub_table_factory.create("user.letter", "letter", "Letter Keys", alphabet)],
         [sub_table_factory.create("user.symbol_key", "symbol", "Symbol Keys")],
     ]
-    await table_renderer.render_columns(columns)
+    await table_renderer.render_columns(columns, height)
 
     
 @open_gui(y=0, refresh_period="500ms")
@@ -1181,7 +1193,7 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui.vertical()
                 ):
                     await _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
-            await _render_key_lists(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
+            await _render_key_lists(ui, ui_wrapper, total_available_height, alphabet, modifiers, special_keys, arrow_keys)
 
 @mod.action_class
 class Actions:
