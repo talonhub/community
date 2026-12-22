@@ -22,6 +22,7 @@ from ...core.gui.gui import (
     open_gui,
     scroll_scroll_area,
     make_scrollbar_always_visible,
+    create_max_height_scroll_area
 )
 
 mod = Module()
@@ -1111,13 +1112,26 @@ def _render_press_command_explanation(ui, ui_wrapper):
     )
     ui.label(press_command_explanation)
 
-async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
-    global page_scroller
-
+async def _render_key_pressing_explanation_sections(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
     letter_example = _get_example_from_list(alphabet)
     modifier_example = _get_example_from_list(modifiers, "ctrl")
     special_example = _get_example_from_list(special_keys, "escape")
     arrow_example = _get_example_from_list(arrow_keys)
+
+    spacing_factor = 0.5
+    ui_wrapper.title("How to Press Keys")
+    ui_wrapper.spacing()
+    await _render_command_mode_key_pressing_explanation(ui, ui_wrapper, letter_example, special_example, arrow_example, modifier_example, spacing_factor)
+    ui_wrapper.spacing()
+    await _render_dictation_mode_key_pressing_explanation(ui, ui_wrapper, letter_example, modifier_example, spacing_factor)
+    ui_wrapper.separator_padded_with_spacing(spacing_factor)
+    _render_key_pressing_wiki_key_page_section(ui, ui_wrapper, spacing_factor)
+    ui_wrapper.separator_padded_with_spacing(spacing_factor)
+    _render_press_command_explanation(ui, ui_wrapper)
+    ui_wrapper.separator_padded_with_spacing(spacing_factor)
+
+async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
+    global page_scroller
 
     row_size = ui_wrapper.get_label_row_size()
     page_size = settings.get("user.help_max_command_lines_per_page")
@@ -1125,28 +1139,12 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
         row_size, ui_wrapper.get_item_spacing(), page_size + 5
     )
 
-    spacing_factor = 0.5
     async with ui.scope() as scope, scope.style_mut() as style:
         make_scrollbar_always_visible(style)
-        async with (
-                egui.ScrollArea.vertical()
-                .max_height(maximum_height)
-                .show() as scroll_ui
-            ):
+        async with (create_max_height_scroll_area(maximum_height).show() as scroll_ui):
             scroll_delta = page_scroller.consume_delta()
             scroll_scroll_area(scroll_ui, scroll_delta)
-
-            ui_wrapper.title("How to Press Keys")
-            ui_wrapper.spacing()
-            await _render_command_mode_key_pressing_explanation(ui, ui_wrapper, letter_example, special_example, arrow_example, modifier_example, spacing_factor)
-            ui_wrapper.spacing()
-            await _render_dictation_mode_key_pressing_explanation(ui, ui_wrapper, letter_example, modifier_example, spacing_factor)
-            ui_wrapper.separator_padded_with_spacing(spacing_factor)
-            _render_key_pressing_wiki_key_page_section(ui, ui_wrapper, spacing_factor)
-            ui_wrapper.separator_padded_with_spacing(spacing_factor)
-            _render_press_command_explanation(ui, ui_wrapper)
-            ui_wrapper.separator_padded_with_spacing(spacing_factor)
-
+            await _render_key_pressing_explanation_sections(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
             is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
     add_help_close_button(ui_wrapper)
     if is_scrollbar_needed:
