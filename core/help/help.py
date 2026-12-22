@@ -21,7 +21,6 @@ from ...core.gui.gui import (
     does_scroll_area_need_scrollbar,
     open_gui,
     scroll_scroll_area,
-    INNER_MARGIN
 )
 
 mod = Module()
