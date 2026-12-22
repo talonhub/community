@@ -992,20 +992,12 @@ class MultiTableRenderer:
                 await self._render_list(table, page_size, minimum_width)
 
     async def render_columns(self, columns: list[list[SubTable]], separator_height=None):
-        async with self.ui.scope() as scope, scope.style_mut() as style:
-            spacing = style.spacing
-            original_spacing = egui.Vec2(spacing.item_spacing.x, spacing.item_spacing.y)
-            spacing.item_spacing = egui.Vec2(original_spacing.x, original_spacing.y)
-            style.spacing = spacing
-            for i, column in enumerate(columns):
-                column_width = max(t.desired_width for t in column)
-                async with self.ui.scope() as scope, scope.style_mut() as style:
-                    spacing.item_spacing = original_spacing
-                    style.spacing = spacing
-                    await self.render_column(column, column_width)
-                if separator_height and i < len(columns) - 1:
-                    y1 = self.ui.next_widget_position().y
-                    self.ui_wrapper.vertical_separator(y1, y1 + separator_height)
+        for i, column in enumerate(columns):
+            column_width = max(t.desired_width for t in column)
+            await self.render_column(column, column_width)
+            if separator_height and i < len(columns) - 1:
+                y1 = self.ui.next_widget_position().y
+                self.ui_wrapper.vertical_separator(y1, y1 + separator_height)
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
