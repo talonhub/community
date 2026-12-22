@@ -589,12 +589,14 @@ class UIWrapper:
         return self.button(italic_text, ui)
 
     def label_padded_with_spacing(self, text, spacing_factor: float, ui=None):
+        """Adds a label padded with spacing created with UIWrapper.spacing"""
         ui = self._ui(ui)
         self.spacing(spacing_factor, ui)
         ui.label(text)
         self.spacing(spacing_factor, ui)
 
     def separator_padded_with_spacing(self, spacing_factor: float, ui=None):
+        """Adds a separator padded with spacing created with UIWrapper.spacing"""
         ui = self._ui(ui)
         self.spacing(spacing_factor, ui)
         ui.separator()
