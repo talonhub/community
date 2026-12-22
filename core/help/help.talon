@@ -36,5 +36,5 @@ help re formatters | help re format | re format help:
 help keys: user.help_keys()
 ^press$: user.help_keys(true)
 
-{user.help_secondary_scroller_name} next: user.help_key_list_next(help_secondary_scroller_name)
-{user.help_secondary_scroller_name} previous: user.help_key_list_previous(help_secondary_scroller_name)
+{user.help_secondary_scroller_name} next: user.help_scrollable_element_next(help_secondary_scroller_name)
+{user.help_secondary_scroller_name} previous: user.help_scrollable_element_previous(help_secondary_scroller_name)

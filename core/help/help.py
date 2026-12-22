@@ -1127,16 +1127,16 @@ class Actions:
                 else:
                     selected_context_page = 1
 
-    def help_key_list_next(name: str):
-        """Scroll the key list to the next page"""
+    def help_scrollable_element_next(name: str):
+        """Scroll the scrollable element the next page"""
         if not gui_help_keys.showing:
             return
         scroller = secondary_scrollers[name]
         scroller.page_down()
         refresh_gui()
 
-    def help_key_list_previous(name: str):
-        """Scroll the key list to the previous page"""
+    def help_scrollable_element_previous(name: str):
+        """Scroll the scrollable element to the previous page"""
         if not gui_help_keys.showing:
             return
         scroller = secondary_scrollers[name]
