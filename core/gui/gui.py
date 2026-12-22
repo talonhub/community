@@ -88,6 +88,11 @@ def does_scroll_area_need_scrollbar(scroll_ui: egui.Ui):
     min_rect = scroll_ui.min_rect()
     return abs(min_rect.height()) > abs(clip_rect.height())
 
+def make_scrollbar_always_visible(style):
+    spacing = style.spacing
+    spacing.scroll = egui.ScrollStyle.solid()
+    style.spacing = spacing
+
 class SimpleScroller:
     __slots__ = ("delta",)
 
@@ -714,10 +719,7 @@ class UIWrapper:
             row_height = ui.spacing().interact_size.y
 
         async with ui.scope() as scope, scope.style_mut() as style:
-            # make scrollbar always visible when a scroll area is needed
-            spacing = style.spacing
-            spacing.scroll = egui.ScrollStyle.solid()
-            style.spacing = spacing
+            make_scrollbar_always_visible(style)
 
             if minimum_column_sizes:
                 await self._pad_enough_width_for_columns(ui, minimum_column_sizes)

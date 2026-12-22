@@ -21,6 +21,7 @@ from ...core.gui.gui import (
     does_scroll_area_need_scrollbar,
     open_gui,
     scroll_scroll_area,
+    make_scrollbar_always_visible,
 )
 
 mod = Module()
@@ -1126,10 +1127,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
     spacing_factor = 0.5
     async with ui.scope() as scope, scope.style_mut() as style:
-        # make scrollbar always visible when a scroll area is needed
-        spacing = style.spacing
-        spacing.scroll = egui.ScrollStyle.solid()
-        style.spacing = spacing
+        make_scrollbar_always_visible(style)
         async with (
                 egui.ScrollArea.vertical()
                 .max_height(maximum_height)
