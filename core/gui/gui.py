@@ -9,12 +9,12 @@ import math
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from textwrap import wrap
 
 import egui
 from skia import Rect
-from talon import Context, Module, actions, cron, settings, ui
+from talon import Context, Module, actions, cron, settings, ui, registry
 from talon.egui import Window
 from talon.screen import Screen
 
@@ -371,6 +371,14 @@ async def _render_table_rows(
                 current_row_index = row.index()
     return current_row_index
 
+
+@dataclass
+class TableRenderingResult:
+    table: Table
+    minimum_column_sizes: list[float]
+
+def _get_list_description(name):
+    return registry.decls.lists[name].desc
 
 class UIWrapper:
     """Provides helper methods for rendering widgets on a ui. These methods use the wrapped ui by default, but you can use the ui parameter to provide another one"""
@@ -760,6 +768,208 @@ class UIWrapper:
             ):
                 scroller.update_start_page(current_row_index, len(rows) - 1)
 
+    async def render_talon_list(self, title, list_name, scroller, column_titles, page_size, max_column_length, talon_list=None, minimum_width=None, add_page_title=False, table=None, minimum_column_sizes=None, ui=None) -> TableRenderingResult:
+        """Renders a Talon list
+        title is displayed above the list
+        list_name is the name of the list
+        scroller is the table page scroller
+        column_titles is a list of titles to display in the column headers
+        page_size is the number of rows per page
+        talon_list is the Talon list itself. Provide this if already retrieved for consistency
+        update_global_column_sizes decides if this should update the global column sizes
+        minimum_width is the amount of width the table should fill
+        add_page_title decides if the title should be for the entire page
+        max_column_length is an optional override for the max character length for each column
+        table optionally provides the table to render upfront
+
+        returns: the constructed table for the list. 
+        """
+        ui = self._ui(ui)
+
+        # Extract description from list declaration, i.e. mod.list(..., desc=...))
+        if (desc := _get_list_description(list_name)) is not None:
+            subtitle = desc
+        else:
+            subtitle = ""
+        
+        if add_page_title:
+            self.title(title, subtitle)
+        else:
+            self.header(title)
+            ui.strong(subtitle)
+
+        # setup paging handling
+        scroller.page_size = page_size
+        row_size = self.get_label_row_size()
+        maximum_height = compute_table_height(
+            row_size, self.get_item_spacing(), page_size
+        )
+
+        # get the list
+        if not talon_list:
+            talon_list = _compute_key_value_pair_list_from_talon_list(list_name)
+
+        # set up the table
+        if not table:
+            table = Table(column_titles, max_column_length)
+            table.add_text_rows(talon_list)
+        if not minimum_column_sizes:
+            minimum_column_sizes = table.get_max_column_widths(self)
+        
+        if not minimum_width:
+            minimum_width = self.get_remaining_width_excluding_margin()
+
+        # show the rows in a table
+        if table.has_rows():
+            await self.render_table(
+                table,
+                maximum_height=maximum_height,
+                row_height=row_size,
+                id_salt="help_list_" + list_name,
+                scroller=scroller,
+                minimum_column_sizes=minimum_column_sizes,
+                minimum_width=minimum_width,
+            )
+
+        return TableRenderingResult(table, minimum_column_sizes)
+
+
+@dataclass
+class SubTable:
+    list_name: str
+    scroller_name: str
+    title: str
+    key_list: list[tuple[str, str]]
+    description: str
+    table: Table
+    desired_width: float
+    minimum_column_sizes: list[float]
+
+def _compute_key_value_pair_list_from_talon_list(name):
+    return list(actions.user.talon_get_active_registry_list(name).items())
+
+@dataclass
+class SubTableFactory:
+    default_column_titles: list[str]
+    ui: egui.Ui
+    ui_wrapper: UIWrapper
+    max_column_length: int
+
+    def create(
+        self,
+        list_name: str,
+        scroller_name: str,
+        title: str,
+        key_list: list[tuple[str, str]] | None=None,
+        column_titles: list[str] | None=None,
+        description: str|None=None,
+    ):
+        if description is None:
+            description = _get_list_description(list_name) or ""
+        
+        if key_list is None:
+            key_list = _compute_key_value_pair_list_from_talon_list(list_name)
+        
+        if column_titles is None:
+            column_titles = self.default_column_titles
+
+        table = Table(
+            column_titles,
+            self.max_column_length,
+        )
+        table.add_text_rows(key_list)
+        column_widths = table.get_max_column_widths(self.ui_wrapper)
+
+        desired_table_width = sum(column_widths) + self.ui.style().spacing.item_spacing.x
+        other_widths = [
+            self.ui_wrapper.compute_text_width(description),
+            self.ui_wrapper.compute_text_width(title, font_id=egui.FontId.proportional(self.ui_wrapper.get_title_text_size())),
+        ]
+        desired_table_width = max(desired_table_width, *other_widths) + self.ui_wrapper.get_scrollbar_width()
+
+        return SubTable(
+            list_name,
+            scroller_name,
+            title,
+            key_list,
+            description,
+            table,
+            desired_table_width,
+            column_widths,
+        )
+
+@dataclass
+class MultiTableRenderer:
+    """Renders multiple tables in columns. Intended to be used once per render frame. After rendering all the columns, use minimum_column_sizes to update the current minimum column sizes if needed for conditional auto sizing"""
+    ui: egui.Ui
+    ui_wrapper: UIWrapper
+    page_scrollers: dict[str, PageScroller]
+    max_page_size: int
+    max_column_length: int | None=None
+    minimum_column_sizes: list[float] = field(default_factory=list, init=False)
+
+    HEADER_SIZE = 5
+    BUTTON_SIZE = 1
+
+    async def _render_list(self, subtable: SubTable, page_size: int, minimum_width):
+        scroller_name = subtable.scroller_name
+        scroller = self.page_scrollers[scroller_name]
+
+        column_titles = subtable.table.column_titles
+        table = subtable.table
+        await self.ui_wrapper.render_talon_list(subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length, table=table, minimum_column_sizes=subtable.minimum_column_sizes)
+        self.minimum_column_sizes.extend(subtable.minimum_column_sizes)
+
+        # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
+        if len(table) > page_size:
+            self.ui_wrapper.spacing()
+            async with self.ui.horizontal_wrapped():
+                if self.ui_wrapper.command_button(f"{scroller_name} next"):
+                    scroller.page_down()
+
+                if self.ui_wrapper.command_button(f"{scroller_name} previous"):
+                    scroller.page_up()
+
+    def _compute_subtable_page_sizes(self, subtables: list[SubTable]):
+        max_permitted_number_of_rows = self.max_page_size + self.HEADER_SIZE + self.BUTTON_SIZE
+        row_overhead_per_table = self.HEADER_SIZE + self.BUTTON_SIZE
+        average_page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) - row_overhead_per_table
+        # if room for everything, then no need to limit the page size
+        is_room_for_everything = max_permitted_number_of_rows - sum(len(t.key_list) for t in subtables) - len(subtables)*row_overhead_per_table >= 0
+        surplus_room_available = sum(
+            max(0, average_page_size - len(t.key_list))
+            for t in subtables
+        )
+        return average_page_size, is_room_for_everything, surplus_room_available
+
+    def _compute_width(self, subtables, minimum_width):
+        max_button_width = max(self.ui_wrapper.compute_text_width(f"{t.scroller_name}") for t in subtables)*2 + self.ui_wrapper.compute_text_width(" nextprevious") + self.ui.style().spacing.item_spacing.x*2
+        return max(minimum_width, max_button_width)
+
+    async def render_column(self, subtables: list[SubTable], minimum_width):
+        average_page_size, is_room_for_everything, surplus_room_available = self._compute_subtable_page_sizes(subtables)
+        if not is_room_for_everything:
+            minimum_width = self._compute_width(subtables, minimum_width)
+
+        async with self.ui.vertical():
+            for i, table in enumerate(subtables):
+                if is_room_for_everything:
+                    page_size = self.max_page_size
+                else:
+                    page_size = max(average_page_size + surplus_room_available, 1)
+                    surplus_room_available -= max(0, len(table.key_list) - average_page_size, surplus_room_available)
+                        
+                await self._render_list(table, page_size, minimum_width)
+                if i < len(subtables) - 1 and page_size >= len(table.key_list):
+                    self.ui_wrapper.spacing()
+
+    async def render_columns(self, columns: list[list[SubTable]], separator_height=None):
+        for i, column in enumerate(columns):
+            column_width = max(t.desired_width for t in column)
+            await self.render_column(column, column_width)
+            if separator_height and i < len(columns) - 1:
+                y1 = self.ui.next_widget_position().y
+                self.ui_wrapper.vertical_separator(y1, y1 + separator_height)
 
 def open_gui(
     *,
