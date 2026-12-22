@@ -394,6 +394,7 @@ class UIWrapper:
         return ui.spacing().item_spacing.y
 
     def vertical_separator(self, y_min=None, y2_max=None, ui=None):
+        """Draws a vertical separator from y_min to y2_max. If both those arguments are None, the separator goes from the top to the bottom using ui.available_height(). This is useful for situations where ui.separator() takes too much height by expanding to the max_rect"""
         ui = self._ui(ui)
         x = ui.next_widget_position().x
         separator_stroke = ui.visuals().widgets.noninteractive.bg_stroke
