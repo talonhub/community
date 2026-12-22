@@ -575,6 +575,18 @@ class UIWrapper:
         italic_text = create_italic_text(text)
         return self.button(italic_text, ui)
 
+    def label_padded_with_spacing(self, text, spacing_factor: float, ui=None):
+        ui = self._ui(ui)
+        self.spacing(spacing_factor, ui)
+        ui.label(text)
+        self.spacing(spacing_factor, ui)
+
+    def separator_padded_with_spacing(self, spacing_factor: float, ui=None):
+        ui = self._ui(ui)
+        self.spacing(spacing_factor, ui)
+        ui.separator()
+        self.spacing(spacing_factor, ui)
+
     def spacing(self, factor: float=1.0, ui=None):
         """Add space based on the default text size"""
         ui = self._ui(ui)
