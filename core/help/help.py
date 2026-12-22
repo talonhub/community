@@ -1074,7 +1074,13 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
                     special_keystroke_label = _format_key_example_text(ui_wrapper, f"{modifier_example[0]} {special_example[0]}", f"{modifier_example[1]}-{special_example[1]}")
                     ui.label(special_keystroke_label)
             ui_wrapper.spacing(spacing_factor)
-            ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
+            text_size = ui_wrapper.get_text_size()
+            big_star = create_bold_text("*").size(text_size*1.3)
+            star_explanation = " Key groups with a * must be used in a keystroke or proceeded by the word \"press\""
+            star_text = ui_wrapper.concatenate_formatted_text(
+                (big_star, star_explanation)
+            )
+            ui.label(star_text)
             ui_wrapper.spacing(spacing_factor)
             ui.label("Examples:")
             async with ui.indent("keystroke_examples"):
