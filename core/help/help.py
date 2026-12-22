@@ -1097,6 +1097,19 @@ async def _render_dictation_mode_key_pressing_explanation(ui, ui_wrapper, letter
         spacing_factor
     )
 
+def _render_key_pressing_wiki_key_page_section(ui, ui_wrapper, spacing_factor):
+    ui.strong("See the Wiki for More Information")
+    ui_wrapper.spacing(spacing_factor)
+    if ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
+        actions.user.open_url("https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys")
+
+def _render_press_command_explanation(ui, ui_wrapper):
+    ui.strong("Press Command")
+    press_command_explanation = ui_wrapper.concatenate_formatted_text(
+        ("In command mode, you can open this window by saying only the word ", create_italic_text("press"), " and then pausing.\nYou can then dictate any key without having to say the word press again, and the next key command closes this window.")
+    )
+    ui.label(press_command_explanation)
+
 async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
     global page_scroller
 
@@ -1131,16 +1144,9 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
             ui_wrapper.spacing()
             await _render_dictation_mode_key_pressing_explanation(ui, ui_wrapper, letter_example, modifier_example, spacing_factor)
             ui_wrapper.separator_padded_with_spacing(spacing_factor)
-            ui.strong("See the Wiki for More Information")
-            ui_wrapper.spacing(spacing_factor)
-            if ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
-                actions.user.open_url("https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys")
+            _render_key_pressing_wiki_key_page_section(ui, ui_wrapper, spacing_factor)
             ui_wrapper.separator_padded_with_spacing(spacing_factor)
-            ui.strong("Press Command")
-            press_command_explanation = ui_wrapper.concatenate_formatted_text(
-                ("In command mode, you can open this window by saying only the word ", create_italic_text("press"), " and then pausing.\nYou can then dictate any key without having to say the word press again, and the next key command closes this window.")
-            )
-            ui.label(press_command_explanation)
+            _render_press_command_explanation(ui, ui_wrapper)
             ui_wrapper.separator_padded_with_spacing(spacing_factor)
 
             is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
