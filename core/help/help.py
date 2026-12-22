@@ -1226,6 +1226,7 @@ class Actions:
 
     def help_keys_handle_keypress():
         """Hide the key help if unprefixed key pressing is enabled"""
+        actions.skip()
 
 key_help_tag_active_ctx = Context()
 key_help_tag_active_ctx.matches = "tag: user.unprefixed_key_presses"
