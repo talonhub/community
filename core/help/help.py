@@ -22,7 +22,7 @@ from ...core.gui.gui import (
     open_gui,
     scroll_scroll_area,
     make_scrollbar_always_visible,
-    create_max_height_scroll_area
+    create_scroll_area
 )
 
 mod = Module()
@@ -1147,7 +1147,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
     async with ui.scope() as scope, scope.style_mut() as style:
         make_scrollbar_always_visible(style)
-        async with (create_max_height_scroll_area(maximum_height).show() as scroll_ui):
+        async with (create_scroll_area(maximum_height).show() as scroll_ui):
             scroll_delta = page_scroller.consume_delta()
             scroll_scroll_area(scroll_ui, scroll_delta)
             await _render_key_pressing_explanation_sections(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)

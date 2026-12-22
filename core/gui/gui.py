@@ -93,7 +93,7 @@ def make_scrollbar_always_visible(style):
     spacing.scroll = egui.ScrollStyle.solid()
     style.spacing = spacing
 
-def create_max_height_scroll_area(height):
+def create_scroll_area(height):
     return egui.ScrollArea.vertical().max_height(height)
 
 class SimpleScroller:
