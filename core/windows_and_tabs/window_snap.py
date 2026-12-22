@@ -259,7 +259,7 @@ def _debug_window_order() -> None:
             valid = f"<error: {error}>"
         return (
             f"id={window.id} pid={pid} app={app_name!r} "
-            f"title={window.title!r} valid={valid} screen={screen} rect={bounds}"
+            + f"title={window.title!r} valid={valid} screen={screen} rect={bounds}"
         )
 
     windows = list(ui.windows(hidden=False))
@@ -302,8 +302,8 @@ def _move_windows(
         moved_window_ids.add(window.id)
         print(
             f"Moving window id={window.id}, title={window.title!r}, "
-            f"app={window.app.name!r}, screen={window.screen} "
-            f"to screen {screen_number} with offset {offset}"
+            + f"app={window.app.name!r}, screen={window.screen} "
+            + f"to screen {screen_number} with offset {offset}"
         )
         _move_to_screen(window, offset=offset, screen_number=screen_number)
 
@@ -321,8 +321,8 @@ def _move_windows(
         moved_window_ids.add(fallback_window.id)
         print(
             f"Fallback moving window id={fallback_window.id}, title={fallback_window.title!r}, "
-            f"app={fallback_window.app.name!r}, screen={fallback_window.screen} "
-            f"to screen {screen_number} with offset {offset}"
+            + f"app={fallback_window.app.name!r}, screen={fallback_window.screen} "
+            + f"to screen {screen_number} with offset {offset}"
         )
         _move_to_screen(fallback_window, offset=offset, screen_number=screen_number)
 
