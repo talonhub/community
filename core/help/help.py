@@ -29,7 +29,8 @@ from ...core.gui.gui import (
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
-mod.list("help_key_list_name", desc="The name of a key list rendered by the help system")
+mod.list("help_secondary_scroller_name", desc="The name of an element you can scroll by voice in the help system")
+mod.tag("help_keys_showing", desc="A help window showing how to press keys is showing")
 mod.tag("help_open", "tag for commands that are available only when help is visible")
 mod.tag("unprefixed_key_presses", desc="The user can dictate any keystroke without having to say a prefix first")
 mod.setting(
@@ -773,7 +774,7 @@ async def gui_list_help(ui, ui_wrapper):
     column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
 
-    table_rendering_result = await ui_wrapper.render_talon_list(ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
+    table_rendering_result = await ui_wrapper.render_talon_list(title, selected_list, page_scroller, column_titles, page_size, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
     update_minimum_column_sizes(table_rendering_result.minimum_column_sizes)
 
     ui_wrapper.spacing()
@@ -991,6 +992,9 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui.vertical()
                 ):
                     await _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
+                    # if state was reset, assume we are closing. This prevents exceptions when clicking the close button
+                    if not secondary_scrollers:
+                        return 
             ui_wrapper.vertical_separator()
             await _render_key_lists(ui, ui_wrapper, total_available_height, alphabet, modifiers, special_keys, arrow_keys)
 
@@ -998,7 +1002,7 @@ async def gui_help_keys(ui, ui_wrapper):
 class Actions:
     def help_keys(activate_unprefixed_keypress: bool=False):
         """Show how to press keys"""
-        global current_gui, page_scroller, secondary_scrollers
+        global current_gui, page_scroller
         hide_all_help_guis()
         reset()
         for scroller_name in ("arrow", "modifier", "number", "special", "function", 'keypad', "letter", "symbol"):
@@ -1009,7 +1013,7 @@ class Actions:
             key_help_tag_activation_ctx.tags = ["user.unprefixed_key_presses"]
         gui_help_keys.show()
         register_events(False)
-        ctx.tags = ["user.help_open"]
+        ctx.tags = ["user.help_open", "user.help_keys_showing"]
 
     def help_list(ab: str):
         """Provides the symbol dictionary"""
