@@ -1000,6 +1000,20 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
     )
 
+def _render_key_example(ui, ui_wrapper, key_example, modifier_example=None, requires_modifier=True, spoken_form_prefix=""):
+    if not key_example or (requires_modifier and not modifier_example):
+        return 
+    examples = [example for example in (modifier_example, key_example) if example]
+    spoken_forms = [example[0] for example in examples]
+    keys = [example[1] for example in examples]
+    spoken_form = " ".join(spoken_forms)
+    if spoken_form_prefix:
+        spoken_form = f"{spoken_form_prefix} {spoken_form}"
+    keystroke = "-".join(keys)
+    text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
+    ui.label(text)
+        
+
 def _get_example_from_list(source_list, preferred_value=""):
     if preferred_value:
         for key, value in source_list:
@@ -1047,22 +1061,14 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
             ui_wrapper.label_padded_with_spacing("You press keys by saying their spoken forms", spacing_factor)
             ui.label("Examples:")
             async with ui.indent("simple_examples"):
-                if letter_example:
-                    letter_label = _format_key_example_text(ui_wrapper, *letter_example)
-                    ui.label(letter_label)
-                if special_example:
-                    special_label = _format_key_example_text(ui_wrapper, *special_example)
-                    ui.label(special_label)
+                _render_key_example(ui, ui_wrapper, letter_example, requires_modifier=False)
+                _render_key_example(ui, ui_wrapper, special_example, requires_modifier=False)
 
             ui_wrapper.label_padded_with_spacing("You do a keystroke by saying the names of modifier keys and then a non-modifier key", spacing_factor)
             ui.label("Examples:")
             async with ui.indent("keystroke_examples"):
-                if letter_example and modifier_example:
-                    keystroke_label = _format_key_example_text(ui_wrapper, f"{modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
-                    ui.label(keystroke_label)
-                if special_example and modifier_example:
-                    special_keystroke_label = _format_key_example_text(ui_wrapper, f"{modifier_example[0]} {special_example[0]}", f"{modifier_example[1]}-{special_example[1]}")
-                    ui.label(special_keystroke_label)
+                _render_key_example(ui, ui_wrapper, letter_example, modifier_example)
+                _render_key_example(ui, ui_wrapper, special_example, modifier_example)
             text_size = ui_wrapper.get_text_size()
             big_star = create_bold_text("*").size(text_size*1.3)
             star_explanation = " Key groups with a * must be used in a keystroke or proceeded by the word \"press\""
@@ -1072,24 +1078,16 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
             ui_wrapper.label_padded_with_spacing(star_text, spacing_factor)
             ui.label("Examples:")
             async with ui.indent("keystroke_examples"):
-                if modifier_example:
-                    press_label = _format_key_example_text(ui_wrapper, f"press {modifier_example[0]}", modifier_example[1])
-                    ui.label(press_label)
-                if modifier_example and arrow_example:
-                    arrow_keystroke_label = _format_key_example_text(ui_wrapper, f"{modifier_example[0]} {arrow_example[0]}", f"{modifier_example[1]}-{arrow_example[1]}")
-                    ui.label(arrow_keystroke_label)
+                _render_key_example(ui, ui_wrapper, modifier_example, requires_modifier=False, spoken_form_prefix="press")
+                _render_key_example(ui, ui_wrapper, arrow_example, modifier_example)
 
             ui_wrapper.spacing()
             ui.strong("Dictation Mode")
             ui_wrapper.label_padded_with_spacing("You press keys in dictation mode by saying press and then the key stroke", spacing_factor)
             ui.label("Examples:")
             async with ui.indent("dictation_examples"):
-                if letter_example:
-                    letter_press_example = _format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
-                    ui.label(letter_press_example)
-                if letter_example and modifier_example:
-                    keystroke_label = _format_key_example_text(ui_wrapper, f"press {modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
-                    ui.label(keystroke_label)
+                _render_key_example(ui, ui_wrapper, letter_example, requires_modifier=False, spoken_form_prefix="press")
+                _render_key_example(ui, ui_wrapper, letter_example, modifier_example, spoken_form_prefix="press")
             ui_wrapper.separator_padded_with_spacing(spacing_factor)
             ui.strong("See the Wiki for More Information")
             ui_wrapper.spacing(spacing_factor)
