@@ -756,7 +756,12 @@ LIST_VALUE_HEADER = "Value"
 def _get_list_description(name):
     return registry.decls.lists[name].desc
 
-async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None, table=None, minimum_column_sizes=None) -> Table:
+@dataclass
+class TableRenderingResult:
+    table: Table
+    minimum_column_sizes: list[float]
+
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, minimum_width=None, add_page_title=False, max_column_length=None, table=None, minimum_column_sizes=None) -> TableRenderingResult:
     """Renders a Talon list
     title is displayed above the list
     list_name is the name of the list
@@ -804,12 +809,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
     if not table:
         table = Table(column_titles, max_column_length)
         table.add_text_rows(talon_list)
-    if update_global_column_sizes:
-        if minimum_column_sizes:
-            update_minimum_column_sizes(minimum_column_sizes)
-        else:
-            minimum_column_sizes = update_minimum_column_sizes_from_table(table, ui_wrapper)
-    elif not minimum_column_sizes:
+    if not minimum_column_sizes:
         minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
     
     if not minimum_width:
@@ -827,9 +827,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
             minimum_width=minimum_width,
         )
 
-    return table
-
-
+    return TableRenderingResult(table, minimum_column_sizes)
 
 
 @open_gui(y=0, refresh_period="500ms")
@@ -846,14 +844,15 @@ async def gui_list_help(ui, ui_wrapper):
     column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
 
-    table = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, update_global_column_sizes=True)
+    table_rendering_result = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size)
+    update_minimum_column_sizes(table_rendering_result.minimum_column_sizes)
 
     ui_wrapper.spacing()
 
     # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
     async with ui.horizontal_wrapped():
         add_help_close_button(ui_wrapper)
-        if len(table) > page_size:
+        if len(table_rendering_result.table) > page_size:
             add_page_navigation_buttons(ui_wrapper, page_scroller)
 
 
