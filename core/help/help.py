@@ -50,7 +50,7 @@ mod.setting(
 )
 
 ctx = Context()
-key_help_ctx = Context()
+key_help_tag_activation_ctx = Context()
 # context name -> commands
 context_command_map = {}
 
@@ -84,7 +84,6 @@ page_scroller: PageScroller | SimpleScroller | None = None
 # this is being used for the egui migrated guis
 current_gui = None
 minimum_column_sizes = None
-allow_unprefixed_keypress = False
 
 
 def update_minimum_column_sizes(new_sizes: list[float]):
@@ -572,7 +571,6 @@ def reset():
     global current_list_page
     global page_scroller
     global current_gui
-    global allow_unprefixed_keypress
 
     current_context_page = 1
     sorted_display_list = []
@@ -586,7 +584,7 @@ def reset():
     current_list_page = 1
     page_scroller = None
     current_gui = None
-    allow_unprefixed_keypress = False
+    key_help_tag_activation_ctx.tags = []
 
 
 def update_active_contexts_cache(active_contexts):
@@ -1221,14 +1219,13 @@ async def gui_help_keys(ui, ui_wrapper):
 class Actions:
     def help_keys(activate_unprefixed_keypress: bool=False):
         """Show how to press keys"""
-        global current_gui, allow_unprefixed_keypress, page_scroller
+        global current_gui, page_scroller
         hide_all_help_guis()
         reset()
         current_gui = gui_help_keys
         page_scroller = SimpleScroller()
-        allow_unprefixed_keypress = activate_unprefixed_keypress
-        if allow_unprefixed_keypress:
-            key_help_ctx.tags = ["user.unprefixed_key_presses"]
+        if activate_unprefixed_keypress:
+            key_help_tag_activation_ctx.tags = ["user.unprefixed_key_presses"]
         gui_help_keys.show()
         register_events(False)
         ctx.tags = ["user.help_open"]
@@ -1442,14 +1439,17 @@ class Actions:
         refresh_context_command_map()
         register_events(False)
         ctx.tags = []
-        key_help_ctx.tags = []
+
 
     def help_keys_handle_keypress():
         """Hide the key help if unprefixed key pressing is enabled"""
-        global allow_unprefixed_keypress
-        if allow_unprefixed_keypress:
-            allow_unprefixed_keypress = False
-            actions.user.help_hide()
+
+key_help_tag_active_ctx = Context()
+key_help_tag_active_ctx.matches = "tag: user.unprefixed_key_presses"
+@key_help_tag_active_ctx.action_class("user")
+class Actions:
+    def help_keys_handle_keypress():
+        actions.user.help_hide()
 
 
 def commands_updated(_):
