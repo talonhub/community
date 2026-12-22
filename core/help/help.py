@@ -869,7 +869,6 @@ class SubTable:
     scroller_name: str
     title: str
     key_list: list[tuple[str, str]]
-    column_titles: list[str]
     description: str
     table: Table
     desired_width: float
@@ -920,7 +919,6 @@ class SubTableFactory:
             scroller_name,
             title,
             key_list,
-            column_titles,
             description,
             table,
             desired_table_width,
@@ -947,7 +945,7 @@ class MultiTableRenderer:
         scroller_name = subtable.scroller_name
         scroller = self.page_scrollers[scroller_name]
 
-        column_titles = subtable.column_titles
+        column_titles = subtable.table.column_titles
         table = subtable.table
         await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length, table=table, minimum_column_sizes=subtable.minimum_column_sizes)
         self.minimum_column_sizes.extend(subtable.minimum_column_sizes)
