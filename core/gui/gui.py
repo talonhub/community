@@ -63,6 +63,7 @@ def compute_table_height(row_size, item_spacing, rows_per_page):
     return (row_size + item_spacing) * rows_per_page + item_spacing
 
 def scroll_scroll_area(scroll_ui: egui.Ui, page_delta):
+    """Scroll the scroll area. page_delta gives the direction and number of pages to scroll in."""
     clip_rect = scroll_ui.clip_rect()
     scroll_ui.scroll_with_delta(
         egui.Vec2(0, page_delta * abs(clip_rect.height()))
@@ -84,19 +85,23 @@ async def let_user_use_page_keys_to_scroll_scroll_area(scroll_ui: egui.Ui):
             scroll_scroll_area(scroll_ui, scrolling_delta)
 
 def does_scroll_area_need_scrollbar(scroll_ui: egui.Ui):
+    """Determines if the area contents are tall enough for the scroll area to need a scrollbar"""
     clip_rect = scroll_ui.clip_rect()
     min_rect = scroll_ui.min_rect()
     return abs(min_rect.height()) > abs(clip_rect.height())
 
-def make_scrollbar_always_visible(style):
+def make_scrollbar_always_visible(style: egui.Style):
+    """Given the style of an egui.OI, make the scroll bar always visible when it is needed"""
     spacing = style.spacing
     spacing.scroll = egui.ScrollStyle.solid()
     style.spacing = spacing
 
-def create_scroll_area(height):
-    return egui.ScrollArea.vertical().max_height(height)
+def create_scroll_area(max_height):
+    """Create a vertical scroll area with the given max height"""
+    return egui.ScrollArea.vertical().max_height(max_height)
 
 class SimpleScroller:
+    """Helps with programmatic scrolling by tracking the page delta to scroll in"""
     __slots__ = ("delta",)
 
     def __init__(self):
@@ -110,7 +115,7 @@ class SimpleScroller:
 
     def consume_delta(self):
         delta = self.delta
-        self.delta = 0
+        self.delta -= delta
         return delta
 
 class PageScroller:
