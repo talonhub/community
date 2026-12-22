@@ -1440,7 +1440,6 @@ class Actions:
         register_events(False)
         ctx.tags = []
 
-
     def help_keys_handle_keypress():
         """Hide the key help if unprefixed key pressing is enabled"""
 
