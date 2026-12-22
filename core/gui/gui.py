@@ -807,7 +807,7 @@ class UIWrapper:
 
         # get the list
         if not talon_list:
-            talon_list = _compute_key_value_pair_list_from_talon_list(list_name)
+            talon_list = compute_key_value_pair_list_from_talon_list(list_name)
 
         # set up the table
         if not table:
@@ -845,7 +845,7 @@ class SubTable:
     desired_width: float
     minimum_column_sizes: list[float]
 
-def _compute_key_value_pair_list_from_talon_list(name):
+def compute_key_value_pair_list_from_talon_list(name):
     return list(actions.user.talon_get_active_registry_list(name).items())
 
 @dataclass
@@ -868,7 +868,7 @@ class SubTableFactory:
             description = _get_list_description(list_name) or ""
         
         if key_list is None:
-            key_list = _compute_key_value_pair_list_from_talon_list(list_name)
+            key_list = compute_key_value_pair_list_from_talon_list(list_name)
         
         if column_titles is None:
             column_titles = self.default_column_titles

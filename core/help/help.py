@@ -14,7 +14,7 @@ from ...core.gui.gui import (
     SimpleScroller,
     Table,
     TextRow,
-    UIWrapper,
+    compute_key_value_pair_list_from_talon_list,
     compute_table_height,
     create_bold_text,
     create_italic_text,
@@ -842,9 +842,6 @@ def _get_example_from_list(source_list, preferred_value=""):
     except IndexError:
         return None
 
-def _compute_key_value_pair_list_from_talon_list(name):
-    return list(actions.user.talon_get_active_registry_list(name).items())
-
 async def _render_command_mode_key_pressing_explanation(ui, ui_wrapper, letter_example, special_example, arrow_example, modifier_example, spacing_factor):
     ui.strong("Command Mode")            
     await render_examples_section(
@@ -978,10 +975,10 @@ async def _render_key_lists(ui, ui_wrapper, height, alphabet, modifiers, special
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     """Render all key lists and explain how to press keys"""
-    alphabet = _compute_key_value_pair_list_from_talon_list("user.letter")
-    modifiers = _compute_key_value_pair_list_from_talon_list("user.modifier_key")
-    special_keys = _compute_key_value_pair_list_from_talon_list("user.special_key")
-    arrow_keys = _compute_key_value_pair_list_from_talon_list("user.arrow_key")
+    alphabet = compute_key_value_pair_list_from_talon_list("user.letter")
+    modifiers = compute_key_value_pair_list_from_talon_list("user.modifier_key")
+    special_keys = compute_key_value_pair_list_from_talon_list("user.special_key")
+    arrow_keys = compute_key_value_pair_list_from_talon_list("user.arrow_key")
 
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
