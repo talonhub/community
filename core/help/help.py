@@ -1048,7 +1048,7 @@ class Actions:
 key_help_tag_active_ctx = Context()
 key_help_tag_active_ctx.matches = "tag: user.unprefixed_key_presses"
 @key_help_tag_active_ctx.action_class("user")
-class Actions:
+class HelpKeysContextActions:
     def help_keys_handle_keypress():
         actions.user.help_hide()
 
