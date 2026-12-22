@@ -83,6 +83,8 @@ current_list_page = 1
 
 # used for programmatic scrolling with egui
 page_scroller: PageScroller | SimpleScroller | None = None
+# used when we render multiple scrollable elements simultaneously
+secondary_scrollers = {}
 # this is being used for the egui migrated guis
 current_gui = None
 minimum_column_sizes = None
@@ -573,6 +575,7 @@ def reset():
     global current_list_page
     global page_scroller
     global current_gui
+    global secondary_scrollers
 
     current_context_page = 1
     sorted_display_list = []
@@ -587,6 +590,7 @@ def reset():
     page_scroller = None
     current_gui = None
     key_help_tag_activation_ctx.tags = []
+    secondary_scrollers = {}
 
 
 def update_active_contexts_cache(active_contexts):
@@ -781,12 +785,6 @@ async def gui_list_help(ui, ui_wrapper):
             add_page_navigation_buttons(ui_wrapper, page_scroller)
 
 
-# provide page scrollers for the key list tables in the help keys window
-# because multiple lists are rendered simultaneously, we need multiple page scrollers
-key_page_scrollers = {}
-for scroller_name in ("arrow", "modifier", "number", "special", "function", 'keypad', "letter", "symbol"):
-    key_page_scrollers[scroller_name] = PageScroller()
-
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
@@ -950,7 +948,7 @@ async def _render_key_lists(ui, ui_wrapper, height, alphabet, modifiers, special
     table_renderer = MultiTableRenderer(
         ui,
         ui_wrapper,
-        key_page_scrollers,
+        secondary_scrollers,
         page_size,
         max_column_length=20,
     )
@@ -1000,9 +998,11 @@ async def gui_help_keys(ui, ui_wrapper):
 class Actions:
     def help_keys(activate_unprefixed_keypress: bool=False):
         """Show how to press keys"""
-        global current_gui, page_scroller
+        global current_gui, page_scroller, secondary_scrollers
         hide_all_help_guis()
         reset()
+        for scroller_name in ("arrow", "modifier", "number", "special", "function", 'keypad', "letter", "symbol"):
+            secondary_scrollers[scroller_name] = PageScroller()
         current_gui = gui_help_keys
         page_scroller = SimpleScroller()
         if activate_unprefixed_keypress:
@@ -1127,7 +1127,7 @@ class Actions:
         """Scroll the key list to the next page"""
         if not gui_help_keys.showing:
             return
-        scroller = key_page_scrollers[name]
+        scroller = secondary_scrollers[name]
         scroller.page_down()
         refresh_gui()
 
@@ -1135,7 +1135,7 @@ class Actions:
         """Scroll the key list to the previous page"""
         if not gui_help_keys.showing:
             return
-        scroller = key_page_scrollers[name]
+        scroller = secondary_scrollers[name]
         scroller.page_up()
         refresh_gui()
 
