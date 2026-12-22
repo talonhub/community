@@ -1000,9 +1000,7 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
     )
 
-def _render_key_example(ui, ui_wrapper, key_example, modifier_example=None, requires_modifier=True, spoken_form_prefix=""):
-    if not key_example or (requires_modifier and not modifier_example):
-        return 
+def _render_key_example(ui, ui_wrapper, key_example, modifier_example=None, spoken_form_prefix=""):
     examples = [example for example in (modifier_example, key_example) if example]
     spoken_forms = [example[0] for example in examples]
     keys = [example[1] for example in examples]
@@ -1012,7 +1010,35 @@ def _render_key_example(ui, ui_wrapper, key_example, modifier_example=None, requ
     keystroke = "-".join(keys)
     text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
     ui.label(text)
-        
+
+
+@dataclass
+class KeyStrokeExample:
+    key_example: tuple[str, str] | None
+    modifier_example: tuple[str, str] | None
+    spoken_form_prefix: str=""
+
+    def render(self, ui, ui_wrapper):
+        if not self.key_example or not self.modifier_example:
+            return 
+        _render_key_example(ui, ui_wrapper, self.key_example, self.modifier_example, spoken_form_prefix=self.spoken_form_prefix)
+
+@dataclass
+class KeyExample:
+    key_example: tuple[str, str]
+    spoken_form_prefix: str=""
+
+    def render(self, ui, ui_wrapper):
+        if not self.key_example:
+            return
+        _render_key_example(ui, ui_wrapper, self.key_example, spoken_form_prefix=self.spoken_form_prefix)
+
+async def render_examples_section(ui, ui_wrapper, title, hash, examples, spacing_factor):
+    ui_wrapper.label_padded_with_spacing(title, spacing_factor)
+    ui.label("Examples:")
+    async with ui.indent(hash):
+        for example in examples:
+            example.render(ui, ui_wrapper)
 
 def _get_example_from_list(source_list, preferred_value=""):
     if preferred_value:
@@ -1057,37 +1083,47 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
             ui_wrapper.title("How to Press Keys")
             ui_wrapper.spacing()
-            ui.strong("Command Mode")
-            ui_wrapper.label_padded_with_spacing("You press keys by saying their spoken forms", spacing_factor)
-            ui.label("Examples:")
-            async with ui.indent("simple_examples"):
-                _render_key_example(ui, ui_wrapper, letter_example, requires_modifier=False)
-                _render_key_example(ui, ui_wrapper, special_example, requires_modifier=False)
-
-            ui_wrapper.label_padded_with_spacing("You do a keystroke by saying the names of modifier keys and then a non-modifier key", spacing_factor)
-            ui.label("Examples:")
-            async with ui.indent("keystroke_examples"):
-                _render_key_example(ui, ui_wrapper, letter_example, modifier_example)
-                _render_key_example(ui, ui_wrapper, special_example, modifier_example)
+            ui.strong("Command Mode")            
+            await render_examples_section(
+                ui,
+                ui_wrapper,
+                "You press keys by saying their spoken forms",
+                "simple_examples",
+                (KeyExample(letter_example), KeyExample(special_example)),
+                spacing_factor
+            )
+            await render_examples_section(
+                ui,
+                ui_wrapper,
+                "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
+                "keystroke_examples",
+                (KeyStrokeExample(letter_example, modifier_example), KeyStrokeExample(special_example, modifier_example)),
+                spacing_factor
+            )
             text_size = ui_wrapper.get_text_size()
             big_star = create_bold_text("*").size(text_size*1.3)
             star_explanation = " Key groups with a * must be used in a keystroke or proceeded by the word \"press\""
             star_text = ui_wrapper.concatenate_formatted_text(
                 (big_star, star_explanation)
             )
-            ui_wrapper.label_padded_with_spacing(star_text, spacing_factor)
-            ui.label("Examples:")
-            async with ui.indent("keystroke_examples"):
-                _render_key_example(ui, ui_wrapper, modifier_example, requires_modifier=False, spoken_form_prefix="press")
-                _render_key_example(ui, ui_wrapper, arrow_example, modifier_example)
-
+            await render_examples_section(
+                ui,
+                ui_wrapper,
+                star_text,
+                "keystroke_only_examples",
+                (KeyExample(modifier_example, spoken_form_prefix="press"), KeyStrokeExample(arrow_example, modifier_example)),
+                spacing_factor
+            )
             ui_wrapper.spacing()
             ui.strong("Dictation Mode")
-            ui_wrapper.label_padded_with_spacing("You press keys in dictation mode by saying press and then the key stroke", spacing_factor)
-            ui.label("Examples:")
-            async with ui.indent("dictation_examples"):
-                _render_key_example(ui, ui_wrapper, letter_example, requires_modifier=False, spoken_form_prefix="press")
-                _render_key_example(ui, ui_wrapper, letter_example, modifier_example, spoken_form_prefix="press")
+            await render_examples_section(
+                ui,
+                ui_wrapper,
+                "You press keys in dictation mode by saying press and then the key stroke",
+                "dictation_examples",
+                (KeyExample(letter_example, spoken_form_prefix="press"), KeyStrokeExample(letter_example, modifier_example, spoken_form_prefix="press")),
+                spacing_factor
+            )
             ui_wrapper.separator_padded_with_spacing(spacing_factor)
             ui.strong("See the Wiki for More Information")
             ui_wrapper.spacing(spacing_factor)
