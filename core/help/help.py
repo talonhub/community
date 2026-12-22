@@ -942,6 +942,9 @@ class MultiTableRenderer:
     max_column_length: int | None=None
     minimum_column_sizes: list[float] = field(default_factory=list, init=False)
 
+    HEADER_SIZE = 5
+    BUTTON_SIZE = 1
+
     async def _render_list(self, subtable: SubTable, page_size: int, minimum_width):
         scroller_name = subtable.scroller_name
         scroller = self.page_scrollers[scroller_name]
@@ -961,11 +964,9 @@ class MultiTableRenderer:
                 if self.ui_wrapper.command_button(f"{scroller_name} previous"):
                     scroller.page_up()
 
-    async def render_column(self, subtables: list[SubTable], minimum_width):
-        header_size = 5
-        button_size = 1
-        max_permitted_number_of_rows = self.max_page_size + header_size + button_size
-        row_overhead_per_table = header_size + button_size
+    def _compute_subtable_page_sizes(self, subtables: list[SubTable]):
+        max_permitted_number_of_rows = self.max_page_size + self.HEADER_SIZE + self.BUTTON_SIZE
+        row_overhead_per_table = self.HEADER_SIZE + self.BUTTON_SIZE
         average_page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) - row_overhead_per_table
         # if room for everything, then no need to limit the page size
         is_room_for_everything = max_permitted_number_of_rows - sum(len(t.key_list) for t in subtables) - len(subtables)*row_overhead_per_table >= 0
@@ -973,9 +974,16 @@ class MultiTableRenderer:
             max(0, average_page_size - len(t.key_list))
             for t in subtables
         )
+        return average_page_size, is_room_for_everything, surplus_room_available
+
+    def _compute_width(self, subtables, minimum_width):
+        max_button_width = max(self.ui_wrapper.compute_text_width(f"{t.scroller_name}") for t in subtables)*2 + self.ui_wrapper.compute_text_width(" nextprevious") + self.ui.style().spacing.item_spacing.x*2
+        return max(minimum_width, max_button_width)
+
+    async def render_column(self, subtables: list[SubTable], minimum_width):
+        average_page_size, is_room_for_everything, surplus_room_available = self._compute_subtable_page_sizes(subtables)
         if not is_room_for_everything:
-            max_button_size = max(self.ui_wrapper.compute_text_width(f"{t.scroller_name}") for t in subtables)*2 + self.ui_wrapper.compute_text_width(" nextprevious") + self.ui.style().spacing.item_spacing.x*2
-            minimum_width = max(minimum_width, max_button_size)
+            minimum_width = self._compute_width(subtables, minimum_width)
 
         async with self.ui.vertical():
             for i, table in enumerate(subtables):
