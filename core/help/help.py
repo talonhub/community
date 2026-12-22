@@ -754,11 +754,6 @@ MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
 LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
 
-@dataclass
-class TableRenderingResult:
-    table: Table
-    minimum_column_sizes: list[float]
-
 def _get_list_description(name):
     return registry.decls.lists[name].desc
 
