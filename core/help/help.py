@@ -978,7 +978,7 @@ class MultiTableRenderer:
             for t in subtables
         )
         if not is_room_for_everything:
-            max_button_size = max(self.ui_wrapper.compute_text_width(f"{t.scroller_name}") for t in subtables)*2 + self.ui_wrapper.compute_text_width(" nextprevious") + self.ui.style().spacing.item_spacing.x*2 #+ self.ui_wrapper.get_scrollbar_width()
+            max_button_size = max(self.ui_wrapper.compute_text_width(f"{t.scroller_name}") for t in subtables)*2 + self.ui_wrapper.compute_text_width(" nextprevious") + self.ui.style().spacing.item_spacing.x*2
             minimum_width = max(minimum_width, max_button_size)
 
         async with self.ui.vertical():
