@@ -97,7 +97,16 @@ def _get_example_from_list(talon_list, preferred_value=""):
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
 
-    __slots__ = ('_modifier_example', '_special_example', 'needed_scrollbar', '_arrow_example', '_ui', '_ui_wrapper', '_letter_example')
+    __slots__ = (
+        "_modifier_example",
+        "_special_example",
+        "needed_scrollbar",
+        "_arrow_example",
+        "_ui",
+        "_ui_wrapper",
+        "_letter_example",
+    )
+
     def __init__(
         self, ui: egui.Ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
     ):
