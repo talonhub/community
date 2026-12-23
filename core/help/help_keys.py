@@ -45,7 +45,7 @@ class KeyExample:
     def render(self, ui, ui_wrapper):
         """Render an example of what to say to press a key"""
         if not self.has_required_information():
-            return
+            raise ValueError("Tried to render key example with missing information")
         if self.modifier_example:
             examples = (self.modifier_example, self.key_example)
         else:
@@ -85,6 +85,17 @@ class KeyPressingExplanationRenderer:
         self.special_example = _get_example_from_list(special_keys, "escape")
         self.arrow_example = _get_example_from_list(arrow_keys)
 
+    async def render_examples_section(self, title, hash, examples):
+        self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
+        if not any(e.has_required_information() for e in examples):
+            return 
+        self.ui.label("Examples:")
+        async with self.ui.indent(hash):
+            for example in examples:
+                if not example.has_required_information():
+                    continue
+                example.render(self.ui, self.ui_wrapper)
+
     async def _render_command_mode_key_pressing_explanation(self):
         self.ui.strong("Command Mode")
         await self.render_examples_section(
@@ -117,13 +128,6 @@ class KeyPressingExplanationRenderer:
                 KeyExample(self.arrow_example, self.modifier_example),
             ),
         )
-
-    async def render_examples_section(self, title, hash, examples):
-        self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
-        self.ui.label("Examples:")
-        async with self.ui.indent(hash):
-            for example in examples:
-                example.render(self.ui, self.ui_wrapper)
 
     async def _render_dictation_mode_key_pressing_explanation(self):
         self.ui.strong("Dictation Mode")
