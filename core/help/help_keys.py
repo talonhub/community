@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from talon import actions, settings
+import egui
 
 from ...core.gui.gui import (
     MultiTableRenderer,
@@ -68,17 +69,8 @@ class SingleKeyExample:
         )
 
 
-async def render_examples_section(
-    ui, ui_wrapper, title, hash, examples, spacing_factor
-):
-    ui_wrapper.label_padded_with_spacing(title, spacing_factor)
-    ui.label("Examples:")
-    async with ui.indent(hash):
-        for example in examples:
-            example.render(ui, ui_wrapper)
-
-
 def _get_example_from_list(source_list, preferred_value=""):
+    """Get an example from the list. Get the tuple with the preferred value if possible."""
     if preferred_value:
         for key, value in source_list:
             if preferred_value == value:
@@ -89,122 +81,97 @@ def _get_example_from_list(source_list, preferred_value=""):
         return None
 
 
-async def _render_command_mode_key_pressing_explanation(
-    ui,
-    ui_wrapper,
-    letter_example,
-    special_example,
-    arrow_example,
-    modifier_example,
-    spacing_factor,
-):
-    ui.strong("Command Mode")
-    await render_examples_section(
-        ui,
-        ui_wrapper,
-        "You press keys by saying their spoken forms",
-        "simple_examples",
-        (SingleKeyExample(letter_example), SingleKeyExample(special_example)),
-        spacing_factor,
-    )
-    await render_examples_section(
-        ui,
-        ui_wrapper,
-        "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
-        "keystroke_examples",
-        (
-            KeyStrokeExample(letter_example, modifier_example),
-            KeyStrokeExample(special_example, modifier_example),
-        ),
-        spacing_factor,
-    )
-    text_size = ui_wrapper.get_text_size()
-    big_star = create_bold_text("*").size(text_size * 1.3)
-    star_explanation = ' Key groups with a * must be used in a keystroke or proceeded by the word "press"'
-    star_text = ui_wrapper.concatenate_formatted_text((big_star, star_explanation))
-    await render_examples_section(
-        ui,
-        ui_wrapper,
-        star_text,
-        "keystroke_only_examples",
-        (
-            SingleKeyExample(modifier_example, spoken_form_prefix="press"),
-            KeyStrokeExample(arrow_example, modifier_example),
-        ),
-        spacing_factor,
-    )
+class KeyPressingExplanationRenderer:
+    SPACING_FACTOR = 0.5
+    def __init__(self, ui: egui.Ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
+        self.ui = ui
+        self.ui_wrapper = ui_wrapper
+        self.letter_example = _get_example_from_list(alphabet)
+        self.modifier_example = _get_example_from_list(modifiers, "ctrl")
+        self.special_example = _get_example_from_list(special_keys, "escape")
+        self.arrow_example = _get_example_from_list(arrow_keys)
 
-
-async def _render_dictation_mode_key_pressing_explanation(
-    ui, ui_wrapper, letter_example, modifier_example, spacing_factor
-):
-    ui.strong("Dictation Mode")
-    await render_examples_section(
-        ui,
-        ui_wrapper,
-        "You press keys in dictation mode by saying press and then the key stroke",
-        "dictation_examples",
-        (
-            SingleKeyExample(letter_example, spoken_form_prefix="press"),
-            KeyStrokeExample(
-                letter_example, modifier_example, spoken_form_prefix="press"
+    async def _render_command_mode_key_pressing_explanation(self):
+        self.ui.strong("Command Mode")
+        await self.render_examples_section(
+            "You press keys by saying their spoken forms",
+            "simple_examples",
+            (SingleKeyExample(self.letter_example), SingleKeyExample(self.special_example)),
+        )
+        await self.render_examples_section(
+            "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
+            "keystroke_examples",
+            (
+                KeyStrokeExample(self.letter_example, self.modifier_example),
+                KeyStrokeExample(self.special_example, self.modifier_example),
             ),
-        ),
-        spacing_factor,
-    )
-
-
-def _render_key_pressing_wiki_key_page_section(ui, ui_wrapper, spacing_factor):
-    ui.strong("See the Wiki for More Information")
-    ui_wrapper.spacing(spacing_factor)
-    if ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
-        actions.user.open_url(
-            "https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys"
+        )
+        text_size = self.ui_wrapper.get_text_size()
+        big_star = create_bold_text("*").size(text_size * 1.3)
+        star_explanation = ' Key groups with a * must be used in a keystroke or proceeded by the word "press"'
+        star_text = self.ui_wrapper.concatenate_formatted_text((big_star, star_explanation))
+        await self.render_examples_section(
+            star_text,
+            "keystroke_only_examples",
+            (
+                SingleKeyExample(self.modifier_example, spoken_form_prefix="press"),
+                KeyStrokeExample(self.arrow_example, self.modifier_example),
+            ),
         )
 
+    async def render_examples_section(self, title, hash, examples):
+        self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
+        self.ui.label("Examples:")
+        async with self.ui.indent(hash):
+            for example in examples:
+                example.render(self.ui, self.ui_wrapper)
 
-def _render_press_command_explanation(ui, ui_wrapper):
-    ui.strong("Press Command")
-    press_command_explanation = ui_wrapper.concatenate_formatted_text(
-        (
-            "In command mode, you can open this window by saying only the word ",
-            create_italic_text("press"),
-            " and then pausing.\nYou can then dictate any key without having to say the word press again, and the next key command closes this window.",
+    async def _render_dictation_mode_key_pressing_explanation(self):
+        self.ui.strong("Dictation Mode")
+        await self.render_examples_section(
+            "You press keys in dictation mode by saying press and then the key stroke",
+            "dictation_examples",
+            (
+                SingleKeyExample(self.letter_example, spoken_form_prefix="press"),
+                KeyStrokeExample(
+                    self.letter_example, self.modifier_example, spoken_form_prefix="press"
+                ),
+            ),
         )
-    )
-    ui.label(press_command_explanation)
 
+    def _render_key_pressing_wiki_key_page_section(self):
+        self.ui.strong("See the Wiki for More Information")
+        self.ui_wrapper.spacing(self.SPACING_FACTOR)
+        if self.ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
+            actions.user.open_url(
+                "https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys"
+            )
 
-async def _render_key_pressing_explanation_sections(
-    ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
-):
-    letter_example = _get_example_from_list(alphabet)
-    modifier_example = _get_example_from_list(modifiers, "ctrl")
-    special_example = _get_example_from_list(special_keys, "escape")
-    arrow_example = _get_example_from_list(arrow_keys)
+    def _render_press_command_explanation(self):
+        self.ui.strong("Press Command")
+        press_command_explanation = self.ui_wrapper.concatenate_formatted_text(
+            (
+                "In command mode, you can open this window by saying only the word ",
+                create_italic_text("press"),
+                " and then pausing.\nYou can then dictate any key without having to say the word press again, and the next key command closes this window.",
+            )
+        )
+        self.ui.label(press_command_explanation)
+    
+    async def _render_key_pressing_explanation_sections(self):
+        self.ui_wrapper.title("How to Press Keys")
+        self.ui_wrapper.spacing()
+        await self._render_command_mode_key_pressing_explanation()
+        self.ui_wrapper.spacing()
+        await self._render_dictation_mode_key_pressing_explanation()
+        self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
+        self._render_key_pressing_wiki_key_page_section()
+        self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
+        self._render_press_command_explanation()
+        self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
 
-    spacing_factor = 0.5
-    ui_wrapper.title("How to Press Keys")
-    ui_wrapper.spacing()
-    await _render_command_mode_key_pressing_explanation(
-        ui,
-        ui_wrapper,
-        letter_example,
-        special_example,
-        arrow_example,
-        modifier_example,
-        spacing_factor,
-    )
-    ui_wrapper.spacing()
-    await _render_dictation_mode_key_pressing_explanation(
-        ui, ui_wrapper, letter_example, modifier_example, spacing_factor
-    )
-    ui_wrapper.separator_padded_with_spacing(spacing_factor)
-    _render_key_pressing_wiki_key_page_section(ui, ui_wrapper, spacing_factor)
-    ui_wrapper.separator_padded_with_spacing(spacing_factor)
-    _render_press_command_explanation(ui, ui_wrapper)
-    ui_wrapper.separator_padded_with_spacing(spacing_factor)
-
+    async def render(self):
+        await self._render_key_pressing_explanation_sections()
 
 async def render_key_pressing_explanation(
     ui, ui_wrapper, page_scroller, alphabet, modifiers, special_keys, arrow_keys
@@ -220,9 +187,8 @@ async def render_key_pressing_explanation(
         async with create_scroll_area(maximum_height).show() as scroll_ui:
             scroll_delta = page_scroller.consume_delta()
             scroll_scroll_area(scroll_ui, scroll_delta)
-            await _render_key_pressing_explanation_sections(
-                ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
-            )
+            renderer = KeyPressingExplanationRenderer(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
+            await renderer.render()
             is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
     return is_scrollbar_needed
 
