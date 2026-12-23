@@ -18,7 +18,7 @@ from ...core.gui.gui import (
     create_italic_text,
     open_gui,
 )
-from .help_keys import render_key_lists, render_key_pressing_explanation
+from .help_keys import render_key_lists, KeyPressingExplanationRenderer
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
@@ -814,15 +814,15 @@ async def gui_help_keys(ui, ui_wrapper):
                     explanation_region_width, total_available_height
                 )
                 async with ui.allocate_ui(explanation_region_space), ui.vertical():
-                    is_scrollbar_needed = await render_key_pressing_explanation(
+                    key_pressing_explanation_renderer = KeyPressingExplanationRenderer(
                         ui,
                         ui_wrapper,
-                        page_scroller,
                         alphabet,
                         modifiers,
                         special_keys,
                         arrow_keys,
                     )
+                    is_scrollbar_needed = await key_pressing_explanation_renderer.render(page_scroller)
                     add_help_close_button(ui_wrapper)
                     if is_scrollbar_needed:
                         async with ui.horizontal_wrapped():

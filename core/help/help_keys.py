@@ -48,7 +48,7 @@ class KeyExample:
             return
         examples = [self.key_example]
         if self.modifier_example:
-            examples.append(self.modifier_example)
+            examples.insert(0, self.modifier_example)
         spoken_forms = [example[0] for example in examples]
         keys = [example[1] for example in examples]
         spoken_form = " ".join(spoken_forms)
@@ -170,30 +170,21 @@ class KeyPressingExplanationRenderer:
         self._render_press_command_explanation()
         self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
 
-    async def render(self):
-        await self._render_key_pressing_explanation_sections()
+    async def render(self, page_scroller):
+        row_size = self.ui_wrapper.get_label_row_size()
+        page_size = settings.get("user.help_max_command_lines_per_page")
+        maximum_height = compute_table_height(
+            row_size, self.ui_wrapper.get_item_spacing(), page_size + 5
+        )
 
-
-async def render_key_pressing_explanation(
-    ui, ui_wrapper, page_scroller, alphabet, modifiers, special_keys, arrow_keys
-):
-    row_size = ui_wrapper.get_label_row_size()
-    page_size = settings.get("user.help_max_command_lines_per_page")
-    maximum_height = compute_table_height(
-        row_size, ui_wrapper.get_item_spacing(), page_size + 5
-    )
-
-    async with ui.scope() as scope, scope.style_mut() as style:
-        make_scrollbar_always_visible(style)
-        async with create_scroll_area(maximum_height).show() as scroll_ui:
-            scroll_delta = page_scroller.consume_delta()
-            scroll_scroll_area(scroll_ui, scroll_delta)
-            renderer = KeyPressingExplanationRenderer(
-                ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
-            )
-            await renderer.render()
-            is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
-    return is_scrollbar_needed
+        async with self.ui.scope() as scope, scope.style_mut() as style:
+            make_scrollbar_always_visible(style)
+            async with create_scroll_area(maximum_height).show() as scroll_ui:
+                scroll_delta = page_scroller.consume_delta()
+                scroll_scroll_area(scroll_ui, scroll_delta)
+                await self._render_key_pressing_explanation_sections()
+                is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
+        return is_scrollbar_needed
 
 
 async def render_key_lists(
