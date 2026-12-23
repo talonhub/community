@@ -37,7 +37,10 @@ class KeyExample:
     spoken_form_prefix: str = ""
 
     def has_required_information(self):
-        return self.key_example is not LIST_UNAVAILABLE and self.modifier_example is not LIST_UNAVAILABLE
+        return (
+            self.key_example is not LIST_UNAVAILABLE
+            and self.modifier_example is not LIST_UNAVAILABLE
+        )
 
     def render(self, ui, ui_wrapper):
         """Render an example of what to say to press a key"""
