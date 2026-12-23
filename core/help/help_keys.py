@@ -191,6 +191,7 @@ class KeyPressingExplanationRenderer:
                 is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
         return is_scrollbar_needed
 
+
 @dataclass
 class KeyList:
     list_name: str
@@ -232,24 +233,24 @@ async def render_key_lists(
 
     columns = [
         [
-            KeyList(
-                "user.modifier_key", modifiers, use_asterisk_for_title=True
-            ),
-            KeyList(
-                "user.arrow_key", arrow_keys, use_asterisk_for_title=True
-            ),
+            KeyList("user.modifier_key", modifiers, use_asterisk_for_title=True),
+            KeyList("user.arrow_key", arrow_keys, use_asterisk_for_title=True),
             KeyList("user.number_key", use_asterisk_for_title=True),
         ],
         [
-            KeyList(
-                "user.special_key", special_keys
-            ),
+            KeyList("user.special_key", special_keys),
             KeyList("user.function_key"),
         ],
         [KeyList("user.keypad_key")],
         [KeyList("user.letter", alphabet)],
         [KeyList("user.symbol_key")],
     ]
-    formatted_columns = [[sub_table_factory.create(*key_list.compute_sub_table_properties()) for key_list in column] for column in columns]
-    
+    formatted_columns = [
+        [
+            sub_table_factory.create(*key_list.compute_sub_table_properties())
+            for key_list in column
+        ]
+        for column in columns
+    ]
+
     await table_renderer.render_columns(formatted_columns, height)
