@@ -25,27 +25,26 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
     )
 
-
-# differentiate between None (optional argument not used) and expecting a modifier but not finding one
-LIST_UNAVAILABLE = ...
-
+@dataclass
+class MissingList:
+    name: str
 
 @dataclass
 class KeyExample:
-    key_example: tuple[str, str] | EllipsisType
-    modifier_example: tuple[str, str] | None | EllipsisType = None
+    key_example: tuple[str, str] | MissingList
+    modifier_example: tuple[str, str] | None | MissingList = None
     spoken_form_prefix: str = ""
 
+    def get_missing_list_names(self):
+        return [e.name for e in (self.key_example, self.modifier_example) if isinstance(e, MissingList)]
+
     def has_required_information(self):
-        return (
-            self.key_example is not LIST_UNAVAILABLE
-            and self.modifier_example is not LIST_UNAVAILABLE
-        )
+        return len(self.get_missing_list_names()) == 0
 
     def render(self, ui, ui_wrapper):
         """Render an example of what to say to press a key"""
-        if not self.has_required_information():
-            raise ValueError("Tried to render key example with missing information")
+        if missing_lists := self.get_missing_list_names():
+            raise ValueError(f"Tried to render key example with missing lists: {', '.join(missing_lists)}")
         if self.modifier_example:
             examples = (self.modifier_example, self.key_example)
         else:
@@ -60,8 +59,7 @@ class KeyExample:
         ui.label(text)
 
 
-def _get_example_from_list(source_list, preferred_value=""):
-    """Get an example from the list. Get the tuple with the preferred value if possible."""
+def _get_example_from_list(source_list, list_name, preferred_value=""):
     if preferred_value:
         for key, value in source_list:
             if preferred_value == value:
@@ -69,8 +67,7 @@ def _get_example_from_list(source_list, preferred_value=""):
     try:
         return source_list[0]
     except IndexError:
-        return LIST_UNAVAILABLE
-
+        return MissingList(list_name)
 
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
@@ -80,10 +77,10 @@ class KeyPressingExplanationRenderer:
     ):
         self.ui = ui
         self.ui_wrapper = ui_wrapper
-        self.letter_example = _get_example_from_list(alphabet)
-        self.modifier_example = _get_example_from_list(modifiers, "ctrl")
-        self.special_example = _get_example_from_list(special_keys, "escape")
-        self.arrow_example = _get_example_from_list(arrow_keys)
+        self.letter_example = _get_example_from_list(alphabet, "user.letter")
+        self.modifier_example = _get_example_from_list(modifiers, "user.modifier_key", "ctrl")
+        self.special_example = _get_example_from_list(special_keys, "user.special_key", "escape")
+        self.arrow_example = _get_example_from_list(arrow_keys, "user.arrow_key")
 
     async def render_examples_section(self, title, hash, examples):
         self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
