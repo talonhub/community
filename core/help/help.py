@@ -18,7 +18,7 @@ from ...core.gui.gui import (
     create_italic_text,
     open_gui,
 )
-from .help_keys import render_key_lists, KeyPressingExplanationRenderer
+from .help_keys import KeyPressingExplanationRenderer, render_key_lists
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
@@ -822,7 +822,9 @@ async def gui_help_keys(ui, ui_wrapper):
                         special_keys,
                         arrow_keys,
                     )
-                    is_scrollbar_needed = await key_pressing_explanation_renderer.render(page_scroller)
+                    is_scrollbar_needed = (
+                        await key_pressing_explanation_renderer.render(page_scroller)
+                    )
                     add_help_close_button(ui_wrapper)
                     if is_scrollbar_needed:
                         async with ui.horizontal_wrapped():
