@@ -19,6 +19,7 @@ from ...core.gui.gui import (
 
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
+    """This formats the text for an example of what to say to press a key"""
     return ui_wrapper.concatenate_formatted_text(
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
     )
@@ -27,6 +28,7 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
 def _render_key_example(
     ui, ui_wrapper, key_example, modifier_example=None, spoken_form_prefix=""
 ):
+    """Render an example of what to say to press a key"""
     examples = [example for example in (modifier_example, key_example) if example]
     spoken_forms = [example[0] for example in examples]
     keys = [example[1] for example in examples]
@@ -39,7 +41,7 @@ def _render_key_example(
 
 
 @dataclass
-class KeyStrokeExample:
+class KeyCombinationExample:
     key_example: tuple[str, str] | None
     modifier_example: tuple[str, str] | None
     spoken_form_prefix: str = ""
@@ -108,8 +110,8 @@ class KeyPressingExplanationRenderer:
             "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
             "keystroke_examples",
             (
-                KeyStrokeExample(self.letter_example, self.modifier_example),
-                KeyStrokeExample(self.special_example, self.modifier_example),
+                KeyCombinationExample(self.letter_example, self.modifier_example),
+                KeyCombinationExample(self.special_example, self.modifier_example),
             ),
         )
         text_size = self.ui_wrapper.get_text_size()
@@ -123,7 +125,7 @@ class KeyPressingExplanationRenderer:
             "keystroke_only_examples",
             (
                 SingleKeyExample(self.modifier_example, spoken_form_prefix="press"),
-                KeyStrokeExample(self.arrow_example, self.modifier_example),
+                KeyCombinationExample(self.arrow_example, self.modifier_example),
             ),
         )
 
@@ -141,7 +143,7 @@ class KeyPressingExplanationRenderer:
             "dictation_examples",
             (
                 SingleKeyExample(self.letter_example, spoken_form_prefix="press"),
-                KeyStrokeExample(
+                KeyCombinationExample(
                     self.letter_example,
                     self.modifier_example,
                     spoken_form_prefix="press",
