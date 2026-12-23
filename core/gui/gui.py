@@ -422,16 +422,16 @@ class UIWrapper:
         ui = self._ui(ui)
         return ui.spacing().item_spacing.y
 
-    def vertical_separator(self, y_min=None, y2_max=None, ui=None):
-        """Draws a vertical separator from y_min to y2_max. If both those arguments are None, the separator goes from the top to the bottom using ui.available_height(). This is useful for situations where ui.separator() takes too much height by expanding to the max_rect"""
+    def vertical_separator(self, y_min=None, y_max=None, ui=None):
+        """Draws a vertical separator from y_min to y_max. If both those arguments are None, the separator goes from the top to the bottom using ui.available_height(). This is useful for situations where ui.separator() takes too much height by expanding to the max_rect"""
         ui = self._ui(ui)
         x = ui.next_widget_position().x
         separator_stroke = ui.visuals().widgets.noninteractive.bg_stroke
         if y_min is None:
             y_min = INNER_MARGIN
-        if y2_max is None:
-            y2_max = ui.available_height() + y_min
-        ui.painter().vline(x, y_min, y2_max, separator_stroke)
+        if y_max is None:
+            y_max = ui.available_height() + y_min
+        ui.painter().vline(x, y_min, y_max, separator_stroke)
         ui.add_space(ui.style().spacing.item_spacing.x)
 
     def concatenate_formatted_text(
