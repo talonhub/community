@@ -1023,6 +1023,7 @@ class MultiTableRenderer:
         for i, column in enumerate(columns):
             column_width = max(t.desired_width for t in column)
             await self.render_column(column, column_width)
+            # optionally put separators in between the columns
             if separator_height and i < len(columns) - 1:
                 y1 = self.ui.next_widget_position().y
                 self.ui_wrapper.vertical_separator(y1, y1 + separator_height)
