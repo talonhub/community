@@ -46,9 +46,10 @@ class KeyExample:
         """Render an example of what to say to press a key"""
         if not self.has_required_information():
             return
-        examples = [self.key_example]
         if self.modifier_example:
-            examples.insert(0, self.modifier_example)
+            examples = (self.modifier_example, self.key_example)
+        else:
+            examples = (self.key_example,)
         spoken_forms = [example[0] for example in examples]
         keys = [example[1] for example in examples]
         spoken_form = " ".join(spoken_forms)
