@@ -105,7 +105,7 @@ def create_scroll_area(max_height):
 
 
 class SimpleScroller:
-    """Helps with programmatic scrolling by tracking the page delta to scroll in"""
+    """Helps with programmatic scrolling by tracking the page delta to scroll"""
 
     __slots__ = ("delta",)
 
