@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-from talon import actions, settings
 import egui
+from talon import actions, settings
 
 from ...core.gui.gui import (
     MultiTableRenderer,
@@ -83,7 +83,10 @@ def _get_example_from_list(source_list, preferred_value=""):
 
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
-    def __init__(self, ui: egui.Ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
+
+    def __init__(
+        self, ui: egui.Ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
+    ):
         self.ui = ui
         self.ui_wrapper = ui_wrapper
         self.letter_example = _get_example_from_list(alphabet)
@@ -96,7 +99,10 @@ class KeyPressingExplanationRenderer:
         await self.render_examples_section(
             "You press keys by saying their spoken forms",
             "simple_examples",
-            (SingleKeyExample(self.letter_example), SingleKeyExample(self.special_example)),
+            (
+                SingleKeyExample(self.letter_example),
+                SingleKeyExample(self.special_example),
+            ),
         )
         await self.render_examples_section(
             "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
@@ -109,7 +115,9 @@ class KeyPressingExplanationRenderer:
         text_size = self.ui_wrapper.get_text_size()
         big_star = create_bold_text("*").size(text_size * 1.3)
         star_explanation = ' Key groups with a * must be used in a keystroke or proceeded by the word "press"'
-        star_text = self.ui_wrapper.concatenate_formatted_text((big_star, star_explanation))
+        star_text = self.ui_wrapper.concatenate_formatted_text(
+            (big_star, star_explanation)
+        )
         await self.render_examples_section(
             star_text,
             "keystroke_only_examples",
@@ -134,7 +142,9 @@ class KeyPressingExplanationRenderer:
             (
                 SingleKeyExample(self.letter_example, spoken_form_prefix="press"),
                 KeyStrokeExample(
-                    self.letter_example, self.modifier_example, spoken_form_prefix="press"
+                    self.letter_example,
+                    self.modifier_example,
+                    spoken_form_prefix="press",
                 ),
             ),
         )
@@ -157,7 +167,7 @@ class KeyPressingExplanationRenderer:
             )
         )
         self.ui.label(press_command_explanation)
-    
+
     async def _render_key_pressing_explanation_sections(self):
         self.ui_wrapper.title("How to Press Keys")
         self.ui_wrapper.spacing()
@@ -173,6 +183,7 @@ class KeyPressingExplanationRenderer:
     async def render(self):
         await self._render_key_pressing_explanation_sections()
 
+
 async def render_key_pressing_explanation(
     ui, ui_wrapper, page_scroller, alphabet, modifiers, special_keys, arrow_keys
 ):
@@ -187,7 +198,9 @@ async def render_key_pressing_explanation(
         async with create_scroll_area(maximum_height).show() as scroll_ui:
             scroll_delta = page_scroller.consume_delta()
             scroll_scroll_area(scroll_ui, scroll_delta)
-            renderer = KeyPressingExplanationRenderer(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
+            renderer = KeyPressingExplanationRenderer(
+                ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
+            )
             await renderer.render()
             is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
     return is_scrollbar_needed
