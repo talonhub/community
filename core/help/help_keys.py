@@ -88,7 +88,7 @@ class KeyPressingExplanationRenderer:
     async def render_examples_section(self, title, hash, examples):
         self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
         if not any(e.has_required_information() for e in examples):
-            return 
+            return
         self.ui.label("Examples:")
         async with self.ui.indent(hash):
             for example in examples:
