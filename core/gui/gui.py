@@ -867,7 +867,7 @@ class SubTable:
 
 @dataclass
 class SubTableFactory:
-    default_column_titles: list[str]
+    column_titles: list[str]
     ui: egui.Ui
     ui_wrapper: UIWrapper
     max_column_length: int
@@ -878,28 +878,19 @@ class SubTableFactory:
         scroller_name: str,
         title: str,
         key_list: list[tuple[str, str]] | None = None,
-        column_titles: list[str] | None = None,
-        description: str | None = None,
     ):
-        if description is None:
-            description = _get_list_description(list_name) or ""
 
         if key_list is None:
             key_list = compute_key_value_pair_list_from_talon_list(list_name)
 
-        if column_titles is None:
-            column_titles = self.default_column_titles
-
-        table = Table(
-            column_titles,
-            self.max_column_length,
-        )
+        table = Table(self.column_titles, self.max_column_length)
         table.add_text_rows(key_list)
         column_widths = table.get_max_column_widths(self.ui_wrapper)
 
         desired_table_width = (
             sum(column_widths) + self.ui.style().spacing.item_spacing.x
         )
+        description = _get_list_description(list_name) or ""
         other_widths = [
             self.ui_wrapper.compute_text_width(description),
             self.ui_wrapper.compute_text_width(
