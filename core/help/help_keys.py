@@ -1,7 +1,6 @@
 """Helpers for the help keys window"""
 
 from dataclasses import dataclass
-from types import EllipsisType
 
 import egui
 from talon import actions, settings
@@ -25,9 +24,11 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
     )
 
+
 @dataclass
 class MissingList:
     name: str
+
 
 @dataclass
 class KeyExample:
@@ -36,7 +37,11 @@ class KeyExample:
     spoken_form_prefix: str = ""
 
     def get_missing_list_names(self):
-        return [e.name for e in (self.key_example, self.modifier_example) if isinstance(e, MissingList)]
+        return [
+            e.name
+            for e in (self.key_example, self.modifier_example)
+            if isinstance(e, MissingList)
+        ]
 
     def has_required_information(self):
         return len(self.get_missing_list_names()) == 0
@@ -44,7 +49,9 @@ class KeyExample:
     def render(self, ui, ui_wrapper):
         """Render an example of what to say to press a key"""
         if missing_lists := self.get_missing_list_names():
-            raise ValueError(f"Tried to render key example with missing lists: {', '.join(missing_lists)}")
+            raise ValueError(
+                f"Tried to render key example with missing lists: {', '.join(missing_lists)}"
+            )
         if self.modifier_example:
             examples = (self.modifier_example, self.key_example)
         else:
@@ -69,6 +76,7 @@ def _get_example_from_list(source_list, list_name, preferred_value=""):
     except IndexError:
         return MissingList(list_name)
 
+
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
 
@@ -78,8 +86,12 @@ class KeyPressingExplanationRenderer:
         self.ui = ui
         self.ui_wrapper = ui_wrapper
         self.letter_example = _get_example_from_list(alphabet, "user.letter")
-        self.modifier_example = _get_example_from_list(modifiers, "user.modifier_key", "ctrl")
-        self.special_example = _get_example_from_list(special_keys, "user.special_key", "escape")
+        self.modifier_example = _get_example_from_list(
+            modifiers, "user.modifier_key", "ctrl"
+        )
+        self.special_example = _get_example_from_list(
+            special_keys, "user.special_key", "escape"
+        )
         self.arrow_example = _get_example_from_list(arrow_keys, "user.arrow_key")
 
     async def render_examples_section(self, title, hash, examples):
