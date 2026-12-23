@@ -72,7 +72,8 @@ class KeystrokeExample:
 
 
 class TalonList:
-    __slots__ = ('list_name', 'pairs')
+    __slots__ = ("list_name", "pairs")
+
     def __init__(self, list_name: str):
         self.pairs = compute_key_value_pair_list_from_talon_list(list_name)
         self.list_name = list_name
