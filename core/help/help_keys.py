@@ -56,7 +56,7 @@ class KeyStrokeExample:
 
 
 @dataclass
-class KeyExample:
+class SingleKeyExample:
     key_example: tuple[str, str] | None
     spoken_form_prefix: str = ""
 
@@ -104,7 +104,7 @@ async def _render_command_mode_key_pressing_explanation(
         ui_wrapper,
         "You press keys by saying their spoken forms",
         "simple_examples",
-        (KeyExample(letter_example), KeyExample(special_example)),
+        (SingleKeyExample(letter_example), SingleKeyExample(special_example)),
         spacing_factor,
     )
     await render_examples_section(
@@ -128,7 +128,7 @@ async def _render_command_mode_key_pressing_explanation(
         star_text,
         "keystroke_only_examples",
         (
-            KeyExample(modifier_example, spoken_form_prefix="press"),
+            SingleKeyExample(modifier_example, spoken_form_prefix="press"),
             KeyStrokeExample(arrow_example, modifier_example),
         ),
         spacing_factor,
@@ -145,7 +145,7 @@ async def _render_dictation_mode_key_pressing_explanation(
         "You press keys in dictation mode by saying press and then the key stroke",
         "dictation_examples",
         (
-            KeyExample(letter_example, spoken_form_prefix="press"),
+            SingleKeyExample(letter_example, spoken_form_prefix="press"),
             KeyStrokeExample(
                 letter_example, modifier_example, spoken_form_prefix="press"
             ),
