@@ -57,7 +57,7 @@ class KeyStrokeExample:
 
 @dataclass
 class KeyExample:
-    key_example: tuple[str, str]
+    key_example: tuple[str, str] | None
     spoken_form_prefix: str = ""
 
     def render(self, ui, ui_wrapper):
