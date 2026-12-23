@@ -1012,6 +1012,8 @@ class MultiTableRenderer:
                     )
 
                 await self._render_list(table, page_size, minimum_width)
+                # add spacing if there are no buttons after the table and it is not the last one
+                # this makes the boundaries between tables clearer
                 if i < len(subtables) - 1 and page_size >= len(table.key_list):
                     self.ui_wrapper.spacing()
 
