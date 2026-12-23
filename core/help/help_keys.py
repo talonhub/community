@@ -71,10 +71,9 @@ def _get_example_from_list(source_list, list_name, preferred_value=""):
         for key, value in source_list:
             if preferred_value == value:
                 return key, value
-    try:
+    if source_list:
         return source_list[0]
-    except IndexError:
-        return MissingList(list_name)
+    return MissingList(list_name)
 
 
 class KeyPressingExplanationRenderer:
