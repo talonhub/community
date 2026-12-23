@@ -64,7 +64,7 @@ def compute_table_height(row_size, item_spacing, rows_per_page):
 
 
 def scroll_scroll_area(scroll_ui: egui.Ui, page_delta):
-    """Scroll the scroll area. page_delta gives the direction and number of pages to scroll in."""
+    """Scroll the scroll area. page_delta gives the direction and number of pages to scroll"""
     clip_rect = scroll_ui.clip_rect()
     scroll_ui.scroll_with_delta(egui.Vec2(0, page_delta * abs(clip_rect.height())))
 
