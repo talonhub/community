@@ -387,6 +387,8 @@ class TableRenderingResult:
 def _get_list_description(name):
     return registry.decls.lists[name].desc
 
+def compute_key_value_pair_list_from_talon_list(name):
+    return list(actions.user.talon_get_active_registry_list(name).items())
 
 class UIWrapper:
     """Provides helper methods for rendering widgets on a ui. These methods use the wrapped ui by default, but you can use the ui parameter to provide another one"""
@@ -791,11 +793,10 @@ class UIWrapper:
         scroller is the table page scroller
         column_titles is a list of titles to display in the column headers
         page_size is the number of rows per page
+        max_column_length is the max character length for each column
         talon_list is the Talon list itself. Provide this if already retrieved for consistency
-        update_global_column_sizes decides if this should update the global column sizes
         minimum_width is the amount of width the table should fill
         add_page_title decides if the title should be for the entire page
-        max_column_length is an optional override for the max character length for each column
         table optionally provides the table to render upfront
 
         returns: the constructed table for the list.
@@ -860,10 +861,6 @@ class SubTable:
     table: Table
     desired_width: float
     minimum_column_sizes: list[float]
-
-
-def compute_key_value_pair_list_from_talon_list(name):
-    return list(actions.user.talon_get_active_registry_list(name).items())
 
 
 @dataclass
