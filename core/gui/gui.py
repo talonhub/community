@@ -387,8 +387,10 @@ class TableRenderingResult:
 def _get_list_description(name):
     return registry.decls.lists[name].desc
 
+
 def compute_key_value_pair_list_from_talon_list(name):
     return list(actions.user.talon_get_active_registry_list(name).items())
+
 
 class UIWrapper:
     """Provides helper methods for rendering widgets on a ui. These methods use the wrapped ui by default, but you can use the ui parameter to provide another one"""
