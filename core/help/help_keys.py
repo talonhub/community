@@ -37,20 +37,15 @@ class KeyExample:
     spoken_form_prefix: str = ""
 
     def has_required_information(self):
-        return all(
-            example is not LIST_UNAVAILABLE
-            for example in (self.key_example, self.modifier_example)
-        )
+        return self.key_example is not LIST_UNAVAILABLE and self.modifier_example is not LIST_UNAVAILABLE
 
     def render(self, ui, ui_wrapper):
         """Render an example of what to say to press a key"""
         if not self.has_required_information():
             return
-        examples = [
-            example
-            for example in (self.modifier_example, self.key_example)
-            if isinstance(example, tuple)
-        ]
+        examples = [self.key_example]
+        if self.modifier_example:
+            examples.append(self.modifier_example)
         spoken_forms = [example[0] for example in examples]
         keys = [example[1] for example in examples]
         spoken_form = " ".join(spoken_forms)
