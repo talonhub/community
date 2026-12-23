@@ -26,7 +26,7 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
     )
 
 
-# differentiate between None (optional argument not used) and requiring the modifier
+# differentiate between None (optional argument not used) and expecting a modifier but not finding one
 LIST_UNAVAILABLE = ...
 
 
