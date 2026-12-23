@@ -29,20 +29,28 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
 # differentiate between None (optional argument not used) and requiring the modifier
 LIST_UNAVAILABLE = ...
 
+
 @dataclass
 class KeyExample:
-    key_example: tuple[str, str]| EllipsisType
+    key_example: tuple[str, str] | EllipsisType
     modifier_example: tuple[str, str] | None | EllipsisType = None
     spoken_form_prefix: str = ""
 
     def has_required_information(self):
-        return all(example is not LIST_UNAVAILABLE for example in (self.key_example, self.modifier_example))
+        return all(
+            example is not LIST_UNAVAILABLE
+            for example in (self.key_example, self.modifier_example)
+        )
 
     def render(self, ui, ui_wrapper):
         """Render an example of what to say to press a key"""
         if not self.has_required_information():
             return
-        examples = [example for example in (self.modifier_example, self.key_example) if isinstance(example, tuple)]
+        examples = [
+            example
+            for example in (self.modifier_example, self.key_example)
+            if isinstance(example, tuple)
+        ]
         spoken_forms = [example[0] for example in examples]
         keys = [example[1] for example in examples]
         spoken_form = " ".join(spoken_forms)
