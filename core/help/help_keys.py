@@ -1,7 +1,6 @@
 """Helpers for the help keys window"""
 
 from dataclasses import dataclass
-import itertools
 
 import egui
 from talon import actions, settings
@@ -102,11 +101,11 @@ class KeyPressingExplanationRenderer:
         for e in examples:
             if not e.has_required_information():
                 missing_names.update(e.get_missing_list_names())
-         
+
         if missing_names:
             prefix = "Could not show some examples: could not find list"
             if len(missing_names) > 1:
-                prefix += 's'
+                prefix += "s"
             missing_list_warning_text = f"{prefix} {','.join(missing_names)}"
             await self.ui_wrapper.warning_text(missing_list_warning_text)
 
