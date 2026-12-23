@@ -18,7 +18,7 @@ from ...core.gui.gui import (
     create_italic_text,
     open_gui,
 )
-from .help_keys import KeyPressingExplanationRenderer, render_key_lists
+from .help_keys import KeyPressingExplanationRenderer, render_key_lists, create_talon_lists
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
@@ -800,11 +800,7 @@ async def gui_list_help(ui, ui_wrapper):
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     """Render all key lists and explain how to press keys"""
-    alphabet = compute_key_value_pair_list_from_talon_list("user.letter")
-    modifiers = compute_key_value_pair_list_from_talon_list("user.modifier_key")
-    special_keys = compute_key_value_pair_list_from_talon_list("user.special_key")
-    arrow_keys = compute_key_value_pair_list_from_talon_list("user.arrow_key")
-
+    key_lists = create_talon_lists(("user.letter", "user.modifier_key", "user.special_key", "user.arrow_key"))
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
         explanation_region_width = 172
@@ -817,10 +813,7 @@ async def gui_help_keys(ui, ui_wrapper):
                     key_pressing_explanation_renderer = KeyPressingExplanationRenderer(
                         ui,
                         ui_wrapper,
-                        alphabet,
-                        modifiers,
-                        special_keys,
-                        arrow_keys,
+                        *key_lists
                     )
                     is_scrollbar_needed = (
                         await key_pressing_explanation_renderer.render(page_scroller)
@@ -838,10 +831,7 @@ async def gui_help_keys(ui, ui_wrapper):
                 ui_wrapper,
                 secondary_scrollers,
                 total_available_height,
-                alphabet,
-                modifiers,
-                special_keys,
-                arrow_keys,
+                *key_lists
             )
 
 

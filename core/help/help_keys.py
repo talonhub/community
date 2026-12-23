@@ -15,6 +15,7 @@ from ...core.gui.gui import (
     does_scroll_area_need_scrollbar,
     make_scrollbar_always_visible,
     scroll_scroll_area,
+    compute_key_value_pair_list_from_talon_list,
 )
 
 
@@ -27,11 +28,13 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
 
 @dataclass
 class MissingList:
+    """Used to indicate that a list is missing or has no contents"""
     name: str
 
 
 @dataclass
-class KeyExample:
+class KeystrokeExample:
+    """Represents an example of a keystroke with a key and optional modifier. An individual example key is represented as a (spoken form, key) pair or a MissingList object if the source key list is not available"""
     key_example: tuple[str, str] | MissingList
     modifier_example: tuple[str, str] | None | MissingList = None
     spoken_form_prefix: str = ""
@@ -65,16 +68,23 @@ class KeyExample:
         text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
         ui.label(text)
 
+class TalonList:
+    def __init__(self, list_name: str):
+        self.pairs = compute_key_value_pair_list_from_talon_list(list_name)
+        self.list_name = list_name
 
-def _get_example_from_list(source_list, list_name, preferred_value=""):
+def create_talon_lists(names):
+    return [TalonList(name) for name in names]
+
+def _get_example_from_list(talon_list, preferred_value=""):
+    source_list = talon_list.pairs
     if preferred_value:
         for key, value in source_list:
             if preferred_value == value:
                 return key, value
     if source_list:
         return source_list[0]
-    return MissingList(list_name)
-
+    return MissingList(talon_list.list_name)
 
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
@@ -84,18 +94,16 @@ class KeyPressingExplanationRenderer:
     ):
         self.ui = ui
         self.ui_wrapper = ui_wrapper
-        self.letter_example = _get_example_from_list(alphabet, "user.letter")
+        self.letter_example = _get_example_from_list(alphabet)
         self.modifier_example = _get_example_from_list(
-            modifiers, "user.modifier_key", "ctrl"
+            modifiers, "ctrl"
         )
         self.special_example = _get_example_from_list(
-            special_keys, "user.special_key", "escape"
+            special_keys, "escape"
         )
-        self.arrow_example = _get_example_from_list(arrow_keys, "user.arrow_key")
+        self.arrow_example = _get_example_from_list(arrow_keys)
 
-    async def render_examples_section(self, title, hash, examples):
-        self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
-
+    async def _render_missing_list_names(self, examples):
         missing_names = set()
         for e in examples:
             if not e.has_required_information():
@@ -108,6 +116,9 @@ class KeyPressingExplanationRenderer:
             missing_list_warning_text = f"{prefix} {','.join(missing_names)}"
             await self.ui_wrapper.warning_text(missing_list_warning_text)
 
+    async def _render_examples_section(self, title, hash, examples):
+        self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
+        await self._render_missing_list_names(examples)
         if all(not e.has_required_information() for e in examples):
             return
         self.ui.label("Examples:")
@@ -119,20 +130,20 @@ class KeyPressingExplanationRenderer:
 
     async def _render_command_mode_key_pressing_explanation(self):
         self.ui.strong("Command Mode")
-        await self.render_examples_section(
+        await self._render_examples_section(
             "You press keys by saying their spoken forms",
             "simple_examples",
             (
-                KeyExample(self.letter_example),
-                KeyExample(self.special_example),
+                KeystrokeExample(self.letter_example),
+                KeystrokeExample(self.special_example),
             ),
         )
-        await self.render_examples_section(
+        await self._render_examples_section(
             "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
             "keystroke_examples",
             (
-                KeyExample(self.letter_example, self.modifier_example),
-                KeyExample(self.special_example, self.modifier_example),
+                KeystrokeExample(self.letter_example, self.modifier_example),
+                KeystrokeExample(self.special_example, self.modifier_example),
             ),
         )
         text_size = self.ui_wrapper.get_text_size()
@@ -141,23 +152,23 @@ class KeyPressingExplanationRenderer:
         star_text = self.ui_wrapper.concatenate_formatted_text(
             (big_star, star_explanation)
         )
-        await self.render_examples_section(
+        await self._render_examples_section(
             star_text,
             "keystroke_only_examples",
             (
-                KeyExample(self.modifier_example, spoken_form_prefix="press"),
-                KeyExample(self.arrow_example, self.modifier_example),
+                KeystrokeExample(self.modifier_example, spoken_form_prefix="press"),
+                KeystrokeExample(self.arrow_example, self.modifier_example),
             ),
         )
 
     async def _render_dictation_mode_key_pressing_explanation(self):
         self.ui.strong("Dictation Mode")
-        await self.render_examples_section(
+        await self._render_examples_section(
             "You press keys in dictation mode by saying press and then the key stroke",
             "dictation_examples",
             (
-                KeyExample(self.letter_example, spoken_form_prefix="press"),
-                KeyExample(
+                KeystrokeExample(self.letter_example, spoken_form_prefix="press"),
+                KeystrokeExample(
                     self.letter_example,
                     self.modifier_example,
                     spoken_form_prefix="press",
@@ -225,6 +236,8 @@ class KeyList:
         title = f"{base_name.capitalize()} Keys{title_postfix}"
         return (self.list_name, base_name, title, self.pairs)
 
+def create_key_list_from_talon_list(talon_list, use_asterisk_for_title=False):
+    return KeyList(talon_list.list_name, talon_list.pairs, use_asterisk_for_title=use_asterisk_for_title)
 
 async def render_key_lists(
     ui,
@@ -254,16 +267,16 @@ async def render_key_lists(
 
     columns = [
         [
-            KeyList("user.modifier_key", modifiers, use_asterisk_for_title=True),
-            KeyList("user.arrow_key", arrow_keys, use_asterisk_for_title=True),
+            create_key_list_from_talon_list(modifiers, use_asterisk_for_title=True),
+            create_key_list_from_talon_list(arrow_keys, use_asterisk_for_title=True),
             KeyList("user.number_key", use_asterisk_for_title=True),
         ],
         [
-            KeyList("user.special_key", special_keys),
+            create_key_list_from_talon_list(special_keys),
             KeyList("user.function_key"),
         ],
         [KeyList("user.keypad_key")],
-        [KeyList("user.letter", alphabet)],
+        [create_key_list_from_talon_list(alphabet)],
         [KeyList("user.symbol_key")],
     ]
     formatted_columns = [
