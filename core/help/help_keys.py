@@ -97,15 +97,17 @@ def _get_example_from_list(talon_list, preferred_value=""):
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
 
+    __slots__ = ('_modifier_example', '_special_example', 'needed_scrollbar', '_arrow_example', '_ui', '_ui_wrapper', '_letter_example')
     def __init__(
         self, ui: egui.Ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys
     ):
-        self.ui = ui
-        self.ui_wrapper = ui_wrapper
-        self.letter_example = _get_example_from_list(alphabet)
-        self.modifier_example = _get_example_from_list(modifiers, "ctrl")
-        self.special_example = _get_example_from_list(special_keys, "escape")
-        self.arrow_example = _get_example_from_list(arrow_keys)
+        self._ui = ui
+        self._ui_wrapper = ui_wrapper
+        self._letter_example = _get_example_from_list(alphabet)
+        self._modifier_example = _get_example_from_list(modifiers, "ctrl")
+        self._special_example = _get_example_from_list(special_keys, "escape")
+        self._arrow_example = _get_example_from_list(arrow_keys)
+        self.needed_scrollbar = False
 
     async def _render_missing_list_names(self, examples):
         missing_names = set()
@@ -118,114 +120,113 @@ class KeyPressingExplanationRenderer:
             if len(missing_names) > 1:
                 prefix += "s"
             missing_list_warning_text = f"{prefix} {','.join(missing_names)}"
-            await self.ui_wrapper.warning_text(missing_list_warning_text)
+            await self._ui_wrapper.warning_text(missing_list_warning_text)
 
     async def _render_examples_section(self, title, hash, examples):
-        self.ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
+        self._ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
         await self._render_missing_list_names(examples)
         if all(not e.has_required_information() for e in examples):
             return
-        self.ui.label("Examples:")
-        async with self.ui.indent(hash):
+        self._ui.label("Examples:")
+        async with self._ui.indent(hash):
             for example in examples:
                 if not example.has_required_information():
                     continue
-                example.render(self.ui, self.ui_wrapper)
+                example.render(self._ui, self._ui_wrapper)
 
     async def _render_command_mode_key_pressing_explanation(self):
-        self.ui.strong("Command Mode")
+        self._ui.strong("Command Mode")
         await self._render_examples_section(
             "You press keys by saying their spoken forms",
             "simple_examples",
             (
-                KeystrokeExample(self.letter_example),
-                KeystrokeExample(self.special_example),
+                KeystrokeExample(self._letter_example),
+                KeystrokeExample(self._special_example),
             ),
         )
         await self._render_examples_section(
             "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
             "keystroke_examples",
             (
-                KeystrokeExample(self.letter_example, self.modifier_example),
-                KeystrokeExample(self.special_example, self.modifier_example),
+                KeystrokeExample(self._letter_example, self._modifier_example),
+                KeystrokeExample(self._special_example, self._modifier_example),
             ),
         )
-        text_size = self.ui_wrapper.get_text_size()
+        text_size = self._ui_wrapper.get_text_size()
         big_star = create_bold_text("*").size(text_size * 1.3)
         star_explanation = ' Key groups with a * must be used in a keystroke or proceeded by the word "press"'
-        star_text = self.ui_wrapper.concatenate_formatted_text(
+        star_text = self._ui_wrapper.concatenate_formatted_text(
             (big_star, star_explanation)
         )
         await self._render_examples_section(
             star_text,
             "keystroke_only_examples",
             (
-                KeystrokeExample(self.modifier_example, spoken_form_prefix="press"),
-                KeystrokeExample(self.arrow_example, self.modifier_example),
+                KeystrokeExample(self._modifier_example, spoken_form_prefix="press"),
+                KeystrokeExample(self._arrow_example, self._modifier_example),
             ),
         )
 
     async def _render_dictation_mode_key_pressing_explanation(self):
-        self.ui.strong("Dictation Mode")
+        self._ui.strong("Dictation Mode")
         await self._render_examples_section(
             "You press keys in dictation mode by saying press and then the key stroke",
             "dictation_examples",
             (
-                KeystrokeExample(self.letter_example, spoken_form_prefix="press"),
+                KeystrokeExample(self._letter_example, spoken_form_prefix="press"),
                 KeystrokeExample(
-                    self.letter_example,
-                    self.modifier_example,
+                    self._letter_example,
+                    self._modifier_example,
                     spoken_form_prefix="press",
                 ),
             ),
         )
 
     def _render_key_pressing_wiki_key_page_section(self):
-        self.ui.strong("See the Wiki for More Information")
-        self.ui_wrapper.spacing(self.SPACING_FACTOR)
-        if self.ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
+        self._ui.strong("See the Wiki for More Information")
+        self._ui_wrapper.spacing(self.SPACING_FACTOR)
+        if self._ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
             actions.user.open_url(
                 "https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys"
             )
 
     def _render_press_command_explanation(self):
-        self.ui.strong("Press Command")
-        press_command_explanation = self.ui_wrapper.concatenate_formatted_text(
+        self._ui.strong("Press Command")
+        press_command_explanation = self._ui_wrapper.concatenate_formatted_text(
             (
                 "In command mode, you can open this window by saying only the word ",
                 create_italic_text("press"),
                 " and then pausing.\nYou can then dictate any key without having to say the word press again, and the next key command closes this window.",
             )
         )
-        self.ui.label(press_command_explanation)
+        self._ui.label(press_command_explanation)
 
     async def _render_key_pressing_explanation_sections(self):
-        self.ui_wrapper.title("How to Press Keys")
-        self.ui_wrapper.spacing()
+        self._ui_wrapper.title("How to Press Keys")
+        self._ui_wrapper.spacing()
         await self._render_command_mode_key_pressing_explanation()
-        self.ui_wrapper.spacing()
+        self._ui_wrapper.spacing()
         await self._render_dictation_mode_key_pressing_explanation()
-        self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
+        self._ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
         self._render_key_pressing_wiki_key_page_section()
-        self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
+        self._ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
         self._render_press_command_explanation()
-        self.ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
+        self._ui_wrapper.separator_padded_with_spacing(self.SPACING_FACTOR)
 
     async def render(self, page_scroller):
-        row_size = self.ui_wrapper.get_label_row_size()
+        row_size = self._ui_wrapper.get_label_row_size()
         page_size = settings.get("user.help_max_command_lines_per_page")
         maximum_height = compute_table_height(
-            row_size, self.ui_wrapper.get_item_spacing(), page_size + 5
+            row_size, self._ui_wrapper.get_item_spacing(), page_size + 5
         )
 
-        async with self.ui.scope() as scope, scope.style_mut() as style:
+        async with self._ui.scope() as scope, scope.style_mut() as style:
             make_scrollbar_always_visible(style)
             async with create_scroll_area(maximum_height).show() as scroll_ui:
                 scroll_delta = page_scroller.consume_delta()
                 scroll_scroll_area(scroll_ui, scroll_delta)
                 await self._render_key_pressing_explanation_sections()
-                is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
-        return is_scrollbar_needed
+                self.needed_scrollbar = does_scroll_area_need_scrollbar(scroll_ui)
 
 
 @dataclass

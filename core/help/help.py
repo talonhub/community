@@ -818,11 +818,9 @@ async def gui_help_keys(ui, ui_wrapper):
                     key_pressing_explanation_renderer = KeyPressingExplanationRenderer(
                         ui, ui_wrapper, *key_lists
                     )
-                    is_scrollbar_needed = (
-                        await key_pressing_explanation_renderer.render(page_scroller)
-                    )
+                    await key_pressing_explanation_renderer.render(page_scroller)
                     add_help_close_button(ui_wrapper)
-                    if is_scrollbar_needed:
+                    if key_pressing_explanation_renderer.needed_scrollbar:
                         async with ui.horizontal_wrapped():
                             add_page_navigation_buttons(ui_wrapper, page_scroller)
                     # if state was reset, assume we are closing. This prevents exceptions when clicking the close button
