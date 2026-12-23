@@ -1,6 +1,7 @@
 """Helpers for the help keys window"""
 
 from dataclasses import dataclass
+from types import EllipsisType
 
 import egui
 from talon import actions, settings
@@ -25,50 +26,31 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
     )
 
 
-def _render_key_example(
-    ui, ui_wrapper, key_example, modifier_example=None, spoken_form_prefix=""
-):
-    """Render an example of what to say to press a key"""
-    examples = [example for example in (modifier_example, key_example) if example]
-    spoken_forms = [example[0] for example in examples]
-    keys = [example[1] for example in examples]
-    spoken_form = " ".join(spoken_forms)
-    if spoken_form_prefix:
-        spoken_form = f"{spoken_form_prefix} {spoken_form}"
-    keystroke = "-".join(keys)
-    text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
-    ui.label(text)
-
+# differentiate between None (optional argument not used) and requiring the modifier
+LIST_UNAVAILABLE = ...
 
 @dataclass
-class KeyCombinationExample:
-    key_example: tuple[str, str] | None
-    modifier_example: tuple[str, str] | None
+class KeyExample:
+    key_example: tuple[str, str]| EllipsisType
+    modifier_example: tuple[str, str] | None | EllipsisType = None
     spoken_form_prefix: str = ""
 
-    def render(self, ui, ui_wrapper):
-        if not self.key_example or not self.modifier_example:
-            return
-        _render_key_example(
-            ui,
-            ui_wrapper,
-            self.key_example,
-            self.modifier_example,
-            spoken_form_prefix=self.spoken_form_prefix,
-        )
-
-
-@dataclass
-class SingleKeyExample:
-    key_example: tuple[str, str] | None
-    spoken_form_prefix: str = ""
+    def has_required_information(self):
+        return all(example is not LIST_UNAVAILABLE for example in (self.key_example, self.modifier_example))
 
     def render(self, ui, ui_wrapper):
-        if not self.key_example:
+        """Render an example of what to say to press a key"""
+        if not self.has_required_information():
             return
-        _render_key_example(
-            ui, ui_wrapper, self.key_example, spoken_form_prefix=self.spoken_form_prefix
-        )
+        examples = [example for example in (self.modifier_example, self.key_example) if isinstance(example, tuple)]
+        spoken_forms = [example[0] for example in examples]
+        keys = [example[1] for example in examples]
+        spoken_form = " ".join(spoken_forms)
+        if self.spoken_form_prefix:
+            spoken_form = f"{self.spoken_form_prefix} {spoken_form}"
+        keystroke = "-".join(keys)
+        text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
+        ui.label(text)
 
 
 def _get_example_from_list(source_list, preferred_value=""):
@@ -80,7 +62,7 @@ def _get_example_from_list(source_list, preferred_value=""):
     try:
         return source_list[0]
     except IndexError:
-        return None
+        return LIST_UNAVAILABLE
 
 
 class KeyPressingExplanationRenderer:
@@ -102,16 +84,16 @@ class KeyPressingExplanationRenderer:
             "You press keys by saying their spoken forms",
             "simple_examples",
             (
-                SingleKeyExample(self.letter_example),
-                SingleKeyExample(self.special_example),
+                KeyExample(self.letter_example),
+                KeyExample(self.special_example),
             ),
         )
         await self.render_examples_section(
             "You do a keystroke by saying the names of modifier keys and then a non-modifier key",
             "keystroke_examples",
             (
-                KeyCombinationExample(self.letter_example, self.modifier_example),
-                KeyCombinationExample(self.special_example, self.modifier_example),
+                KeyExample(self.letter_example, self.modifier_example),
+                KeyExample(self.special_example, self.modifier_example),
             ),
         )
         text_size = self.ui_wrapper.get_text_size()
@@ -124,8 +106,8 @@ class KeyPressingExplanationRenderer:
             star_text,
             "keystroke_only_examples",
             (
-                SingleKeyExample(self.modifier_example, spoken_form_prefix="press"),
-                KeyCombinationExample(self.arrow_example, self.modifier_example),
+                KeyExample(self.modifier_example, spoken_form_prefix="press"),
+                KeyExample(self.arrow_example, self.modifier_example),
             ),
         )
 
@@ -142,8 +124,8 @@ class KeyPressingExplanationRenderer:
             "You press keys in dictation mode by saying press and then the key stroke",
             "dictation_examples",
             (
-                SingleKeyExample(self.letter_example, spoken_form_prefix="press"),
-                KeyCombinationExample(
+                KeyExample(self.letter_example, spoken_form_prefix="press"),
+                KeyExample(
                     self.letter_example,
                     self.modifier_example,
                     spoken_form_prefix="press",
