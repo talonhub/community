@@ -191,6 +191,18 @@ class KeyPressingExplanationRenderer:
                 is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
         return is_scrollbar_needed
 
+@dataclass
+class KeyList:
+    list_name: str
+    pairs: list | None = None
+    use_asterisk_for_title: bool = False
+
+    def compute_sub_table_properties(self):
+        base_name = self.list_name.removeprefix("user.").removesuffix("_key")
+        title_postfix = "*" if self.use_asterisk_for_title else ""
+        title = f"{base_name.capitalize()} Keys{title_postfix}"
+        return (self.list_name, base_name, title, self.pairs)
+
 
 async def render_key_lists(
     ui,
@@ -220,22 +232,24 @@ async def render_key_lists(
 
     columns = [
         [
-            sub_table_factory.create(
-                "user.modifier_key", "modifier", "Modifier Keys*", modifiers
+            KeyList(
+                "user.modifier_key", modifiers, use_asterisk_for_title=True
             ),
-            sub_table_factory.create(
-                "user.arrow_key", "arrow", "Arrow Keys*", arrow_keys
+            KeyList(
+                "user.arrow_key", arrow_keys, use_asterisk_for_title=True
             ),
-            sub_table_factory.create("user.number_key", "number", "Number Keys*"),
+            KeyList("user.number_key", use_asterisk_for_title=True),
         ],
         [
-            sub_table_factory.create(
-                "user.special_key", "special", "Special Keys", special_keys
+            KeyList(
+                "user.special_key", special_keys
             ),
-            sub_table_factory.create("user.function_key", "function", "Function Keys"),
+            KeyList("user.function_key"),
         ],
-        [sub_table_factory.create("user.keypad_key", "keypad", "Keypad Keys")],
-        [sub_table_factory.create("user.letter", "letter", "Letter Keys", alphabet)],
-        [sub_table_factory.create("user.symbol_key", "symbol", "Symbol Keys")],
+        [KeyList("user.keypad_key")],
+        [KeyList("user.letter", alphabet)],
+        [KeyList("user.symbol_key")],
     ]
-    await table_renderer.render_columns(columns, height)
+    formatted_columns = [[sub_table_factory.create(*key_list.compute_sub_table_properties()) for key_list in column] for column in columns]
+    
+    await table_renderer.render_columns(formatted_columns, height)
