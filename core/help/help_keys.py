@@ -8,6 +8,7 @@ from talon import actions, settings
 from ...core.gui.gui import (
     MultiTableRenderer,
     SubTableFactory,
+    compute_key_value_pair_list_from_talon_list,
     compute_table_height,
     create_bold_text,
     create_italic_text,
@@ -15,7 +16,6 @@ from ...core.gui.gui import (
     does_scroll_area_need_scrollbar,
     make_scrollbar_always_visible,
     scroll_scroll_area,
-    compute_key_value_pair_list_from_talon_list,
 )
 
 
@@ -29,12 +29,14 @@ def _format_key_example_text(ui_wrapper, spoken_form, key):
 @dataclass
 class MissingList:
     """Used to indicate that a list is missing or has no contents"""
+
     name: str
 
 
 @dataclass
 class KeystrokeExample:
     """Represents an example of a keystroke with a key and optional modifier. An individual example key is represented as a (spoken form, key) pair or a MissingList object if the source key list is not available"""
+
     key_example: tuple[str, str] | MissingList
     modifier_example: tuple[str, str] | None | MissingList = None
     spoken_form_prefix: str = ""
@@ -68,13 +70,16 @@ class KeystrokeExample:
         text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
         ui.label(text)
 
+
 class TalonList:
     def __init__(self, list_name: str):
         self.pairs = compute_key_value_pair_list_from_talon_list(list_name)
         self.list_name = list_name
 
+
 def create_talon_lists(names):
     return [TalonList(name) for name in names]
+
 
 def _get_example_from_list(talon_list, preferred_value=""):
     source_list = talon_list.pairs
@@ -86,6 +91,7 @@ def _get_example_from_list(talon_list, preferred_value=""):
         return source_list[0]
     return MissingList(talon_list.list_name)
 
+
 class KeyPressingExplanationRenderer:
     SPACING_FACTOR = 0.5
 
@@ -95,12 +101,8 @@ class KeyPressingExplanationRenderer:
         self.ui = ui
         self.ui_wrapper = ui_wrapper
         self.letter_example = _get_example_from_list(alphabet)
-        self.modifier_example = _get_example_from_list(
-            modifiers, "ctrl"
-        )
-        self.special_example = _get_example_from_list(
-            special_keys, "escape"
-        )
+        self.modifier_example = _get_example_from_list(modifiers, "ctrl")
+        self.special_example = _get_example_from_list(special_keys, "escape")
         self.arrow_example = _get_example_from_list(arrow_keys)
 
     async def _render_missing_list_names(self, examples):
@@ -236,8 +238,14 @@ class KeyList:
         title = f"{base_name.capitalize()} Keys{title_postfix}"
         return (self.list_name, base_name, title, self.pairs)
 
+
 def create_key_list_from_talon_list(talon_list, use_asterisk_for_title=False):
-    return KeyList(talon_list.list_name, talon_list.pairs, use_asterisk_for_title=use_asterisk_for_title)
+    return KeyList(
+        talon_list.list_name,
+        talon_list.pairs,
+        use_asterisk_for_title=use_asterisk_for_title,
+    )
+
 
 async def render_key_lists(
     ui,
