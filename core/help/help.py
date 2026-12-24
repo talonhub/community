@@ -837,7 +837,7 @@ class Actions:
     def help_keys(activate_unprefixed_keypress: bool = False):
         """Show how to press keys"""
         global current_gui, page_scroller
-        hide_all_help_guis()
+        hide_all_help_guis(block_until_hidden=True)
         reset()
         for scroller_name in (
             "arrow",
