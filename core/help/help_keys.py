@@ -35,7 +35,7 @@ class MissingList:
 
 @dataclass
 class KeystrokeExample:
-    """Represents an example of a keystroke with a key and optional modifier. An individual example key is represented as a (spoken form, key) pair or a MissingList object if the source key list is not available"""
+    """Represents an example of a keystroke with a key and optional modifier. An example key is represented as a (spoken form, key) pair or a MissingList object if the source key list is not available"""
 
     key_example: tuple[str, str] | MissingList
     modifier_example: tuple[str, str] | None | MissingList = None
