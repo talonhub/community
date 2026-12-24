@@ -269,14 +269,18 @@ async def render_key_lists(
         ui_wrapper,
         max_column_length=20,
     )
+
     def _create_sub_table(list_name, pairs=None, use_asterisk_for_title=False):
         base_name = list_name.removeprefix("user.").removesuffix("_key")
         title_postfix = "*" if use_asterisk_for_title else ""
         title = f"{base_name.capitalize()} Keys{title_postfix}"
         return sub_table_factory.create(list_name, base_name, title, pairs)
+
     def _create_sub_table_from_talon_list(talon_list, use_asterisk_for_title=False):
-        return _create_sub_table(talon_list.list_name, talon_list.pairs, use_asterisk_for_title)
-        
+        return _create_sub_table(
+            talon_list.list_name, talon_list.pairs, use_asterisk_for_title
+        )
+
     table_renderer = MultiTableRenderer(
         ui,
         ui_wrapper,
