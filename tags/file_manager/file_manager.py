@@ -435,7 +435,7 @@ def win_event_handler(window):
 
     if window == file_manager_window and file_manager_window and is_tag_missing:
         print("refocus branch")
-        return 
+        return
 
     is_window_app_talon = window.app.name == "Talon"
     if is_window_app_talon and window.title in (
