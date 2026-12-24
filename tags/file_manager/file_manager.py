@@ -415,10 +415,12 @@ def update_lists(path=None):
 
 file_manager_window = None
 
+
 def focus_file_manager():
     window = file_manager_window
     if window and window != ui.active_window():
         actions.user.switcher_focus_window(window)
+
 
 def win_event_handler(window):
     global cached_path, file_manager_window
@@ -440,7 +442,7 @@ def win_event_handler(window):
         if is_mac and is_window_app_talon:
             # On Mac with Talon1.0, we could not get the window title reliably when the file manager windows are focused
             # leave them open if the current app is Talon for now
-            return 
+            return
         actions.user.file_manager_hide_pickers()
         clear_lists()
         cached_path = None
