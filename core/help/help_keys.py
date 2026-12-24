@@ -289,12 +289,18 @@ async def render_key_lists(
         max_column_length=20,
     )
 
+    # split across columns so that every list is completely visible with default values and default page size
     columns = [
+        # put every list with an asterisk in the same column
         [
             _create_sub_table_from_talon_list(modifiers, use_asterisk_for_title=True),
             _create_sub_table_from_talon_list(arrow_keys, use_asterisk_for_title=True),
             _create_sub_table("user.number_key", use_asterisk_for_title=True),
         ],
+        # the default function key spoken forms are just f number.
+        # most users will probably figure that out from glancing at the first few items,
+        # so that is a good list to put on the bottom of a column (where it is more likely to have its page size reduced)
+        # because reducing the number of items will hide less information than with the other lists
         [
             _create_sub_table_from_talon_list(special_keys),
             _create_sub_table("user.function_key"),
