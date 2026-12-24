@@ -428,26 +428,36 @@ def win_event_handler(window):
     # on windows, we get events from the clock
     # and such, so this check is important
     if not window.app.exe or window != ui.active_window():
+        print("no window path")
         return
+
+    is_tag_missing = "user.file_manager" not in scope.get("tag")
+
+    if window == file_manager_window and file_manager_window and is_tag_missing:
+        print("refocus branch")
+        return 
 
     is_window_app_talon = window.app.name == "Talon"
     if is_window_app_talon and window.title in (
         FOLDERS_WINDOW_TITLE,
         FILES_WINDOW_TITLE,
     ):
+        print("window title detected path")
         focus_file_manager()
         return
 
-    if "user.file_manager" not in scope.get("tag"):
+    if is_tag_missing:
         if is_mac and is_window_app_talon:
             # On Mac with Talon1.0, we could not get the window title reliably when the file manager windows are focused
             # leave them open if the current app is Talon for now
+            print("talon focused on mac path")
             return
+        print("tag missing path")
         actions.user.file_manager_hide_pickers()
         clear_lists()
         cached_path = None
         return
-
+    print("file manager focussed path")
     file_manager_window = window
 
     path = actions.user.file_manager_current_path()
