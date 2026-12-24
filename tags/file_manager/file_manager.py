@@ -2,7 +2,11 @@ import math
 from itertools import islice
 from pathlib import Path
 
-from talon import Context, Module, actions, app, imgui, scope, settings, ui
+from talon import Context, Module, actions, app, cron, scope, settings, ui
+
+from ...core.gui.gui import open_gui
+
+is_mac = app.platform == "mac"
 
 mod = Module()
 ctx = Context()
@@ -57,13 +61,13 @@ mod.setting(
     "file_manager_imgui_limit",
     type=int,
     default=20,
-    desc="Maximum number of files/folders to display in the imgui",
+    desc="Maximum number of files/folders to display in the gui",
 )
 mod.setting(
     "file_manager_string_limit",
     type=int,
     default=20,
-    desc="Maximum like of string to display in the imgui",
+    desc="Maximum like of string to display in the gui",
 )
 cached_path = None
 file_selections = folder_selections = []
@@ -139,7 +143,7 @@ class Actions:
             gui_folders.hide()
 
     def file_manager_get_directory_by_index(index: int) -> str:
-        """Returns the requested directory for the imgui display by index"""
+        """Returns the requested directory for the gui display by index"""
         index = (current_folder_page - 1) * settings.get(
             "user.file_manager_imgui_limit"
         ) + index
@@ -147,7 +151,7 @@ class Actions:
         return folder_selections[index]
 
     def file_manager_get_file_by_index(index: int) -> str:
-        """Returns the requested directory for the imgui display by index"""
+        """Returns the requested directory for the gui display by index"""
         index = (current_file_page - 1) * settings.get(
             "user.file_manager_imgui_limit"
         ) + index
@@ -162,7 +166,7 @@ class Actions:
                 current_file_page += 1
             else:
                 current_file_page = 1
-            gui_files.show()
+            run_refresh_callback_in_cron_after_job(gui_files.refresh)
 
     def file_manager_previous_file_page():
         """previous_file_page"""
@@ -173,7 +177,7 @@ class Actions:
             else:
                 current_file_page = total_file_pages
 
-            gui_files.show()
+            run_refresh_callback_in_cron_after_job(gui_files.refresh)
 
     def file_manager_next_folder_page():
         """next_folder_page"""
@@ -184,7 +188,7 @@ class Actions:
             else:
                 current_folder_page = 1
 
-            gui_folders.show()
+            run_refresh_callback_in_cron_after_job(gui_folders.refresh)
 
     def file_manager_previous_folder_page():
         """previous_folder_page"""
@@ -195,7 +199,7 @@ class Actions:
             else:
                 current_folder_page = total_folder_pages
 
-            gui_folders.show()
+            run_refresh_callback_in_cron_after_job(gui_folders.refresh)
 
 
 def is_dir(f):
@@ -240,14 +244,22 @@ def get_file_map(current_path):
     )
 
 
-@imgui.open(y=10, x=900)
-def gui_folders(gui: imgui.GUI):
+def run_refresh_callback_in_cron_after_job(callback):
+    """Run the callback immediately in another thread. This is used because having some actions run in the egui render function can cause all Talon egui windows to freeze."""
+    cron.after("0s", focus_file_manager)
+    cron.after("0s", callback)
+
+
+FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
+
+
+@open_gui(y=0.01, x=0.5, title=FOLDERS_WINDOW_TITLE)
+async def gui_folders(ui, ui_wrapper):
     global current_folder_page, total_folder_pages
     total_folder_pages = math.ceil(
         len(folder_selections) / settings.get("user.file_manager_imgui_limit")
     )
-    gui.text(f"Select a directory ({current_folder_page}/{total_folder_pages})")
-    gui.line()
+    ui_wrapper.title(f"Select a directory ({current_folder_page}/{total_folder_pages})")
 
     index = 1
     current_index = (current_folder_page - 1) * settings.get(
@@ -268,31 +280,36 @@ def gui_folders(gui: imgui.GUI):
             > settings.get("user.file_manager_string_limit")
             else folder_selections[current_index]
         )
-        gui.text(f"{index}: {name} ")
+        ui.label(f"{index}: {name} ")
         current_index += 1
         index = index + 1
 
     if total_folder_pages > 1:
-        gui.spacer()
-        if gui.button("Folder next"):
-            actions.user.file_manager_next_folder_page()
-        if gui.button("Folder last"):
-            actions.user.file_manager_previous_folder_page()
+        ui_wrapper.spacing()
+        async with ui.horizontal_wrapped():
+            if ui_wrapper.command_button("Folder next"):
+                actions.user.file_manager_next_folder_page()
+            if ui_wrapper.command_button("Folder last"):
+                actions.user.file_manager_previous_folder_page()
 
-    gui.spacer()
-    if gui.button("Manager close"):
+    ui_wrapper.spacing()
+    if ui_wrapper.command_button("Manager close"):
         actions.user.file_manager_hide_pickers()
 
+    gui_folders.auto_size_next_frame()
 
-@imgui.open(y=10, x=1300)
-def gui_files(gui: imgui.GUI):
+
+FILES_WINDOW_TITLE = "Community File Manager Files"
+
+
+@open_gui(y=0.01, x=0.75, title=FILES_WINDOW_TITLE)
+async def gui_files(ui, ui_wrapper):
     global file_selections, current_file_page, total_file_pages
     total_file_pages = math.ceil(
         len(file_selections) / settings.get("user.file_manager_imgui_limit")
     )
 
-    gui.text(f"Select a file ({current_file_page}/{total_file_pages})")
-    gui.line()
+    ui_wrapper.title(f"Select a file ({current_file_page}/{total_file_pages})")
     index = 1
     current_index = (current_file_page - 1) * settings.get(
         "user.file_manager_imgui_limit"
@@ -313,16 +330,19 @@ def gui_files(gui: imgui.GUI):
             else file_selections[current_index]
         )
 
-        gui.text(f"{index}: {name} ")
+        ui.label(f"{index}: {name} ")
         current_index = current_index + 1
         index = index + 1
 
     if total_file_pages > 1:
-        gui.spacer()
-        if gui.button("File next"):
-            actions.user.file_manager_next_file_page()
-        if gui.button("File last"):
-            actions.user.file_manager_previous_file_page()
+        ui_wrapper.spacing()
+        async with ui.horizontal_wrapped():
+            if ui_wrapper.command_button("File next"):
+                actions.user.file_manager_next_file_page()
+            if ui_wrapper.command_button("File last"):
+                actions.user.file_manager_previous_file_page()
+
+    gui_files.auto_size_next_frame()
 
 
 def clear_lists():
@@ -342,10 +362,11 @@ def clear_lists():
         file_selections = []
 
 
-def update_gui():
+def update_guis():
     if gui_folders.showing or settings.get("user.file_manager_auto_show_pickers"):
-        gui_folders.show()
-        gui_files.show()
+        for gui in (gui_folders, gui_files):
+            gui.refresh()
+            gui.show()
 
 
 def update_lists(path=None):
@@ -388,22 +409,55 @@ def update_lists(path=None):
     file_selections = list(set(files.values()))
     file_selections.sort(key=str.casefold)
 
-    update_gui()
+    update_guis()
+
+
+file_manager_window = None
+
+
+def focus_file_manager():
+    window = file_manager_window
+    if window and window != ui.active_window():
+        actions.user.switcher_focus_window(window)
 
 
 def win_event_handler(window):
-    global cached_path
+    global cached_path, file_manager_window
 
     # on windows, we get events from the clock
     # and such, so this check is important
     if not window.app.exe or window != ui.active_window():
+        print("no window path")
         return
 
-    if "user.file_manager" not in scope.get("tag"):
+    is_tag_missing = "user.file_manager" not in scope.get("tag")
+
+    if window == file_manager_window and file_manager_window and is_tag_missing:
+        print("refocus branch")
+        return
+
+    is_window_app_talon = window.app.name == "Talon"
+    if is_window_app_talon and window.title in (
+        FOLDERS_WINDOW_TITLE,
+        FILES_WINDOW_TITLE,
+    ):
+        print("window title detected path")
+        focus_file_manager()
+        return
+
+    if is_tag_missing:
+        if is_mac and is_window_app_talon:
+            # On Mac with Talon1.0, we could not get the window title reliably when the file manager windows are focused
+            # leave them open if the current app is Talon for now
+            print("talon focused on mac path")
+            return
+        print("tag missing path")
         actions.user.file_manager_hide_pickers()
         clear_lists()
         cached_path = None
         return
+    print("file manager focussed path")
+    file_manager_window = window
 
     path = actions.user.file_manager_current_path()
 
