@@ -251,14 +251,6 @@ class KeyList:
         return (self.list_name, base_name, title, self.pairs)
 
 
-def create_key_list_from_talon_list(talon_list, use_asterisk_for_title=False):
-    return KeyList(
-        talon_list.list_name,
-        talon_list.pairs,
-        use_asterisk_for_title=use_asterisk_for_title,
-    )
-
-
 async def render_key_lists(
     ui,
     ui_wrapper,
@@ -277,6 +269,14 @@ async def render_key_lists(
         ui_wrapper,
         max_column_length=20,
     )
+    def _create_sub_table(list_name, pairs=None, use_asterisk_for_title=False):
+        base_name = list_name.removeprefix("user.").removesuffix("_key")
+        title_postfix = "*" if use_asterisk_for_title else ""
+        title = f"{base_name.capitalize()} Keys{title_postfix}"
+        return sub_table_factory.create(list_name, base_name, title, pairs)
+    def _create_sub_table_from_talon_list(talon_list, use_asterisk_for_title=False):
+        return _create_sub_table(talon_list.list_name, talon_list.pairs, use_asterisk_for_title)
+        
     table_renderer = MultiTableRenderer(
         ui,
         ui_wrapper,
@@ -287,24 +287,16 @@ async def render_key_lists(
 
     columns = [
         [
-            create_key_list_from_talon_list(modifiers, use_asterisk_for_title=True),
-            create_key_list_from_talon_list(arrow_keys, use_asterisk_for_title=True),
-            KeyList("user.number_key", use_asterisk_for_title=True),
+            _create_sub_table_from_talon_list(modifiers, use_asterisk_for_title=True),
+            _create_sub_table_from_talon_list(arrow_keys, use_asterisk_for_title=True),
+            _create_sub_table("user.number_key", use_asterisk_for_title=True),
         ],
         [
-            create_key_list_from_talon_list(special_keys),
-            KeyList("user.function_key"),
+            _create_sub_table_from_talon_list(special_keys),
+            _create_sub_table("user.function_key"),
         ],
-        [KeyList("user.keypad_key")],
-        [create_key_list_from_talon_list(alphabet)],
-        [KeyList("user.symbol_key")],
+        [_create_sub_table("user.keypad_key")],
+        [_create_sub_table_from_talon_list(alphabet)],
+        [_create_sub_table("user.symbol_key")],
     ]
-    formatted_columns = [
-        [
-            sub_table_factory.create(*key_list.compute_sub_table_properties())
-            for key_list in column
-        ]
-        for column in columns
-    ]
-
-    await table_renderer.render_columns(formatted_columns, height)
+    await table_renderer.render_columns(columns, height)
