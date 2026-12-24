@@ -1070,6 +1070,7 @@ class Actions:
 
     def help_keys_handle_keypress():
         """Hide the key help if unprefixed key pressing is enabled"""
+        # prevent Talon from complaining about undefined action
         actions.skip()
 
 
