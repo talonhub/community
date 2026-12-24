@@ -51,6 +51,7 @@ class KeystrokeExample:
     def has_required_information(self):
         return len(self.get_missing_list_names()) == 0
 
+
 class TalonList:
     __slots__ = ("list_name", "pairs")
 
