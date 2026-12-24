@@ -294,7 +294,6 @@ async def gui_folders(ui, ui_wrapper):
 
     ui_wrapper.spacing()
     if ui_wrapper.command_button("Manager close"):
-        # we need to hide gui_files in another thread to avoid freezing
         actions.user.file_manager_hide_pickers()
 
     gui_folders.auto_size_next_frame()
