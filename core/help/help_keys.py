@@ -51,26 +51,6 @@ class KeystrokeExample:
     def has_required_information(self):
         return len(self.get_missing_list_names()) == 0
 
-    def render(self, ui, ui_wrapper):
-        """Render an example of what to say to press a key"""
-        if missing_lists := self.get_missing_list_names():
-            raise ValueError(
-                f"Tried to render key example with missing lists: {', '.join(missing_lists)}"
-            )
-        if self.modifier_example:
-            examples = (self.modifier_example, self.key_example)
-        else:
-            examples = (self.key_example,)
-        spoken_forms = [example[0] for example in examples]
-        keys = [example[1] for example in examples]
-        spoken_form = " ".join(spoken_forms)
-        if self.spoken_form_prefix:
-            spoken_form = f"{self.spoken_form_prefix} {spoken_form}"
-        keystroke = "-".join(keys)
-        text = _format_key_example_text(ui_wrapper, spoken_form, keystroke)
-        ui.label(text)
-
-
 class TalonList:
     __slots__ = ("list_name", "pairs")
 
@@ -131,6 +111,25 @@ class KeyPressingExplanationRenderer:
             missing_list_warning_text = f"{prefix} {','.join(missing_names)}"
             await self._ui_wrapper.warning_text(missing_list_warning_text)
 
+    def _render_example(self, example: KeystrokeExample):
+        """Render an example of what to say to press a key"""
+        if missing_lists := example.get_missing_list_names():
+            raise ValueError(
+                f"Tried to render key example with missing lists: {', '.join(missing_lists)}"
+            )
+        if example.modifier_example:
+            examples = (example.modifier_example, example.key_example)
+        else:
+            examples = (example.key_example,)
+        spoken_forms = [example[0] for example in examples]
+        keys = [example[1] for example in examples]
+        spoken_form = " ".join(spoken_forms)
+        if example.spoken_form_prefix:
+            spoken_form = f"{example.spoken_form_prefix} {spoken_form}"
+        keystroke = "-".join(keys)
+        text = _format_key_example_text(self._ui_wrapper, spoken_form, keystroke)
+        self._ui.label(text)
+
     async def _render_examples_section(self, title, hash, examples):
         self._ui_wrapper.label_padded_with_spacing(title, self.SPACING_FACTOR)
         await self._render_missing_list_names(examples)
@@ -141,7 +140,7 @@ class KeyPressingExplanationRenderer:
             for example in examples:
                 if not example.has_required_information():
                     continue
-                example.render(self._ui, self._ui_wrapper)
+                self._render_example(example)
 
     async def _render_command_mode_key_pressing_explanation(self):
         self._ui.strong("Command Mode")
