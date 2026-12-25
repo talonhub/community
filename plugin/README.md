@@ -6,7 +6,6 @@ The plugin folder has several other subfolders containing various commands and f
 - `breaking_changes_notice` notifies the user if the breaking changes file has been updated.
 - `cancel` contains commands to make Talon ignore a command
 - `command_history` has commands to see previous commands
-- `datetimeinsert` has commands to automatically write the current date and time
 - `desktops` has commands to navigate between the different computer desktops
 - `draft_editor` has some of the commands to open and use a built-in pop-up text editor
 - `gamepad` has default bindings for using a gamepad device to do tasks like clicking, scrolling and moving your cursor.

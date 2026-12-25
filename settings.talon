@@ -124,6 +124,12 @@ settings():
     # If deprecated commands should throw an exception, which stops the commands from running. You might find this helps you learn the new replacement commands faster.
     # user.strict_command_deprecation = true
 
+    # Uncomment to change the format of inserted numeric dates, e.g. "date today".
+    # The default is the US format, "%m/%d/%Y".
+    # ISO: "%Y-%m-%d", US: "%m/%d/%Y", UK: "%d/%m/%Y"
+    # https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
+    # user.date_format = "%Y-%m-%d"
+
 # Uncomment to enable the curse yes/curse no commands (show/hide mouse cursor).
 # See issue #688 for more detail: https://github.com/talonhub/community/issues/688
 # tag(): user.mouse_cursor_commands_enable
@@ -143,6 +149,9 @@ settings():
 # By default you need to say "numb one" to write "1". If you uncomment this,
 # you can say "one" to write "1".
 # tag(): user.unprefixed_numbers
+
+# Uncomment the below to force day-first dictation of dates such as "five November." Formal written dates will appear as day-first too, e.g. "5 November 2026".
+# tag(): user.date_day_first
 
 # Uncomment the below to enable the experimental window layout commands
 # defined in window_layout.talon
