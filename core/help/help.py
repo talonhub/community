@@ -4,10 +4,12 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any, Optional
 
+import egui
 from talon import Context, Module, actions, imgui, registry, settings
 
 from ...core.gui.gui import (
     PageScroller,
+    SimpleScroller,
     Table,
     TextRow,
     compute_table_height,
@@ -15,10 +17,24 @@ from ...core.gui.gui import (
     create_italic_text,
     open_gui,
 )
+from .help_keys import (
+    KeyPressingExplanationRenderer,
+    create_talon_lists,
+    render_key_lists,
+)
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
+mod.list(
+    "help_secondary_scroller_name",
+    desc="The name of an element you can scroll by voice in the help system",
+)
+mod.tag("help_keys_showing", desc="A help window showing how to press keys is showing")
 mod.tag("help_open", "tag for commands that are available only when help is visible")
+mod.tag(
+    "unprefixed_key_presses",
+    desc="The user can dictate any keystroke without having to say a prefix first",
+)
 mod.setting(
     "help_max_contexts_per_page",
     type=int,
@@ -39,6 +55,7 @@ mod.setting(
 )
 
 ctx = Context()
+key_help_tag_activation_ctx = Context()
 # context name -> commands
 context_command_map = {}
 
@@ -68,21 +85,28 @@ selected_list = None
 current_list_page = 1
 
 # used for programmatic scrolling with egui
-page_scroller: PageScroller | None = None
+page_scroller: PageScroller | SimpleScroller | None = None
+# used when we render multiple scrollable elements simultaneously
+secondary_scrollers = {}
 # this is being used for the egui migrated guis
 current_gui = None
 minimum_column_sizes = None
 
 
-def update_minimum_column_sizes(table: Table, ui_wrapper):
+def update_minimum_column_sizes(new_sizes: list[float]):
     global minimum_column_sizes
     old = minimum_column_sizes
-    minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
+    minimum_column_sizes = new_sizes
     # if the width changes, then auto size again
     # the last attempt at having the GUI internally auto size on encountering a width change failed
     if old != minimum_column_sizes and current_gui:
         current_gui.auto_size_next_frame()
     return minimum_column_sizes
+
+
+def update_minimum_column_sizes_from_table(table: Table, ui_wrapper):
+    new_sizes = table.get_max_column_widths(ui_wrapper)
+    return update_minimum_column_sizes(new_sizes)
 
 
 def update_title():
@@ -111,7 +135,7 @@ async def gui_formatters(ui, ui_wrapper):
     column_titles = ["Spoken Form", "Example"]
     table = Table(column_titles, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
     table.add_text_rows(list(formatters_words.items()))
-    minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
+    minimum_column_sizes = update_minimum_column_sizes_from_table(table, ui_wrapper)
 
     if table.has_rows():
         await ui_wrapper.render_table(
@@ -245,7 +269,9 @@ async def gui_operators(ui, ui_wrapper):
         maximum_height = compute_table_height(
             row_size, ui_wrapper.get_item_spacing(), page_scroller.page_size
         )
-        minimum_column_sizes = update_minimum_column_sizes(operators_text, ui_wrapper)
+        minimum_column_sizes = update_minimum_column_sizes_from_table(
+            operators_text, ui_wrapper
+        )
 
         await ui_wrapper.render_table(
             table_info=operators_text,
@@ -556,6 +582,7 @@ def reset():
     global current_list_page
     global page_scroller
     global current_gui
+    global secondary_scrollers
 
     current_context_page = 1
     sorted_display_list = []
@@ -569,6 +596,8 @@ def reset():
     current_list_page = 1
     page_scroller = None
     current_gui = None
+    key_help_tag_activation_ctx.tags = []
+    secondary_scrollers = {}
 
 
 def update_active_contexts_cache(active_contexts):
@@ -722,7 +751,7 @@ def register_events(register: bool):
 
 
 def hide_all_help_guis(block_until_hidden=False):
-    egui_windows = (gui_formatters, gui_list_help, gui_operators)
+    egui_windows = (gui_formatters, gui_list_help, gui_operators, gui_help_keys)
 
     for egui_window in egui_windows:
         egui_window.hide()
@@ -748,56 +777,87 @@ async def gui_list_help(ui, ui_wrapper):
     if not selected_list:
         return
 
-    # show list name and description for the title
     title = f"List: {selected_list}"
-
-    # Extract description from list declaration, i.e. mod.list(..., desc=...))
-    if (desc := registry.decls.lists[selected_list].desc) is not None:
-        subtitle = desc
-    else:
-        subtitle = ""
-
-    ui_wrapper.title(title, subtitle)
-
-    # setup paging handling
+    column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
-    page_scroller.page_size = page_size
-    row_size = ui_wrapper.get_label_row_size()
-    maximum_height = compute_table_height(
-        row_size, ui_wrapper.get_item_spacing(), page_size
+
+    table_rendering_result = await ui_wrapper.render_talon_list(
+        title,
+        selected_list,
+        page_scroller,
+        column_titles,
+        page_size,
+        MAX_COLUMN_LENGTH_FOR_HELP_LIST,
     )
-
-    # get the list
-    talon_list = actions.user.talon_get_active_registry_list(selected_list)
-    headers = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
-    table = Table(headers, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
-    table.add_text_rows(list(talon_list.items()))
-    minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
-
-    # show the rows in a table
-    if table.has_rows():
-        headers = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
-        await ui_wrapper.render_table(
-            table,
-            maximum_height=maximum_height,
-            row_height=row_size,
-            id_salt="help_list",
-            scroller=page_scroller,
-            minimum_column_sizes=minimum_column_sizes,
-            minimum_width=ui_wrapper.get_remaining_width_excluding_margin(),
-        )
+    update_minimum_column_sizes(table_rendering_result.minimum_column_sizes)
 
     ui_wrapper.spacing()
 
     # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
     async with ui.horizontal_wrapped():
         add_help_close_button(ui_wrapper)
-        if len(table) > page_size:
+        if len(table_rendering_result.table) > page_size:
             add_page_navigation_buttons(ui_wrapper, page_scroller)
+
+
+@open_gui(y=0, refresh_period="500ms")
+async def gui_help_keys(ui, ui_wrapper):
+    """Render all key lists and explain how to press keys"""
+    key_lists = create_talon_lists(
+        ("user.letter", "user.modifier_key", "user.special_key", "user.arrow_key")
+    )
+    total_available_height = ui.available_height()
+    async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
+        explanation_region_width = 172
+        async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
+            async with ui.vertical():
+                explanation_region_space = egui.Vec2(
+                    explanation_region_width, total_available_height
+                )
+                async with ui.allocate_ui(explanation_region_space), ui.vertical():
+                    key_pressing_explanation_renderer = KeyPressingExplanationRenderer(
+                        ui, ui_wrapper, *key_lists
+                    )
+                    await key_pressing_explanation_renderer.render(page_scroller)
+                    add_help_close_button(ui_wrapper)
+                    if key_pressing_explanation_renderer.needed_scrollbar:
+                        async with ui.horizontal_wrapped():
+                            add_page_navigation_buttons(ui_wrapper, page_scroller)
+                    # if state was reset, assume we are closing. This prevents exceptions when clicking the close button
+                    if not secondary_scrollers:
+                        return
+            ui_wrapper.vertical_separator()
+            await render_key_lists(
+                ui, ui_wrapper, secondary_scrollers, total_available_height, *key_lists
+            )
 
 
 @mod.action_class
 class Actions:
+    def help_keys(activate_unprefixed_keypress: bool = False):
+        """Show how to press keys"""
+        global current_gui, page_scroller
+        hide_all_help_guis(block_until_hidden=True)
+        reset()
+        for scroller_name in (
+            "arrow",
+            "modifier",
+            "number",
+            "special",
+            "function",
+            "keypad",
+            "letter",
+            "symbol",
+        ):
+            secondary_scrollers[scroller_name] = PageScroller()
+        current_gui = gui_help_keys
+        page_scroller = SimpleScroller()
+        if activate_unprefixed_keypress:
+            key_help_tag_activation_ctx.tags = ["user.unprefixed_key_presses"]
+        gui_help_keys.show()
+        register_events(False)
+        ctx.tags = ["user.help_open", "user.help_keys_showing"]
+
     def help_list(ab: str):
         """Provides the symbol dictionary"""
         # what you say is stored as a trigger
@@ -910,6 +970,22 @@ class Actions:
                 else:
                     selected_context_page = 1
 
+    def help_scrollable_element_next(name: str):
+        """Scroll the scrollable element the next page"""
+        if not gui_help_keys.showing:
+            return
+        scroller = secondary_scrollers[name]
+        scroller.page_down()
+        refresh_gui()
+
+    def help_scrollable_element_previous(name: str):
+        """Scroll the scrollable element to the previous page"""
+        if not gui_help_keys.showing:
+            return
+        scroller = secondary_scrollers[name]
+        scroller.page_up()
+        refresh_gui()
+
     def help_select_index(index: int):
         """Select the context by a number"""
         global sorted_display_list, selected_context
@@ -991,6 +1067,21 @@ class Actions:
         refresh_context_command_map()
         register_events(False)
         ctx.tags = []
+
+    def help_keys_handle_keypress():
+        """Hide the key help if unprefixed key pressing is enabled"""
+        # prevent Talon from complaining about undefined action
+        actions.skip()
+
+
+key_help_tag_active_ctx = Context()
+key_help_tag_active_ctx.matches = "tag: user.unprefixed_key_presses"
+
+
+@key_help_tag_active_ctx.action_class("user")
+class HelpKeysContextActions:
+    def help_keys_handle_keypress():
+        actions.user.help_hide()
 
 
 def commands_updated(_):
