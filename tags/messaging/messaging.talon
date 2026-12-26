@@ -23,7 +23,9 @@ message {user.contact_full_names}: user.messaging_message_contact(contact_full_n
 # provide both anchored and unanchored commands via 'over'
 text {user.contact_full_names} <user.text>$:
     user.messaging_message_contact(contact_full_names)
-    insert(text)
+    edit.delete_all()
+    user.paste(text)
 text {user.contact_full_names} <user.text> {user.phrase_ender}:
     user.messaging_message_contact(contact_full_names)
-    insert("{text}{phrase_ender}")
+    edit.delete_all()
+    user.paste("{text}{phrase_ender}")

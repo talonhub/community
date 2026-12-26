@@ -3,10 +3,10 @@ from talon import Context, Module, actions, settings
 ctx = Context()
 mod = Module()
 mod.setting(
-    "slack_dialog_delay",
-    type=int,
-    default=400,
-    desc="Milliseconds to wait for Slack's new message dialog and its suggestions",
+    "slack_message_delay",
+    type=float,
+    default=0.4,
+    desc="Seconds to wait between navigating and entering a message in Slack",
 )
 apps = mod.apps
 apps.slack = "app.name: Slack"
@@ -125,22 +125,11 @@ class Actions:
         """Toggles the visibility of the right sidebar in Slack"""
 
 
-def dialog_delay() -> str:
-    return f"{settings.get('user.slack_dialog_delay')}ms"
-
-
 @ctx.action_class("user")
 class UserActions:
     def messaging_message_contact(name: str):
-        actions.key("escape")
-        actions.user.messaging_open_new_message()
-        delay = dialog_delay()
-        # The recipient field opens empty, so there is no text whose change
-        # could be detected through the clipboard instead of waiting
+        actions.user.messaging_open_channel_picker()
+        actions.user.paste(name)
+        actions.key("enter:2")
+        delay = settings.get("user.slack_message_delay", 0)
         actions.sleep(delay)
-        actions.insert(name)
-        actions.sleep(delay)
-        actions.key("enter")
-        actions.sleep(delay)
-        # Move focus from the recipient field to the message field
-        actions.key("tab")
