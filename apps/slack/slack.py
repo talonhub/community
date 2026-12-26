@@ -1,10 +1,16 @@
-from talon import Context, Module, actions
+from talon import Context, Module, actions, settings
 
 ctx = Context()
 mod = Module()
+mod.setting(
+    "slack_navigation_delay",
+    type=float,
+    default=0.4,
+    desc="Seconds to wait between navigating and entering text in Slack",
+)
 apps = mod.apps
 apps.slack = "app.name: Slack"
-mod.apps.slack = r"""
+apps.slack = r"""
 os: windows
 and app.name: Slack
 os: windows
@@ -117,3 +123,14 @@ class Actions:
 
     def slack_toggle_right_sidebar():
         """Toggles the visibility of the right sidebar in Slack"""
+
+
+@ctx.action_class("user")
+class UserActions:
+    def messaging_message_contact(name: str):
+        actions.user.messaging_open_channel_picker()
+        delay = settings.get("user.slack_navigation_delay", 0)
+        actions.sleep(delay)
+        actions.user.paste(name)
+        actions.key("enter:2")
+        actions.sleep(delay)
