@@ -1020,6 +1020,7 @@ class GUI:
         window.refresh()
 
     def refresh(self):
+        """Refreshes the window asynchronously"""
         cron.after("0s", self._refresh_unsafe)
 
     def auto_size_next_frame(self):
