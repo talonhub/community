@@ -118,6 +118,16 @@ if hasattr(talon, "test_mode"):
 
         assert "sams club" in result
 
+    def test_curly_apostrophe_stripping():
+        result = actions.user.create_spoken_forms("Don’t Save", None, 0, True)
+
+        assert "dont save" in result
+        assert "don t save" not in result
+        assert "don" not in result
+
+        straight = actions.user.create_spoken_forms("Don't Save", None, 0, True)
+        assert set(result) == set(straight)
+
     def test_properties():
         """
         Throw some random inputs at the function to make sure it behaves itself
