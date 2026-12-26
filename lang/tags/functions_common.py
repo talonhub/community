@@ -61,7 +61,11 @@ def update_function_list():
         function_list = []
 
 
-@open_gui(refresh_period="500ms", tag="user.code_functions_common_gui_active")
+@open_gui(
+    refresh_period="500ms",
+    tag="user.code_functions_common_gui_active",
+    id="common functions",
+)
 async def gui_functions(ui, ui_wrapper):
     ui_wrapper.title("Functions")
 

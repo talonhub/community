@@ -8,7 +8,7 @@ DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME: str = "do_not_show_breaking_changes_noti
 STORED_STATE_SUBDIRECTORY_NAME: str = "breaking_changes_update_notice"
 
 
-@open_gui(y=0, tag="user.breaking_changes_notice_showing")
+@open_gui(y=0, tag="user.breaking_changes_notice_showing", id="breaking change notice")
 async def notice_gui(ui, ui_wrapper):
     """Notifies the user that breaking changes has changed"""
     ui_wrapper.header("There was a new breaking change.")

@@ -52,7 +52,7 @@ mod.tag(
 )
 
 
-@open_gui(refresh_period="500ms", tag="user.microphone_selection_open")
+@open_gui(refresh_period="500ms", tag="user.microphone_selection_open", id="microphone")
 async def gui(ui, ui_wrapper):
     ui_wrapper.header("Pick a microphone")
     async with ui.horizontal():

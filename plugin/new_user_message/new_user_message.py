@@ -17,7 +17,7 @@ else:
     talon_menu_location = "system tray or status area"
 
 
-@open_gui(y=0, tag="user.new_user_message_showing")
+@open_gui(y=0, tag="user.new_user_message_showing", id="new user message")
 async def new_user_gui(ui, ui_wrapper):
     ui_wrapper.title("Welcome to Talon Community!")
 
