@@ -10,7 +10,7 @@ mod.setting(
 )
 apps = mod.apps
 apps.slack = "app.name: Slack"
-mod.apps.slack = r"""
+apps.slack = r"""
 os: windows
 and app.name: Slack
 os: windows
