@@ -3,10 +3,10 @@ from talon import Context, Module, actions, settings
 ctx = Context()
 mod = Module()
 mod.setting(
-    "slack_message_delay",
+    "slack_navigation_delay",
     type=float,
     default=0.4,
-    desc="Seconds to wait between navigating and entering a message in Slack",
+    desc="Seconds to wait between navigating and entering text in Slack",
 )
 apps = mod.apps
 apps.slack = "app.name: Slack"
@@ -129,7 +129,8 @@ class Actions:
 class UserActions:
     def messaging_message_contact(name: str):
         actions.user.messaging_open_channel_picker()
+        delay = settings.get("user.slack_navigation_delay", 0)
+        actions.sleep(delay)
         actions.user.paste(name)
         actions.key("enter:2")
-        delay = settings.get("user.slack_message_delay", 0)
         actions.sleep(delay)
