@@ -882,7 +882,8 @@ class GUI:
         start_time = time.perf_counter()
         while self.showing:
             if time.perf_counter() - start_time > time_limit:
-                raise RuntimeError("Closing the egui window took too long")
+                title = self._props.title or "the egui window"
+                raise RuntimeError(f"Closing {title} took too long")
             actions.sleep("1ms")
 
     def _on_hide_cleanup(self):
