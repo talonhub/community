@@ -6,6 +6,9 @@ mod = Module()
 
 mod.list("markdown_code_block_language", desc="Languages for code blocks")
 
+community_language_ids_to_markdown_block_names = {
+    "shellscript": "shell"
+}
 
 @mod.action_class
 class Actions:
@@ -41,5 +44,7 @@ class Actions:
 
     def markdown_insert_code_block(language_name: str):
         """Insert a markdown code block"""
+        if name_replacement := community_language_ids_to_markdown_block_names.get(language_name):
+            language_name = name_replacement
         substitutions = {"1": language_name}
         actions.user.insert_snippet_by_name("codeQuoteLanguage", substitutions)
