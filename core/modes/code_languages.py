@@ -41,7 +41,7 @@ code_languages = [
     # Language("powershell", "power shell", ["ps1"]),
     Language("protobuf", "proto buf", ["proto"]),
     Language("python", "python", ["py", "ipynb"]),
-    Language("r", "are language", ["r"]),
+    Language("r", ["are language", "are"], ["r"]),
     # Language("racket", "racket", ["rkt"]),
     Language("ruby", "ruby", ["rb"]),
     Language("rust", "rust", ["rs"]),
@@ -63,7 +63,7 @@ code_languages = [
     # In order to make HTML snippets work in aspnetcorerazor files, include Razor and CSHTML
     Language("html", "html", ["html", "razor", "cshtml"]),
     Language("json", "json", ["json"]),
-    Language("shellscript", "shell script", ["sh"]),
+    Language("shellscript", ["shell script", "shell"], ["sh"]),
     Language("xml", "xml", ["xml"]),
 ]
 
