@@ -991,6 +991,7 @@ class GUI:
         if not window:
             return
 
+        # rely on Talon's own auto sizing for the next frame
         if self._auto_size_next_frame:
             self._auto_size_next_frame = False
             self._last_height_taken = None
