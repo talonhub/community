@@ -43,9 +43,7 @@ class Actions:
 
     def markdown_insert_code_block(language: str):
         """Insert a markdown code block for the language"""
-        if replacement := community_language_ids_to_markdown_block_names.get(
-            language
-        ):
+        if replacement := community_language_ids_to_markdown_block_names.get(language):
             language = replacement
         substitutions = {"1": language}
         actions.user.insert_snippet_by_name("codeQuoteLanguage", substitutions)
