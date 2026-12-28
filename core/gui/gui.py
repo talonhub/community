@@ -779,7 +779,7 @@ class Props:
         window.set_content(callback)
         return window
 
-    def _compute_coordinate(
+    def _compute_absolute_coordinate(
         self, coordinate, rect_dimension, screen_dimension=1, screen_center=0.5
     ):
         """Position the coordinate on the screen.
@@ -797,12 +797,12 @@ class Props:
         return result
 
     def compute_absolute_x(self, screen_rect, width):
-        return self._compute_coordinate(
+        return self._compute_absolute_coordinate(
             self.x, width, screen_rect.width, screen_rect.center.x
         )
 
     def compute_absolute_y(self, screen_rect, height):
-        return self._compute_coordinate(
+        return self._compute_absolute_coordinate(
             self.y, height, screen_rect.height, screen_rect.center.y
         )
 
@@ -811,8 +811,8 @@ class Props:
         width = 1.0 if self.width is None else self.width
         height = 1.0 if self.height is None else self.height
 
-        x = self._compute_coordinate(self.x, width)
-        y = self._compute_coordinate(self.y, height)
+        x = self._compute_absolute_coordinate(self.x, width)
+        y = self._compute_absolute_coordinate(self.y, height)
 
         relative_rectangle = RelativeRectangle(x, y, width, height)
         return relative_rectangle.compute_absolute_rectangle(screen_rect)
