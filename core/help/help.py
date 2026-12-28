@@ -999,5 +999,5 @@ def commands_updated(_):
 
 def refresh_gui():
     # egui UIs must be refreshed to update without user interaction
-    if current_gui:
-        current_gui.refresh()
+    if gui := current_gui:
+        gui.refresh()
