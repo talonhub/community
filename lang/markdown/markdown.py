@@ -41,11 +41,11 @@ class Actions:
         # Because the number of placeholders varies, we could not do this in a .snippet file.
         actions.user.insert_snippet(snippet_body)
 
-    def markdown_insert_code_block(language_name: str):
-        """Insert a markdown code block"""
+    def markdown_insert_code_block(language: str):
+        """Insert a markdown code block for the language"""
         if replacement := community_language_ids_to_markdown_block_names.get(
-            language_name
+            language
         ):
-            language_name = replacement
-        substitutions = {"1": language_name}
+            language = replacement
+        substitutions = {"1": language}
         actions.user.insert_snippet_by_name("codeQuoteLanguage", substitutions)
