@@ -711,7 +711,7 @@ def open_gui(
     refresh_period: str | None = None,
     always_on_top: bool = True,
     decorated: bool = False,
-    id: str = "",
+    name: str = "",
     title: str = "",
     tag: str = "",
     on_close: Callable | None = None,
@@ -722,6 +722,7 @@ def open_gui(
     refresh_period: an optional string giving a cron time period for how often to refresh the gui. egui only updates a ui when the user interacts with it, so setting this causes a periodic refresh. If you only need to update the ui under specific conditions, call .refresh() on the GUI instead.
     always_on_top: decides if the ui should be rendered as the top level.
     decorated: decides if the gui should be rendered with window borders.
+    name: identifies the window. Can be used as the spoken form for referring to the window.
     title: the window title
     tag: an optional tag to activate when the window is rendered and deactivate when it is closed
     on_close: a call back to call when the window is closed
@@ -738,7 +739,7 @@ def open_gui(
             refresh_period=refresh_period,
             always_on_top=always_on_top,
             decorated=decorated,
-            id=id,
+            name=name,
             title=title,
             tag=tag,
             on_close=on_close,
@@ -759,7 +760,7 @@ class Props:
     height: float | None
     always_on_top: bool
     decorated: bool
-    id: str
+    name: str
     title: str
 
     def will_auto_size(self):
@@ -843,14 +844,14 @@ class GUI:
         refresh_period: str | None,
         always_on_top: bool,
         decorated: bool,
-        id: str,
+        name: str,
         title: str,
         tag: str,
         on_close: Callable | None,
     ):
-        if not id:
+        if not name:
             raise ValueError(
-                "You created a GUI with no id! Give it an id so that the position and dimensions can be saved!"
+                "You created a GUI with no name! Give it a name so that the position and dimensions can be saved!"
             )
 
         self._props = Props(
@@ -862,7 +863,7 @@ class GUI:
             height=height,
             always_on_top=always_on_top,
             decorated=decorated,
-            id=id,
+            name=name,
             title=title,
         )
         self._window = None
@@ -900,7 +901,7 @@ class GUI:
         self._window.register("on_close", self._on_hide_cleanup)
 
         if self._stored_rect is None:
-            self._stored_rect = get_relative_rectangle(self._props.id)
+            self._stored_rect = get_relative_rectangle(self._props.name)
 
         # Do auto sizing offscreen. A stored rectangle will be used for the position but not dimensions
         if self._props.will_auto_size():
@@ -987,8 +988,8 @@ class GUI:
     def _update_stored_rectangle(self, rectangle):
         if self._offscreen_render_count is None or self._is_creating_window:
             self._stored_rect = rectangle
-        if self._props.id and self._stored_rect:
-            store_relative_rectangle(self._props.id, self._stored_rect)
+        if self._props.name and self._stored_rect:
+            store_relative_rectangle(self._props.name, self._stored_rect)
 
     async def _render(self, ui: egui.Ui) -> None:
         self._apply_theme(ui)

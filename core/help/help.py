@@ -102,7 +102,7 @@ def update_title():
             update_operators_text()
 
 
-@open_gui(y=0, id=GUI_ID)
+@open_gui(y=0, name=GUI_ID)
 async def gui_formatters(ui, ui_wrapper):
     global formatters_words
     if formatters_reformat:
@@ -232,7 +232,7 @@ def add_page_navigation_buttons(ui_wrapper, scroller):
         scroller.page_up()
 
 
-@open_gui(y=0, refresh_period="500ms", id=GUI_ID)
+@open_gui(y=0, refresh_period="500ms", name=GUI_ID)
 async def gui_operators(ui, ui_wrapper):
     global operators_text
     title = "Help: Operators"
@@ -741,7 +741,7 @@ LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
 
 
-@open_gui(y=0, refresh_period="500ms", id=GUI_ID)
+@open_gui(y=0, refresh_period="500ms", name=GUI_ID)
 async def gui_list_help(ui, ui_wrapper):
     global selected_list
     global page_scroller

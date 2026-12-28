@@ -227,7 +227,7 @@ mod.tag(
 )
 
 
-@open_gui(y=0, id="wheel")
+@open_gui(y=0, name="wheel")
 async def gui_wheel(ui, ui_wrapper):
     ui_wrapper.header(
         f"Scroll mode: {scrolling_state.get_scrolling_mode_description()}"
