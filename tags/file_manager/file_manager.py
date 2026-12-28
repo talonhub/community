@@ -417,6 +417,7 @@ file_manager_window = None
 
 
 def focus_file_manager():
+    # this is a temporary solution for Talon 1.0 allowing the egui windows to sometimes gain focus
     window = file_manager_window
     if window and window != ui.active_window():
         actions.user.switcher_focus_window(window)
