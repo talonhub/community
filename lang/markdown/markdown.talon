@@ -40,6 +40,9 @@ list six:
     insert("                    - ")
 
 {user.language_mode} block: user.insert_snippet("```{language_mode}\n$0\n```")
+code block: 
+    user.deprecate_command("2026-12-28", "code block", "snip code")
+    user.insert_snippet_by_name("codeQuote")
 
 link: user.insert_snippet_by_name("link")
 link clip: user.markdown_insert_link(clip.text())
