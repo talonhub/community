@@ -997,7 +997,7 @@ class GUI:
             self._previous_height_taken = None
             window.autosize = True
             window.refresh()
-            return 
+            return
 
         # do our own auto sizing instead of the builtin for now
         # our own detection of the height is flawed unless we allow the auto sizing first
