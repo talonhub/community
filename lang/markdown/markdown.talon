@@ -39,8 +39,8 @@ list six:
     edit.line_start()
     insert("                    - ")
 
-{user.markdown_code_block_language} block:
-    user.insert_snippet("```{markdown_code_block_language}\n$0\n```")
+{user.language_mode} block:
+    user.insert_snippet("```{language_mode}\n$0\n```")
 
 link: user.insert_snippet_by_name("link")
 link clip: user.markdown_insert_link(clip.text())
