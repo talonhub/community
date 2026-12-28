@@ -40,3 +40,11 @@ class messaging_actions:
 
     def messaging_upload_file():
         """Upload a file as a message"""
+
+    # Contacts
+
+    def messaging_open_new_message():
+        """Open a new message"""
+
+    def messaging_message_contact(name: str):
+        """Open a direct message to the given person"""

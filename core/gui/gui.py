@@ -917,7 +917,9 @@ class GUI:
         self._is_creating_window = False
 
         if self._refresh_period:
-            self._refresh_job = cron.interval(self._refresh_period, self.refresh)
+            self._refresh_job = cron.interval(
+                self._refresh_period, self._refresh_unsafe
+            )
 
     def _compute_absolute_stored_rectangle(self):
         """Convert the stored relative rectangle to an absolute rectangle on the current screen"""
@@ -968,7 +970,8 @@ class GUI:
         start_time = time.perf_counter()
         while self.showing:
             if time.perf_counter() - start_time > time_limit:
-                raise RuntimeError("Closing the egui window took too long")
+                title = self._props.title or "the egui window"
+                raise RuntimeError(f"Closing {title} took too long")
             actions.sleep("1ms")
 
     def _on_hide_cleanup(self):
@@ -1104,7 +1107,8 @@ class GUI:
         if self._window:
             self._window.focus()
 
-    def refresh(self):
+    def _refresh_unsafe(self):
+        """This can freeze Talon's egui windows if called inside a render thread"""
         # store the window object so this code does not crash if self._window is set to none during closing after the check
         window = self._window
         if not window:
@@ -1136,6 +1140,10 @@ class GUI:
                     window.resize(int(current_width), int(self._last_height_taken))
             self._previous_height_taken = self._last_height_taken
         window.refresh()
+
+    def refresh(self):
+        """Refreshes the window asynchronously"""
+        cron.after("0s", self._refresh_unsafe)
 
     def auto_size_next_frame(self):
         self._last_height_taken = None
