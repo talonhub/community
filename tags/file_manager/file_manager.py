@@ -166,7 +166,8 @@ class Actions:
                 current_file_page += 1
             else:
                 current_file_page = 1
-            run_refresh_callback_in_cron_after_job(gui_files.refresh)
+            gui_files.refresh()
+            focus_file_manager_asynchronously()
 
     def file_manager_previous_file_page():
         """previous_file_page"""
@@ -177,7 +178,8 @@ class Actions:
             else:
                 current_file_page = total_file_pages
 
-            run_refresh_callback_in_cron_after_job(gui_files.refresh)
+            gui_files.refresh()
+            focus_file_manager_asynchronously()
 
     def file_manager_next_folder_page():
         """next_folder_page"""
@@ -187,8 +189,8 @@ class Actions:
                 current_folder_page += 1
             else:
                 current_folder_page = 1
-
-            run_refresh_callback_in_cron_after_job(gui_folders.refresh)
+            gui_folders.refresh()
+            focus_file_manager_asynchronously()
 
     def file_manager_previous_folder_page():
         """previous_folder_page"""
@@ -198,8 +200,8 @@ class Actions:
                 current_folder_page -= 1
             else:
                 current_folder_page = total_folder_pages
-
-            run_refresh_callback_in_cron_after_job(gui_folders.refresh)
+            gui_folders.refresh()
+            focus_file_manager_asynchronously()
 
 
 def is_dir(f):
@@ -244,10 +246,9 @@ def get_file_map(current_path):
     )
 
 
-def run_refresh_callback_in_cron_after_job(callback):
-    """Run the callback immediately in another thread. This is used because having some actions run in the egui render function can cause all Talon egui windows to freeze."""
+def focus_file_manager_asynchronously():
+    # run in another thread to avoid slowing the render thread
     cron.after("0s", focus_file_manager)
-    cron.after("0s", callback)
 
 
 FOLDERS_WINDOW_TITLE = "Community File Manager Folders"
