@@ -38,3 +38,8 @@ class Actions:
         # directly insert the snippet body.
         # Because the number of placeholders varies, we could not do this in a .snippet file.
         actions.user.insert_snippet(snippet_body)
+
+    def markdown_insert_code_block(language_name: str):
+        """Insert a markdown code block"""
+        substitutions = {"1": language_name}
+        actions.user.insert_snippet_by_name("codeQuoteLanguage", substitutions)

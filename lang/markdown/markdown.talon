@@ -39,7 +39,7 @@ list six:
     edit.line_start()
     insert("                    - ")
 
-{user.language_mode} block: user.insert_snippet("```{language_mode}\n$0\n```")
+{user.language_mode} block: user.markdown_insert_code_block(language_mode)
 code block:
     user.deprecate_command("2026-12-28", "code block", "snip code")
     user.insert_snippet_by_name("codeQuote")
