@@ -776,6 +776,7 @@ class GUI:
     _refresh_period: str | None
     _last_height_taken: float | None
     _previous_height_taken: float | None
+    _auto_size_next_frame: bool
 
     def __init__(
         self,
@@ -814,6 +815,7 @@ class GUI:
             self.context = Context()
         self._on_close = on_close
         self._is_creating_window = True
+        self._auto_size_next_frame = False
 
     @property
     def showing(self) -> bool:
@@ -989,6 +991,14 @@ class GUI:
         if not window:
             return
 
+        if self._auto_size_next_frame:
+            self._auto_size_next_frame = False
+            self._last_height_taken = None
+            self._previous_height_taken = None
+            window.autosize = True
+            window.refresh()
+            return 
+
         # do our own auto sizing instead of the builtin for now
         # our own detection of the height is flawed unless we allow the auto sizing first
         # so when we detect a height change, temporarily re enable auto sizing
@@ -1017,8 +1027,4 @@ class GUI:
         window.refresh()
 
     def auto_size_next_frame(self):
-        self._last_height_taken = None
-        self._previous_height_taken = None
-        window = self._window
-        if window:
-            window.autosize = True
+        self._auto_size_next_frame = True
