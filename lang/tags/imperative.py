@@ -14,6 +14,11 @@ class Actions:
         """Inserts equivalent of {\n} for the active language, and places the cursor appropriately"""
         actions.user.insert_snippet_by_name("codeBlock")
 
+    def code_state_if_with_condition(condition: str):
+        """Insert the if statement with the given condition"""
+        substitutions = {"1": condition}
+        actions.user.insert_snippet_by_name("ifStatement", substitutions)
+
     def code_state_if():
         """Inserts if statement"""
         actions.user.insert_snippet_by_name("ifStatement")

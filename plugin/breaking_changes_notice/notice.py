@@ -1,37 +1,34 @@
 # notifies the user if the breaking changes document has updated
-# this expects the breaking changes document to be two directory levels above the current one
-# if the breaking changes file is moved or renamed, update the compute_breaking_changes_path_from_current_directory function
 
-import pathlib
+from talon import Module, actions, app, fs
 
-from talon import Context, Module, actions, app, fs, imgui
-
-# used to activate the tag for when the notice is showing
-ctx = Context()
-
+from ...core.gui.gui import create_italic_text, open_gui
 
 DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME: str = "do_not_show_breaking_changes_notice"
 STORED_STATE_SUBDIRECTORY_NAME: str = "breaking_changes_update_notice"
 
 
-@imgui.open(y=0)
-def notice_gui(gui: imgui.GUI):
+@open_gui(y=0, tag="user.breaking_changes_notice_showing")
+async def notice_gui(ui, ui_wrapper):
     """Notifies the user that breaking changes has changed"""
-    gui.text("There was a new breaking change.")
-    gui.text("A breaking change changes or removes some preexisting functionality.")
-    gui.text("We document breaking changes in the BREAKING_CHANGES.txt file.")
-    gui.line()
-    if gui.button("read breaking changes"):
+    ui_wrapper.header("There was a new breaking change.")
+    ui.label("A breaking change changes or removes some preexisting functionality.")
+    ui.label("We document breaking changes in the BREAKING_CHANGES.txt file.")
+    ui.separator()
+    if ui_wrapper.command_button("read breaking changes"):
         actions.user.breaking_changes_open()
-    if gui.button("breaking hide"):
+    if ui_wrapper.command_button("breaking hide"):
         actions.user.breaking_changes_notice_hide()
-    if gui.button("breaking dismiss (do not show this again)"):
+    never_show_again_button_text = ui_wrapper.concatenate_formatted_text(
+        (create_italic_text("breaking dismiss"), "  (do not show this again)")
+    )
+    if ui_wrapper.button(never_show_again_button_text):
         actions.user.breaking_changes_notice_never_show_again()
 
 
 def on_ready():
     show_breaking_changes_message_if_needed()
-    fs.watch(compute_breaking_changes_path(), on_breaking_changes_file_change)
+    fs.watch(actions.user.breaking_changes_path(), on_breaking_changes_file_change)
 
 
 def on_breaking_changes_file_change(path, flags):
@@ -53,7 +50,6 @@ def show_breaking_changes_message_if_needed():
     previous_size = compute_previous_breaking_changes_file_size(previous_size_file_name)
     if previous_size is not None and (current_size != previous_size):
         notice_gui.show()
-        ctx.tags = ["user.breaking_changes_notice_showing"]
     save_breaking_changes_file_size(previous_size_file_name, current_size)
 
 
@@ -78,8 +74,8 @@ def should_not_show_breaking_changes_notice():
 
 def get_current_breaking_changes_file_size():
     """Gets the current size of the breaking changes file"""
-    breaking_changes_path = compute_breaking_changes_path_from_current_directory()
-    stats = breaking_changes_path.stat()
+    get_breaking_changes_path = actions.user.breaking_changes_path()
+    stats = get_breaking_changes_path.stat()
     return stats.st_size
 
 
@@ -111,17 +107,6 @@ def save_breaking_changes_file_size(file_name, size):
     )
 
 
-def compute_breaking_changes_path():
-    return compute_breaking_changes_path_from_current_directory()
-
-
-def compute_breaking_changes_path_from_current_directory():
-    """Compute the path to the breaking changes file"""
-    current_directory = pathlib.Path(__file__).parent
-    grandparent = current_directory.parent.parent
-    return grandparent / "BREAKING_CHANGES.txt"
-
-
 mod = Module()
 
 mod.tag(
@@ -134,7 +119,6 @@ mod.tag(
 class Actions:
     def breaking_changes_notice_hide():
         """Hide the breaking changes notice"""
-        ctx.tags = []
         notice_gui.hide()
 
     def breaking_changes_notice_never_show_again():
@@ -143,11 +127,6 @@ class Actions:
         actions.user.stored_state_create_signal_file(
             STORED_STATE_SUBDIRECTORY_NAME, DO_NOT_SHOW_BREAKING_CHANGES_FILE_NAME
         )
-
-    def breaking_changes_open():
-        """Opens the breaking changes file"""
-        path = compute_breaking_changes_path()
-        actions.user.edit_text_file(path)
 
 
 app.register("ready", on_ready)

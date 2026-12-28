@@ -366,7 +366,7 @@ def create_spoken_forms_from_regex(source: str, pattern: re.Pattern):
     For numeric pieces detected by the regex, generates both digit-wise and full
     spoken forms for the numbers where appropriate.
     """
-    source_without_apostrophes = source.replace("'", "")
+    source_without_apostrophes = source.replace("'", "").replace("’", "")
     pieces = list(pattern.finditer(source_without_apostrophes))
     spoken_forms = [piece.group(0) for piece in pieces]
 

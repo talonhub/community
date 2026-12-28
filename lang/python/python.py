@@ -16,6 +16,8 @@ ctx.matches = r"""
 code.language: python
 """
 
+# python_docstring_fields list is deprecated as of 2026-12-08
+
 """a set of fields used in python docstrings that will follow the
 reStructuredText format"""
 docstring_fields = {
@@ -33,8 +35,13 @@ docstring_fields = {
     "todo": ".. todo:: ",
 }
 
-mod.list("python_docstring_fields", desc="python docstring fields")
+mod.list(
+    "python_docstring_fields",
+    desc="python docstring fields (deprecated 2026-12-08 in favor of user.restructured_text_directive)",
+)
 ctx.lists["user.python_docstring_fields"] = docstring_fields
+
+# end of deprecated section
 
 exception_list = [
     "BaseException",
@@ -119,7 +126,9 @@ mod.list(
 # this should be moved to a talon-list file after this becomes stable
 ctx.lists["user.python_generic_type"] = {
     "callable": "Callable",
+    "dick": "dict",
     "dictionary": "dict",
+    "frozen set": "frozenset",
     "iterable": "Iterable",
     "list": "list",
     "optional": "Optional",

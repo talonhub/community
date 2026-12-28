@@ -49,33 +49,21 @@ Usages:
 See https://github.com/talonhub/community/issues/940 for original discussion
 """
 
-import datetime as dt
 import os.path
 import warnings
 
 from talon import Module, actions, settings, speech_system
 
 REPO_DIR = os.path.dirname(os.path.dirname(__file__))
+SEE_BREAKING_CHANGES_MESSAGE = f' See {os.path.join(REPO_DIR, "BREAKING_CHANGES.txt")} (say "read breaking changes" to open) '
 
 mod = Module()
-mod.setting(
-    "deprecate_warning_interval_hours",
-    type=float,
-    desc="""How long, in hours, to wait before notifying the user again of a
-    deprecated action/command/capture.""",
-    default=24,
-)
 mod.setting(
     "strict_command_deprecation",
     type=bool,
     default=False,
     desc="Decides if deprecated commands should throw an exception, which stops the commands from running. You might find this helps you learn the new replacement commands faster.",
 )
-
-# Tells us the last time a notification was shown so we can
-# decide when to re-show it without annoying the user too
-# much
-notification_last_shown = {}
 
 # This gets reset on every phrase, so we avoid notifying more than once per
 # phrase.
@@ -101,16 +89,11 @@ def deprecate_notify(id: str, message: str):
     Notify the user about a deprecation/deactivation. id uniquely
     identifies this deprecation.
     """
-
-    maybe_last_shown = notification_last_shown.get(id)
-    now = dt.datetime.now()
-    interval = settings.get("user.deprecate_warning_interval_hours")
-    threshold = now - dt.timedelta(hours=interval)
-    if maybe_last_shown is not None and maybe_last_shown > threshold:
-        return
-
-    actions.app.notify(message, "Deprecation warning")
-    notification_last_shown[id] = now
+    actions.user.debounce_notify(
+        id,
+        body=message,
+        title="Deprecation warning",
+    )
 
 
 def post_phrase(_ignored):
@@ -146,11 +129,13 @@ class Actions:
             f'The "{name}" command is deprecated. Instead, say: "{replacement}".'
             + " See log for more."
         )
-        actions.app.notify(notification, "Deprecation warning")
+        id = f"command.{name}.{time_deprecated}"
+        deprecate_notify(id, notification)
+
         log_message = (
             f'The "{name}" command is deprecated since {time_deprecated}.'
             + f' Instead, say: "{replacement}".'
-            + f" See {os.path.join(REPO_DIR, 'BREAKING_CHANGES.txt')}"
+            + SEE_BREAKING_CHANGES_MESSAGE
         )
         # No caller makes sense, since a voice command triggered this action.
         warnings.warn_explicit(log_message, DeprecationWarning, "", 0)
@@ -171,7 +156,7 @@ class Actions:
 
         msg = (
             f"The `{name}` capture is deprecated since {time_deprecated}."
-            + f" See {os.path.join(REPO_DIR, 'BREAKING_CHANGES.txt')}"
+            + SEE_BREAKING_CHANGES_MESSAGE
             + f"{calculate_rule_info()}"
         )
         warnings.warn(msg, DeprecationWarning, stacklevel=3)
@@ -191,7 +176,7 @@ class Actions:
         msg = (
             f"The `{name}` action is deprecated since {time_deprecated}."
             + f"{replacement_msg}"
-            + f" See {os.path.join(REPO_DIR, 'BREAKING_CHANGES.txt')}"
+            + SEE_BREAKING_CHANGES_MESSAGE
             + f"{calculate_rule_info()}"
         )
         warnings.warn(msg, DeprecationWarning, stacklevel=5)
