@@ -996,13 +996,10 @@ class GUI:
             self._last_height_taken = None
             self._previous_height_taken = None
             window.autosize = True
-            window.refresh()
-            return
-
         # do our own auto sizing instead of the builtin for now
         # our own detection of the height is flawed unless we allow the auto sizing first
         # so when we detect a height change, temporarily re enable auto sizing
-        if self._last_height_taken is not None and self._props.will_auto_size():
+        elif self._last_height_taken is not None and self._props.will_auto_size():
             try:
                 current_height = window.rect.height
                 current_width = window.rect.width
@@ -1024,6 +1021,7 @@ class GUI:
                 if abs(current_height - self._last_height_taken) > INNER_MARGIN:
                     window.resize(int(current_width), int(self._last_height_taken))
             self._previous_height_taken = self._last_height_taken
+
         window.refresh()
 
     def auto_size_next_frame(self):
