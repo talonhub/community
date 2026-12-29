@@ -1,6 +1,6 @@
-import logging
-from dataclasses import dataclass, asdict
 import json
+import logging
+from dataclasses import asdict, dataclass
 
 from skia import Rect
 from talon import actions, screen
