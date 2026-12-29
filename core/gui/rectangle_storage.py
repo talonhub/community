@@ -22,7 +22,7 @@ def compute_clamped_rectangle_coordinates(rect: Rect, input_screen_rect: Rect):
 
 @dataclass
 class RelativeRectangle:
-    """The x and y are relative to an absolute rectangle's x and y. The coordinates and dimensions are fractions of the absolute rectangle's relevant dimension.`"""
+    """The x and y are relative to an absolute rectangle's x and y. The coordinates and extents are fractions of the absolute rectangle's relevant extents.`"""
 
     LATEST_VERSION = 1
 
@@ -50,7 +50,7 @@ class RelativeRectangle:
         return RelativeRectangle(x, y, width, height, RelativeRectangle.LATEST_VERSION)
 
     def compute_absolute_rectangle(self, screen_rect: Rect) -> Rect:
-        """Create an absolute rectangle by putting it on the screen and scaling it by the screen's dimensions"""
+        """Create an absolute rectangle by putting it on the screen and scaling it by the screen's extents"""
         x = screen_rect.x + screen_rect.width * self.x
         y = screen_rect.y + screen_rect.height * self.y
         width = screen_rect.width * self.width
