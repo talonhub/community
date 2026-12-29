@@ -1,8 +1,13 @@
 import talon
 
 if hasattr(talon, "test_mode"):
-    from core.gui.rectangle_storage import RelativeRectangle, compute_clamped_rectangle_coordinates
     from skia import Rect
+
+    from core.gui.rectangle_storage import (
+        RelativeRectangle,
+        compute_clamped_rectangle_coordinates,
+    )
+
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
 
     def test_can_load_version_one_rectangle_from_dictionary():
