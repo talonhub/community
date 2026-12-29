@@ -107,7 +107,7 @@ if hasattr(talon, "test_mode"):
         rectangle = Rect(x, y, 200, 100)
         _assert_clamped_matches_expected(rectangle, (x, y))
 
-    @pytest.mark.parameterize("test_case", CLAMPING_TEST_CASES)
+    @pytest.mark.parametrize("test_case", CLAMPING_TEST_CASES)
     def test_clamping(test_case):
         _assert_clamped_matches_expected(
             test_case.original_rect, test_case.clamped_point
@@ -144,7 +144,7 @@ if hasattr(talon, "test_mode"):
         actual = RelativeRectangle.from_rectangle(absolute_rectangle, SCREEN_RECT)
         assert actual == expected
 
-    @pytest.mark.parameterize("test_case", CLAMPING_TEST_CASES)
+    @pytest.mark.parametrize("test_case", CLAMPING_TEST_CASES)
     def test_computing_from_rectangle_with_clamping(test_case):
         actual = RelativeRectangle.from_rectangle(test_case.original_rect, SCREEN_RECT)
         expected = RelativeRectangle.from_rectangle(test_case.clamped_rect, SCREEN_RECT)
