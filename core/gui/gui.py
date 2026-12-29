@@ -718,7 +718,7 @@ def open_gui(
 ):
     """Decorator for for an egui callback rendering function.
     screen: the screen to render the gui on.
-    x, y, width, height: location and dimensions of the gui window relative to the screen. The width and height are fractions of the screen width/height.
+    x, y, width, height: location and extents of the gui window relative to the screen. The width and height are fractions of the screen width/height.
     refresh_period: an optional string giving a cron time period for how often to refresh the gui. egui only updates a ui when the user interacts with it, so setting this causes a periodic refresh. If you only need to update the ui under specific conditions, call .refresh() on the GUI instead.
     always_on_top: decides if the ui should be rendered as the top level.
     decorated: decides if the gui should be rendered with window borders.
@@ -811,7 +811,7 @@ class Props:
         )
 
     def create_rectangle(self, screen_rect):
-        """Create a rectangle on the screen based on the prop coordinates and dimensions"""
+        """Create a rectangle on the screen based on the prop coordinates and extends"""
         width = 1.0 if self.width is None else self.width
         height = 1.0 if self.height is None else self.height
 
@@ -855,7 +855,7 @@ class GUI:
     ):
         if not name:
             raise ValueError(
-                "You created a GUI with no name! Give it a name so that the position and dimensions can be saved!"
+                "You created a GUI with no name! Give it a name so that the position and extents can be saved!"
             )
 
         self._props = Props(
@@ -907,7 +907,7 @@ class GUI:
         if self._stored_rect is None:
             self._stored_rect = get_relative_rectangle(self._props.name)
 
-        # Do auto sizing offscreen. A stored rectangle will be used for the position but not dimensions
+        # Do auto sizing offscreen. A stored rectangle will be used for the position but not extents
         if self._props.will_auto_size():
             self._move_window_offscreen()
         # Otherwise, use the stored rectangle if present
