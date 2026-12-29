@@ -175,6 +175,7 @@ if hasattr(talon, "test_mode"):
         rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
         with patch("__main__.open", mock):
             store_relative_rectangle("name", rect)
+        print(mock.mock_calls)
         handle = mock()
         expected_text = (
             '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
