@@ -1015,7 +1015,7 @@ class GUI:
         if relative_rectangle == self._stored_rect:
             return
 
-        if self._offscreen_render_count is None or self._is_creating_window:
+        if self._offscreen_render_count is None and not self._is_creating_window:
             self._stored_rect = relative_rectangle
         if self._props.name and self._stored_rect:
             store_relative_rectangle(self._props.name, self._stored_rect)
