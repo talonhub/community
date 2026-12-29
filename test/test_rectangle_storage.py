@@ -17,6 +17,11 @@ if hasattr(talon, "test_mode"):
     from core.stored_state_management.stored_state import stored_state_directory
 
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
+    VERSION_ONE_RECTANGLE = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
+    VERSION_ONE_RECTANGLE_TEXT = (
+        '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
+    )
+    NAME_RECTANGLE_PATH = stored_state_directory / "gui_rectangles" / "name"
 
     @dataclass
     class ClampingTestcase:
@@ -174,23 +179,19 @@ if hasattr(talon, "test_mode"):
 
     def test_saving_version_one_rectangle():
         mock = mock_open()
-        rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
+        rect = VERSION_ONE_RECTANGLE
         with patch("builtins.open", mock):
             store_relative_rectangle("name", rect)
-        expected_path = stored_state_directory / "gui_rectangles" / "name"
-        mock.assert_called_once_with(expected_path, "w")
+        mock.assert_called_once_with(NAME_RECTANGLE_PATH, "w")
         handle = mock()
-        expected_text = (
-            '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
-        )
+        expected_text = VERSION_ONE_RECTANGLE_TEXT
+
         handle.write.assert_called_once_with(expected_text)
 
     def test_loading_version_one_rectangle():
-        text = '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
-        mock = mock_open(read_data=text)
-        with patch("builtins.open", mock):
+        text = VERSION_ONE_RECTANGLE_TEXT
+        with patch("builtins.open", mock_open(read_data=text)) as mock:
             rect = get_relative_rectangle("name")
-        expected_rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
-        expected_path = stored_state_directory / "gui_rectangles" / "name"
-        mock.assert_called_once_with(expected_path)
+        expected_rect = VERSION_ONE_RECTANGLE
         assert rect == expected_rect
+        mock.assert_called_once_with(NAME_RECTANGLE_PATH)
