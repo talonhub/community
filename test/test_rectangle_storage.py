@@ -11,7 +11,6 @@ if hasattr(talon, "test_mode"):
     from core.gui.rectangle_storage import (
         RelativeRectangle,
         compute_clamped_rectangle_coordinates,
-        get_relative_rectangle,
         store_relative_rectangle,
     )
 
