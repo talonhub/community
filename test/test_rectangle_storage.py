@@ -174,7 +174,7 @@ if hasattr(talon, "test_mode"):
     def test_saving_version_one_rectangle():
         mock = mock_open()
         rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
-        with patch("__main__.open", mock):
+        with patch("builtins.open", mock):
             store_relative_rectangle("name", rect)
         expected_directory = stored_state_directory / "gui_rectangles" / "name"
         mock.assert_called_once_with(expected_directory, "w")
