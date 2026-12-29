@@ -50,16 +50,28 @@ if hasattr(talon, "test_mode"):
         expected = (x, 902)
         _assert_clamped_matches_expected(rectangle, expected)
 
-    def test_clamping_if_right_offscreen():
+    def test_clamping_when_right_offscreen():
         y = 20
         rectangle = Rect(200, y, 1900, 100)
         expected = (1 + 2000 - 1900, y)
         _assert_clamped_matches_expected(rectangle, expected)
 
-    def test_clamping_if_bottom_offscreen():
+    def test_clamping_when_bottom_offscreen():
         x = 10
         rectangle = Rect(x, 900, 200, 300)
         expected = (x, 2 + 1000 - 300)
+        _assert_clamped_matches_expected(rectangle, expected)
+
+    def test_clamping_when_too_wide():
+        y = 20
+        rectangle = Rect(100, y, 4000, 100)
+        expected = (1, y)
+        _assert_clamped_matches_expected(rectangle, expected)
+
+    def test_clamping_when_too_tall():
+        x = 10
+        rectangle = Rect(x, 20, 200, 2000)
+        expected = (x, 2)
         _assert_clamped_matches_expected(rectangle, expected)
 
     def test_computing_from_rectangle():
