@@ -205,6 +205,11 @@ class App:
     platform = "mac"
 
 
+class Screen:
+    """
+    Implements something like the Talon screen module
+    """
+
 actions = Actions()
 app = App
 clip = None
@@ -213,6 +218,7 @@ ui = UI()
 settings = Settings()
 resource = Resource()
 registry = Registry()
+screen = Screen()
 
 # Indicate to test files that they should load since we're running in test mode
 test_mode = True
