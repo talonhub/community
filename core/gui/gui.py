@@ -989,12 +989,6 @@ class GUI:
             self._on_close()
         self._window = None
 
-    def _update_stored_rectangle(self, rectangle):
-        if self._offscreen_render_count is None or self._is_creating_window:
-            self._stored_rect = rectangle
-        if self._props.name and self._stored_rect:
-            store_relative_rectangle(self._props.name, self._stored_rect)
-
     async def _render(self, ui: egui.Ui) -> None:
         self._apply_theme(ui)
 
@@ -1010,16 +1004,21 @@ class GUI:
         if self._offscreen_render_count is not None:
             self._handle_offscreen_render()
         else:
-            cron.after("0ms", self._handle_successful_onscreen_render)
+            cron.after("0ms", self._update_stored_rectangle)
 
-    def _handle_successful_onscreen_render(self):
+    def _update_stored_rectangle(self):
         window, rectangle = self._get_window_with_rectangle()
         if not window:
             return
 
         relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
-        if relative_rectangle != self._stored_rect:
-            self._update_stored_rectangle(relative_rectangle)
+        if relative_rectangle == self._stored_rect:
+            return 
+
+        if self._offscreen_render_count is None or self._is_creating_window:
+            self._stored_rect = relative_rectangle
+        if self._props.name and self._stored_rect:
+            store_relative_rectangle(self._props.name, self._stored_rect)
 
     def _handle_offscreen_render(self):
         """The window might get moved offscreen so it can be sized correctly before the user sees it. Make sure the window gets refreshed enough frames for proper auto sizing and then move it onto the screen"""
