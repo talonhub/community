@@ -1,5 +1,6 @@
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
+import json
 
 from skia import Rect
 from talon import actions, screen
@@ -26,6 +27,7 @@ class RelativeRectangle:
 
     LATEST_VERSION = 1
 
+    # Because objects of this class are serialized by converting it to and from a dictionary with asdict, do not change the existing attribute names without updating the serialization and deserialization logic
     x: float
     y: float
     width: float
@@ -71,40 +73,28 @@ def report_error(context: str):
     logging.exception(message_prefix)
 
 
-def get_relative_rectangle(id: str) -> RelativeRectangle | None:
-    """Get the relative rectangle with the id from disk if possible. Otherwise return None"""
-    if not id or not actions.user.stored_state_does_file_exist(DIRECTORY_NAME, id):
+def get_relative_rectangle(name: str) -> RelativeRectangle | None:
+    """Get the relative rectangle with the name from disk if possible. Otherwise return None"""
+    if not name or not actions.user.stored_state_does_file_exist(DIRECTORY_NAME, name):
         return None
     try:
-        text = actions.user.stored_state_get_text(DIRECTORY_NAME, id)
-        parts = text.split(",")
-        version = int(parts[0])
-        values = list(map(float, parts[1:]))
-        return RelativeRectangle(*values, version=version)
+        text = actions.user.stored_state_get_text(DIRECTORY_NAME, name)
+        dictionary = json.loads(text)
+        return RelativeRectangle(**dictionary)
     except Exception:
-        report_error(f"trying to load the relative rectangle for {id}")
+        report_error(f"trying to load the relative rectangle for {name}")
         return None
 
 
-def store_relative_rectangle(id: str, rectangle: RelativeRectangle):
-    """Save the relative rectangle with the given id on disk so it can be retrieved with the id"""
-    if not id:
-        raise ValueError("You cannot store a relative rectangle without an id!")
+def store_relative_rectangle(name: str, rectangle: RelativeRectangle):
+    """Save the relative rectangle with the given name on disk so it can be retrieved with the name"""
+    if not name:
+        raise ValueError("You cannot store a relative rectangle without a name!")
     if not rectangle:
         raise ValueError("Tried to store a relative rectangle that was None!")
-    text = ",".join(
-        [
-            str(v)
-            for v in (
-                rectangle.version,
-                rectangle.x,
-                rectangle.y,
-                rectangle.width,
-                rectangle.height,
-            )
-        ]
-    )
+    dictionary = asdict(rectangle)
+    text = json.dumps(dictionary)
     try:
-        actions.user.stored_state_set_value(DIRECTORY_NAME, id, text)
+        actions.user.stored_state_set_value(DIRECTORY_NAME, name, text)
     except OSError:
-        report_error(f"trying to store the relative rectangle for {id}")
+        report_error(f"trying to store the relative rectangle for {name}")
