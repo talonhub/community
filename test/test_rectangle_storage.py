@@ -26,25 +26,25 @@ if hasattr(talon, "test_mode"):
         rectangle = Rect(x, y, 200, 100)
         _assert_clamped_matches_expected(rectangle, (x, y))
 
-    def test_clamping_if_too_far_to_the_right():
+    def test_clamping_when_too_far_to_the_right():
         y = 20
         rectangle = Rect(2100, y, 200, 100)
         expected = (1801, y)
         _assert_clamped_matches_expected(rectangle, expected)
 
-    def test_clamping_if_too_far_to_the_left():
+    def test_clamping_when_too_far_to_the_left():
         y = 20
         rectangle = Rect(-2, y, 200, 100)
         expected = (1, y)
         _assert_clamped_matches_expected(rectangle, expected)
 
-    def test_clamping_if_too_far_above():
+    def test_clamping_when_too_far_above():
         x = 10
         rectangle = Rect(x, 0, 200, 100)
         expected = (x, 2)
         _assert_clamped_matches_expected(rectangle, expected)
 
-    def test_clamping_if_too_far_below():
+    def test_clamping_when_too_far_below():
         x = 10
         rectangle = Rect(x, 1020, 200, 100)
         expected = (x, 902)
