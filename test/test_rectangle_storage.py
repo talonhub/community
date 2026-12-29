@@ -2,7 +2,7 @@ import talon
 
 if hasattr(talon, "test_mode"):
     from dataclasses import dataclass
-    from unittest.mock import patch
+    from unittest.mock import patch, mock_open
 
     import pytest
     from skia import Rect
@@ -10,6 +10,8 @@ if hasattr(talon, "test_mode"):
     from core.gui.rectangle_storage import (
         RelativeRectangle,
         compute_clamped_rectangle_coordinates,
+        get_relative_rectangle,
+        store_relative_rectangle,
     )
 
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
@@ -167,3 +169,11 @@ if hasattr(talon, "test_mode"):
         unit_screen_rect = Rect(0, 0, 1, 1)
         actual = rect.compute_absolute_rectangle(unit_screen_rect)
         assert actual == expected
+
+    def test_saving_version_one_rectangle():
+        mock = mock_open()
+        rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
+        with patch("__main__.open", mock):
+            store_relative_rectangle("name", rect)
+        expected_text = '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
+        mock.write.assert_called_once_with(expected_text)
