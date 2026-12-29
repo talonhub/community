@@ -87,10 +87,11 @@ if hasattr(talon, "test_mode"):
     class MockScreen:
         rect: Rect
 
-    def mock_nearest(*args):
+    def mock_nearest(x, y, expected_center):
+        assert (x, y) == expected_center
         return MockScreen(SCREEN_RECT)
 
-    @patch("talon.screen.nearest", create=True, new=mock_nearest)
+    @patch("talon.screen.nearest", create=True, new=lambda x, y: mock_nearest(x, y, (111, 172)))
     def test_computing_from_rectangle_with_nearest_screen():
         absolute_rectangle = Rect(11, 22, 200, 300)
         expected = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
