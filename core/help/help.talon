@@ -32,3 +32,11 @@ help formatters | help format | format help:
     user.help_formatters(user.get_formatters_words(), false)
 help re formatters | help re format | re format help:
     user.help_formatters(user.get_reformatters_words(), true)
+
+help keys: user.help_keys()
+^press$: user.help_keys(true)
+
+{user.help_secondary_scroller_name} next:
+    user.help_scrollable_element_next(help_secondary_scroller_name)
+{user.help_secondary_scroller_name} previous:
+    user.help_scrollable_element_previous(help_secondary_scroller_name)
