@@ -783,21 +783,21 @@ class Props:
         self,
         relative_coordinate,
         relative_rect_extent,
-        screen_extent=1,
-        screen_center=0.5,
+        absolute_screen_extent=1,
+        absolute_screen_center=0.5,
     ):
         """Position the coordinate on the screen.
         relative_coordinate: the relevant prop coordinate
         relative_rect_extent: the relevant extent of the rectangle
-        screen_extent: the relevant extent of the screen
-        screen_center: the center coordinate of the screen along the relevant dimension
+        absolute_screen_extent: the relevant extent of the screen
+        absolute_screen_center: the center coordinate of the screen along the relevant dimension
         """
         # if no coordinate, center the rectangle along the relevant dimension
         if relative_coordinate is None:
-            result = screen_center - relative_rect_extent / 2
+            result = absolute_screen_center - relative_rect_extent / 2
         # otherwise scale the coordinate by the relevant screen extent
         else:
-            result = screen_extent * relative_coordinate
+            result = absolute_screen_extent * relative_coordinate
         return result
 
     def compute_absolute_x(self, screen_rect, width):
