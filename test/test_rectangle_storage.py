@@ -8,6 +8,9 @@ if hasattr(talon, "test_mode"):
         compute_clamped_rectangle_coordinates,
     )
 
+    from unittest.mock import patch
+    from dataclasses import dataclass
+
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
 
     def test_can_load_version_one_rectangle_from_dictionary():
@@ -74,14 +77,28 @@ if hasattr(talon, "test_mode"):
         expected = (x, 2)
         _assert_clamped_matches_expected(rectangle, expected)
 
-    def test_computing_from_rectangle():
-        absolute_rectangle = Rect(11, 22, 200, 300)
-        expected = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
-        actual = RelativeRectangle.from_rectangle(absolute_rectangle, SCREEN_RECT)
-        assert actual == expected
-
     def test_computing_absolute_rectangle():
         relative_rectangle = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
         expected = Rect(11, 22, 200, 300)
         actual = relative_rectangle.compute_absolute_rectangle(SCREEN_RECT)
+        assert actual == expected
+
+    @dataclass
+    class MockScreen:
+        rect: Rect
+
+    def mock_nearest(*args):
+        return MockScreen(SCREEN_RECT)
+
+    @patch("talon.screen.nearest", create=True, new=mock_nearest)
+    def test_computing_from_rectangle_with_nearest_screen():
+        absolute_rectangle = Rect(11, 22, 200, 300)
+        expected = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
+        actual = RelativeRectangle.from_rectangle(absolute_rectangle)
+        assert actual == expected
+
+    def test_computing_from_rectangle():
+        absolute_rectangle = Rect(11, 22, 200, 300)
+        expected = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
+        actual = RelativeRectangle.from_rectangle(absolute_rectangle, SCREEN_RECT)
         assert actual == expected
