@@ -14,6 +14,9 @@ if hasattr(talon, "test_mode"):
         store_relative_rectangle,
     )
 
+
+    import core.stored_state_management # noqa: F401
+
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
 
     @dataclass
