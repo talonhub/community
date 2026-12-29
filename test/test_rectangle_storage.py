@@ -45,10 +45,20 @@ if hasattr(talon, "test_mode"):
             clamped_y=20,
         ),
         ClampingTestcase(
-            original_x=-2, original_y=20, width=200, height=100, clamped_x=1, clamped_y=20
+            original_x=-2,
+            original_y=20,
+            width=200,
+            height=100,
+            clamped_x=1,
+            clamped_y=20,
         ),
         ClampingTestcase(
-            original_x=10, original_y=0, width=200, height=100, clamped_x=10, clamped_y=2
+            original_x=10,
+            original_y=0,
+            width=200,
+            height=100,
+            clamped_x=10,
+            clamped_y=2,
         ),
         ClampingTestcase(
             original_x=10,
@@ -75,11 +85,21 @@ if hasattr(talon, "test_mode"):
             clamped_y=702,
         ),
         ClampingTestcase(
-            original_x=100, original_y=20, width=4000, height=100, clamped_x=1, clamped_y=20
+            original_x=100,
+            original_y=20,
+            width=4000,
+            height=100,
+            clamped_x=1,
+            clamped_y=20,
         ),
         ClampingTestcase(
-            original_x=10, original_y=20, width=200, height=2000, clamped_x=10, clamped_y=2
-        )
+            original_x=10,
+            original_y=20,
+            width=200,
+            height=2000,
+            clamped_x=10,
+            clamped_y=2,
+        ),
     ]
 
     def test_can_load_version_one_rectangle_from_dictionary():
