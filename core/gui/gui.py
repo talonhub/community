@@ -1023,8 +1023,7 @@ class GUI:
         """The window might get moved offscreen so it can be sized correctly before the user sees it. Make sure the window gets refreshed enough frames for proper auto sizing and then move it onto the screen"""
         if self._offscreen_render_count < 3:
             self._offscreen_render_count += 1
-            # do this in another thread to avoid freezing Talon
-            self._offscreen_render_job = cron.after("0ms", self.refresh)
+            self.refresh()
         elif self._offscreen_render_count == 3:
             self._offscreen_render_count += 1
             # do this in another thread to avoid freezing Talon
