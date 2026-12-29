@@ -1,10 +1,46 @@
 import talon
 
 if hasattr(talon, "test_mode"):
-    from core.gui.rectangle_storage import RelativeRectangle
+    from core.gui.rectangle_storage import RelativeRectangle, compute_clamped_rectangle_coordinates
+    from skia import Rect
+    SCREEN_RECT = Rect(1, 2, 2000, 1000)
 
     def test_can_load_version_one_rectangle_from_dictionary():
         dictionary = {"x": 0.5, "y": 0.4, "width": 0.3, "height": 0.2, "version": 1}
         rectangle = RelativeRectangle(**dictionary)
         for attribute in dictionary:
             assert dictionary[attribute] == getattr(rectangle, attribute)
+
+    def _assert_clamped_matches_expected(rectangle, expected):
+        actual = compute_clamped_rectangle_coordinates(rectangle, SCREEN_RECT)
+        assert expected == actual
+
+    def test_no_clamping_if_on_screen():
+        x = 10
+        y = 20
+        rectangle = Rect(x, y, 200, 100)
+        _assert_clamped_matches_expected(rectangle, (x, y))
+
+    def test_clamping_if_too_far_to_the_right():
+        y = 20
+        rectangle = Rect(2100, y, 200, 100)
+        expected = (1801, y)
+        _assert_clamped_matches_expected(rectangle, expected)
+
+    def test_clamping_if_too_far_to_the_left():
+        y = 20
+        rectangle = Rect(-2, y, 200, 100)
+        expected = (1, y)
+        _assert_clamped_matches_expected(rectangle, expected)
+
+    def test_clamping_if_too_far_above():
+        x = 10
+        rectangle = Rect(x, 0, 200, 100)
+        expected = (x, 2)
+        _assert_clamped_matches_expected(rectangle, expected)
+
+    def test_clamping_if_too_far_below():
+        x = 10
+        rectangle = Rect(x, 1020, 200, 100)
+        expected = (x, 902)
+        _assert_clamped_matches_expected(rectangle, expected)
