@@ -210,6 +210,7 @@ class Screen:
     Implements something like the Talon screen module
     """
 
+
 actions = Actions()
 app = App
 clip = None
