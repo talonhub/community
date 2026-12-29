@@ -1,15 +1,15 @@
 import talon
 
 if hasattr(talon, "test_mode"):
+    from dataclasses import dataclass
+    from unittest.mock import patch
+
     from skia import Rect
 
     from core.gui.rectangle_storage import (
         RelativeRectangle,
         compute_clamped_rectangle_coordinates,
     )
-
-    from unittest.mock import patch
-    from dataclasses import dataclass
 
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
 
