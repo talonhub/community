@@ -61,3 +61,9 @@ if hasattr(talon, "test_mode"):
         rectangle = Rect(x, 900, 200, 300)
         expected = (x, 2 + 1000 - 300)
         _assert_clamped_matches_expected(rectangle, expected)
+
+    def test_computing_from_rectangle():
+        absolute_rectangle = Rect(11, 22, 200, 300)
+        expected = Rect(10/2000, 20/1000, 0.1, 0.3)
+        actual = RelativeRectangle.from_rectangle(absolute_rectangle, SCREEN_RECT)
+        assert actual == expected
