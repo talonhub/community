@@ -67,3 +67,9 @@ if hasattr(talon, "test_mode"):
         expected = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
         actual = RelativeRectangle.from_rectangle(absolute_rectangle, SCREEN_RECT)
         assert actual == expected
+
+    def test_computing_absolute_rectangle():
+        relative_rectangle = RelativeRectangle(10 / 2000, 20 / 1000, 0.1, 0.3)
+        expected = Rect(11, 22, 200, 300)
+        actual = relative_rectangle.compute_absolute_rectangle(SCREEN_RECT)
+        assert actual == expected
