@@ -160,3 +160,10 @@ if hasattr(talon, "test_mode"):
         actual = RelativeRectangle.from_rectangle(test_case.original_rect, SCREEN_RECT)
         expected = RelativeRectangle.from_rectangle(test_case.clamped_rect, SCREEN_RECT)
         assert actual == expected
+
+    def test_compute_absolute_rectangle_clamps():
+        rect = RelativeRectangle(0.9, 0.5, 0.2, 0.2)
+        expected = Rect(0.8, 0.5, 0.2, 0.2)
+        unit_screen_rect = Rect(0, 0, 1, 1)
+        actual = rect.compute_absolute_rectangle(unit_screen_rect)
+        assert actual == expected
