@@ -7,10 +7,11 @@ if hasattr(talon, "test_mode"):
     import pytest
     from skia import Rect
 
-    import core.stored_state_management  # noqa: F401
+    import core.stored_state_management.stored_state  # noqa: F401
     from core.gui.rectangle_storage import (
         RelativeRectangle,
         compute_clamped_rectangle_coordinates,
+        get_relative_rectangle,
         store_relative_rectangle,
     )
 
