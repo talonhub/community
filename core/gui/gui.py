@@ -1055,7 +1055,7 @@ class GUI:
         self.refresh()
 
     def _get_window_with_rectangle(self):
-        """Return the current verson of the window alongside its width and height to avoid dealing with a stale version of the window is closed while this is running or during the client function"""
+        """Return the current verson of the window alongside its width and height to avoid dealing with a stale version if the window is closed while this is running or during the client function"""
         window = self._window
         if not window:
             return None, None
