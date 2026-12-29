@@ -27,7 +27,7 @@ class RelativeRectangle:
 
     LATEST_VERSION = 1
 
-    # Because objects of this class are serialized by converting it to and from a dictionary with asdict, do not change the existing attribute names without updating the serialization and deserialization logic
+    # Because objects of this class are serialized by converting them to and from dictionaries with asdict, do not change the existing attribute names without updating the serialization and deserialization logic
     x: float
     y: float
     width: float
