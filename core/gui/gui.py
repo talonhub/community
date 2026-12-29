@@ -780,7 +780,11 @@ class Props:
         return window
 
     def _compute_absolute_coordinate(
-        self, relative_coordinate, relative_rect_extent, screen_extent=1, screen_center=0.5
+        self,
+        relative_coordinate,
+        relative_rect_extent,
+        screen_extent=1,
+        screen_center=0.5,
     ):
         """Position the coordinate on the screen.
         relative_coordinate: the relevant prop coordinate
