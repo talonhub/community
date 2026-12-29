@@ -186,9 +186,7 @@ if hasattr(talon, "test_mode"):
         handle.write.assert_called_once_with(expected_text)
 
     def test_loading_version_one_rectangle():
-        text = (
-            '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
-        )
+        text = '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
         mock = mock_open(read_data=text)
         with patch("builtins.open", mock):
             rect = get_relative_rectangle("name")
