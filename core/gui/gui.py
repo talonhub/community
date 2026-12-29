@@ -1013,7 +1013,7 @@ class GUI:
 
         relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
         if relative_rectangle == self._stored_rect:
-            return 
+            return
 
         if self._offscreen_render_count is None or self._is_creating_window:
             self._stored_rect = relative_rectangle
