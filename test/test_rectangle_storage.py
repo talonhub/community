@@ -11,6 +11,7 @@ if hasattr(talon, "test_mode"):
     from core.gui.rectangle_storage import (
         RelativeRectangle,
         compute_clamped_rectangle_coordinates,
+        get_relative_rectangle,
         store_relative_rectangle,
     )
     from core.stored_state_management.stored_state import stored_state_directory
@@ -176,10 +177,22 @@ if hasattr(talon, "test_mode"):
         rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
         with patch("builtins.open", mock):
             store_relative_rectangle("name", rect)
-        expected_directory = stored_state_directory / "gui_rectangles" / "name"
-        mock.assert_called_once_with(expected_directory, "w")
+        expected_path = stored_state_directory / "gui_rectangles" / "name"
+        mock.assert_called_once_with(expected_path, "w")
         handle = mock()
         expected_text = (
             '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
         )
         handle.write.assert_called_once_with(expected_text)
+
+    def test_loading_version_one_rectangle():
+        text = (
+            '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1}'
+        )
+        mock = mock_open(read_data=text)
+        with patch("builtins.open", mock):
+            rect = get_relative_rectangle("name")
+        expected_rect = RelativeRectangle(0.1, 0.2, 0.3, 0.4, version=1)
+        expected_path = stored_state_directory / "gui_rectangles" / "name"
+        mock.assert_called_once_with(expected_path)
+        assert rect == expected_rect
