@@ -194,5 +194,5 @@ if hasattr(talon, "test_mode"):
         with patch("builtins.open", mock_open(read_data=text)) as mock:
             rect = get_relative_rectangle("name")
         expected_rect = VERSION_ONE_RECTANGLE
-        assert rect == expected_rect
         mock.assert_called_once_with(NAME_RECTANGLE_PATH)
+        assert rect == expected_rect
