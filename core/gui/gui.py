@@ -1017,7 +1017,6 @@ class GUI:
 
         if self._offscreen_render_count is None and not self._is_creating_window:
             self._stored_rect = relative_rectangle
-        if self._stored_rect:
             store_relative_rectangle(self._props.name, self._stored_rect)
 
     def _prepare_window_for_on_screen_render(self):
