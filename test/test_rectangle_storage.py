@@ -8,12 +8,12 @@ if hasattr(talon, "test_mode"):
     from skia import Rect
 
     import core.stored_state_management.stored_state  # noqa: F401
-    from core.stored_state_management.stored_state import stored_state_directory
     from core.gui.rectangle_storage import (
         RelativeRectangle,
         compute_clamped_rectangle_coordinates,
         store_relative_rectangle,
     )
+    from core.stored_state_management.stored_state import stored_state_directory
 
     SCREEN_RECT = Rect(1, 2, 2000, 1000)
 
