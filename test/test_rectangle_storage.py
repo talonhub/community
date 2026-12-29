@@ -35,60 +35,51 @@ if hasattr(talon, "test_mode"):
         def clamped_point(self):
             return self.clamped_x, self.clamped_y
 
-    too_far_to_the_right_test_case = ClampingTestcase(
-        original_x=2100,
-        original_y=20,
-        width=200,
-        height=100,
-        clamped_x=1801,
-        clamped_y=20,
-    )
-    too_far_to_the_left_test_case = ClampingTestcase(
-        original_x=-2, original_y=20, width=200, height=100, clamped_x=1, clamped_y=20
-    )
-    too_far_above_test_case = ClampingTestcase(
-        original_x=10, original_y=0, width=200, height=100, clamped_x=10, clamped_y=2
-    )
-    too_far_below_test_case = ClampingTestcase(
-        original_x=10,
-        original_y=1020,
-        width=200,
-        height=100,
-        clamped_x=10,
-        clamped_y=902,
-    )
-    right_offscreen_test_case = ClampingTestcase(
-        original_x=200,
-        original_y=20,
-        width=1900,
-        height=100,
-        clamped_x=1 + 2000 - 1900,
-        clamped_y=20,
-    )
-    bottom_offscreen_test_case = ClampingTestcase(
-        original_x=10,
-        original_y=900,
-        width=200,
-        height=300,
-        clamped_x=10,
-        clamped_y=702,
-    )
-    too_wide_test_case = ClampingTestcase(
-        original_x=100, original_y=20, width=4000, height=100, clamped_x=1, clamped_y=20
-    )
-    too_tall_test_case = ClampingTestcase(
-        original_x=10, original_y=20, width=200, height=2000, clamped_x=10, clamped_y=2
-    )
-
-    CLAMPING_TEST_CASES: list[ClampingTestcase] = [
-        too_far_to_the_right_test_case,
-        too_far_to_the_left_test_case,
-        too_far_above_test_case,
-        too_far_below_test_case,
-        right_offscreen_test_case,
-        bottom_offscreen_test_case,
-        too_wide_test_case,
-        too_tall_test_case,
+    CLAMPING_TEST_CASES = [
+        ClampingTestcase(
+            original_x=2100,
+            original_y=20,
+            width=200,
+            height=100,
+            clamped_x=1801,
+            clamped_y=20,
+        ),
+        ClampingTestcase(
+            original_x=-2, original_y=20, width=200, height=100, clamped_x=1, clamped_y=20
+        ),
+        ClampingTestcase(
+            original_x=10, original_y=0, width=200, height=100, clamped_x=10, clamped_y=2
+        ),
+        ClampingTestcase(
+            original_x=10,
+            original_y=1020,
+            width=200,
+            height=100,
+            clamped_x=10,
+            clamped_y=902,
+        ),
+        ClampingTestcase(
+            original_x=200,
+            original_y=20,
+            width=1900,
+            height=100,
+            clamped_x=1 + 2000 - 1900,
+            clamped_y=20,
+        ),
+        ClampingTestcase(
+            original_x=10,
+            original_y=900,
+            width=200,
+            height=300,
+            clamped_x=10,
+            clamped_y=702,
+        ),
+        ClampingTestcase(
+            original_x=100, original_y=20, width=4000, height=100, clamped_x=1, clamped_y=20
+        ),
+        ClampingTestcase(
+            original_x=10, original_y=20, width=200, height=2000, clamped_x=10, clamped_y=2
+        )
     ]
 
     def test_can_load_version_one_rectangle_from_dictionary():
