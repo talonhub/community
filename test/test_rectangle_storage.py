@@ -211,7 +211,7 @@ if hasattr(talon, "test_mode"):
             "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
         )
         with patch("builtins.open", mock_open(read_data=mock_read_text)) as mock:
-            rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
+            rect = get_relative_rectangle(name)
         return rect, mock
 
     def test_loading_version_one_rectangle():
