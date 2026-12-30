@@ -51,19 +51,26 @@ if hasattr(talon, "test_mode"):
     def test_absolute_coordinate_relative_coordinate_takes_priority_over_extant():
         relative_coordinate = 0.75
         screen_extant = 1000
-        assert _compute_absolute_coordinate(relative_coordinate, 999.0, screen_extant, 500) == relative_coordinate*screen_extant
+        assert (
+            _compute_absolute_coordinate(relative_coordinate, 999.0, screen_extant, 500)
+            == relative_coordinate * screen_extant
+        )
 
     def test_absolute_coordinate_centering_with_screen_information():
         relative_extant = 0.1
         screen_center = 0.5
         result = _compute_absolute_coordinate(None, relative_extant, 1, screen_center)
-        assert result == screen_center - relative_extant/2
+        assert result == screen_center - relative_extant / 2
 
     def test_absolute_coordinate_scaling_with_screen_information():
         relative_coordinate = 0.2
         screen_extent = 200
-        assert _compute_absolute_coordinate(relative_coordinate, None, 
-screen_extent, 2000000) == relative_coordinate*screen_extent
+        assert (
+            _compute_absolute_coordinate(
+                relative_coordinate, None, screen_extent, 2000000
+            )
+            == relative_coordinate * screen_extent
+        )
 
     def test_none_props_absolute_coordinates():
         width = 400
