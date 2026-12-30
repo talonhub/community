@@ -194,6 +194,16 @@ if hasattr(talon, "test_mode"):
 
         handle.write.assert_called_once_with(expected_text)
 
+    def _assert_saving_rectangle_raises_exception(name, rectangle):
+        with pytest.raises(ValueError):
+            store_relative_rectangle(name, rectangle)
+
+    def test_saving_relative_rectangle_without_name_raises_exception():
+        _assert_saving_rectangle_raises_exception("", VERSION_ONE_RECTANGLE)
+
+    def test_saving_relative_rectangle_without_rectangle_raises_exception():
+        _assert_saving_rectangle_raises_exception(RECTANGLE_FILE_NAME, None)
+
     def test_loading_version_one_rectangle():
         talon.actions.register_test_action(
             "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
