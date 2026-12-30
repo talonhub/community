@@ -24,9 +24,7 @@ if hasattr(talon, "test_mode"):
     RECTANGLE_DIRECTORY_NAME = "gui_rectangles"
     NAME_RECTANGLE_PATH = stored_state_directory / RECTANGLE_DIRECTORY_NAME / "name"
     RECTANGLE_FILE_NAME = "name"
-    INVALID_RECTANGLE_TEXT = (
-        '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1, "chicken": "super"}'
-    )
+    INVALID_RECTANGLE_TEXT = '{"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "version": 1, "chicken": "super"}'
 
     def mock_stored_state_does_file_exist(directory, name):
         return name == RECTANGLE_FILE_NAME and directory == RECTANGLE_DIRECTORY_NAME
@@ -235,12 +233,13 @@ if hasattr(talon, "test_mode"):
 
         talon.actions.register_test_action("app", "notify", mock_app_notify)
         text = INVALID_RECTANGLE_TEXT
-        with patch("logging.exception", mock_logging_exception), patch("builtins.open", mock_open(read_data=text)) as mock_file_open:
+        with (
+            patch("logging.exception", mock_logging_exception),
+            patch("builtins.open", mock_open(read_data=text)) as mock_file_open,
+        ):
             rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
         assert rect == None
         mock_file_open.assert_called_once_with(NAME_RECTANGLE_PATH)
         for m in (mock_app_notify, mock_logging_exception):
             m.assert_called_once()
             assert "Something went wrong" in m.call_args.args[0]
-
-
