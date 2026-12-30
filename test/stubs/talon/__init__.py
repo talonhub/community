@@ -211,14 +211,6 @@ class Screen:
     """
 
 
-class Egui:
-    """
-    Implements something like the Talon egui module
-    """
-
-    Window = object
-
-
 class Cron:
     """
     Implements something like the Talon cron module
@@ -234,7 +226,6 @@ settings = Settings()
 resource = Resource()
 registry = Registry()
 screen = Screen()
-egui = Egui()
 cron = Cron()
 
 # Indicate to test files that they should load since we're running in test mode
