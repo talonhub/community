@@ -204,51 +204,39 @@ if hasattr(talon, "test_mode"):
     def test_saving_relative_rectangle_without_rectangle_raises_exception():
         _assert_saving_rectangle_raises_exception(RECTANGLE_FILE_NAME, None)
 
-    def test_loading_version_one_rectangle():
+    def _load_rectangle(name=RECTANGLE_FILE_NAME, mock_read_text=VERSION_ONE_RECTANGLE_TEXT):
         talon.actions.register_test_action(
             "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
         )
-        text = VERSION_ONE_RECTANGLE_TEXT
-        with patch("builtins.open", mock_open(read_data=text)) as mock:
+        with patch("builtins.open", mock_open(read_data=mock_read_text)) as mock:
             rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
+        return rect, mock
+
+    def test_loading_version_one_rectangle():
+        rect, mock = _load_rectangle()
         mock.assert_called_once_with(NAME_RECTANGLE_PATH)
         assert rect == VERSION_ONE_RECTANGLE
 
     def test_loading_nonexistent_rectangle_gives_none():
-        talon.actions.register_test_action(
-            "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
-        )
-        text = VERSION_ONE_RECTANGLE_TEXT
-        with patch("builtins.open", mock_open(read_data=text)) as mock:
-            rect = get_relative_rectangle("does_not_exist")
+        rect, mock = _load_rectangle("nonexistent_rectangle")
         assert rect is None
         mock.assert_not_called()
 
     def test_loading_invalid_rectangle_text_gives_none():
-        talon.actions.register_test_action(
-            "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
-        )
         talon.actions.register_test_action("app", "notify", MagicMock())
-        text = INVALID_RECTANGLE_TEXT
-        with patch("builtins.open", mock_open(read_data=text)) as mock:
-            rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
+        rect, mock = _load_rectangle(mock_read_text=INVALID_RECTANGLE_TEXT)
         assert rect is None
         mock.assert_called_once_with(NAME_RECTANGLE_PATH)
 
     def test_loading_invalid_rectangle_reports_error():
-        talon.actions.register_test_action(
-            "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
-        )
         mock_app_notify = MagicMock()
         talon.actions.register_test_action("app", "notify", mock_app_notify)
         mock_logging_exception = MagicMock()
 
-        text = INVALID_RECTANGLE_TEXT
         with (
             patch("logging.exception", mock_logging_exception),
-            patch("builtins.open", mock_open(read_data=text)) as mock_file_open,
         ):
-            get_relative_rectangle(RECTANGLE_FILE_NAME)
+            _, mock_file_open = _load_rectangle(mock_read_text=INVALID_RECTANGLE_TEXT)
         mock_file_open.assert_called_once_with(NAME_RECTANGLE_PATH)
         for m in (mock_app_notify, mock_logging_exception):
             m.assert_called_once()
