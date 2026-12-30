@@ -218,10 +218,12 @@ class Egui:
 
     Window = object
 
+
 class Cron:
     """
     Implements something like the Talon cron module
     """
+
 
 actions = Actions()
 app = App
