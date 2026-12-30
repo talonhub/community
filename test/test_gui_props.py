@@ -35,8 +35,7 @@ if hasattr(talon, "test_mode"):
     def test_absolute_coordinate_from_screen_and_zero_extant():
         center = SCREEN_RECT.width * 3 / 2
         assert (
-            _compute_absolute_coordinate(None, 0, SCREEN_RECT.width, center)
-            == center
+            _compute_absolute_coordinate(None, 0, SCREEN_RECT.width, center) == center
         )
 
     def test_absolute_coordinate_from_coordinate_and_zero_extant():
