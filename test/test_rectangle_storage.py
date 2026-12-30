@@ -211,7 +211,7 @@ if hasattr(talon, "test_mode"):
         text = VERSION_ONE_RECTANGLE_TEXT
         with patch("builtins.open", mock_open(read_data=text)) as mock:
             rect = get_relative_rectangle("does_not_exist")
-        assert rect == None
+        assert rect is None
         mock.assert_not_called()
 
     def test_loading_invalid_rectangle_text_gives_none():
@@ -222,7 +222,7 @@ if hasattr(talon, "test_mode"):
         text = INVALID_RECTANGLE_TEXT
         with patch("builtins.open", mock_open(read_data=text)) as mock:
             rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
-        assert rect == None
+        assert rect is None
         mock.assert_called_once_with(NAME_RECTANGLE_PATH)
 
     def test_loading_invalid_rectangle_reports_error():
@@ -239,7 +239,7 @@ if hasattr(talon, "test_mode"):
             patch("builtins.open", mock_open(read_data=text)) as mock_file_open,
         ):
             rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
-        assert rect == None
+        assert rect is None
         mock_file_open.assert_called_once_with(NAME_RECTANGLE_PATH)
         for m in (mock_app_notify, mock_logging_exception):
             m.assert_called_once()
