@@ -210,6 +210,11 @@ class Screen:
     Implements something like the Talon screen module
     """
 
+class Egui:
+    """
+    Implements something like the Talon egui module
+    """
+    Window = object
 
 actions = Actions()
 app = App
@@ -220,6 +225,7 @@ settings = Settings()
 resource = Resource()
 registry = Registry()
 screen = Screen()
+egui = Egui()
 
 # Indicate to test files that they should load since we're running in test mode
 test_mode = True
