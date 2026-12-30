@@ -204,7 +204,9 @@ if hasattr(talon, "test_mode"):
     def test_saving_relative_rectangle_without_rectangle_raises_exception():
         _assert_saving_rectangle_raises_exception(RECTANGLE_FILE_NAME, None)
 
-    def _load_rectangle(name=RECTANGLE_FILE_NAME, mock_read_text=VERSION_ONE_RECTANGLE_TEXT):
+    def _load_rectangle(
+        name=RECTANGLE_FILE_NAME, mock_read_text=VERSION_ONE_RECTANGLE_TEXT
+    ):
         talon.actions.register_test_action(
             "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
         )
