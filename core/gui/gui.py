@@ -748,6 +748,26 @@ def open_gui(
     return open_inner
 
 
+def _compute_absolute_coordinate(
+    relative_coordinate,
+    relative_rect_extent,
+    absolute_screen_extent=1,
+    absolute_screen_center=0.5,
+):
+    """Position the coordinate on the screen.
+    relative_coordinate: the relevant prop coordinate
+    relative_rect_extent: the relevant extent of the rectangle
+    absolute_screen_extent: the relevant extent of the screen
+    absolute_screen_center: the center coordinate of the screen along the relevant dimension
+    """
+    # if no coordinate, center the rectangle along the relevant dimension
+    if relative_coordinate is None:
+        result = absolute_screen_center - relative_rect_extent / 2
+    # otherwise scale the coordinate by the relevant screen extent
+    else:
+        result = absolute_screen_extent * relative_coordinate
+    return result
+
 @dataclass
 class Props:
     """Contains information on how to render the ui"""
@@ -779,34 +799,13 @@ class Props:
         window.set_content(callback)
         return window
 
-    def _compute_absolute_coordinate(
-        self,
-        relative_coordinate,
-        relative_rect_extent,
-        absolute_screen_extent=1,
-        absolute_screen_center=0.5,
-    ):
-        """Position the coordinate on the screen.
-        relative_coordinate: the relevant prop coordinate
-        relative_rect_extent: the relevant extent of the rectangle
-        absolute_screen_extent: the relevant extent of the screen
-        absolute_screen_center: the center coordinate of the screen along the relevant dimension
-        """
-        # if no coordinate, center the rectangle along the relevant dimension
-        if relative_coordinate is None:
-            result = absolute_screen_center - relative_rect_extent / 2
-        # otherwise scale the coordinate by the relevant screen extent
-        else:
-            result = absolute_screen_extent * relative_coordinate
-        return result
-
     def compute_absolute_x(self, screen_rect, width):
-        return self._compute_absolute_coordinate(
+        return _compute_absolute_coordinate(
             self.x, width, screen_rect.width, screen_rect.center.x
         )
 
     def compute_absolute_y(self, screen_rect, height):
-        return self._compute_absolute_coordinate(
+        return _compute_absolute_coordinate(
             self.y, height, screen_rect.height, screen_rect.center.y
         )
 
@@ -815,8 +814,8 @@ class Props:
         width = 1.0 if self.width is None else self.width
         height = 1.0 if self.height is None else self.height
 
-        x = self._compute_absolute_coordinate(self.x, width)
-        y = self._compute_absolute_coordinate(self.y, height)
+        x = _compute_absolute_coordinate(self.x, width)
+        y = _compute_absolute_coordinate(self.y, height)
 
         relative_rectangle = RelativeRectangle(x, y, width, height)
         return relative_rectangle.compute_absolute_rectangle(screen_rect)
