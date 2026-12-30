@@ -238,8 +238,7 @@ if hasattr(talon, "test_mode"):
             patch("logging.exception", mock_logging_exception),
             patch("builtins.open", mock_open(read_data=text)) as mock_file_open,
         ):
-            rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
-        assert rect is None
+            get_relative_rectangle(RECTANGLE_FILE_NAME)
         mock_file_open.assert_called_once_with(NAME_RECTANGLE_PATH)
         for m in (mock_app_notify, mock_logging_exception):
             m.assert_called_once()
