@@ -218,6 +218,10 @@ class Egui:
 
     Window = object
 
+class Cron:
+    """
+    Implements something like the Talon cron module
+    """
 
 actions = Actions()
 app = App
@@ -229,6 +233,7 @@ resource = Resource()
 registry = Registry()
 screen = Screen()
 egui = Egui()
+cron = Cron()
 
 # Indicate to test files that they should load since we're running in test mode
 test_mode = True
