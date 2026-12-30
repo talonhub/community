@@ -188,8 +188,8 @@ if hasattr(talon, "test_mode"):
 
         handle.write.assert_called_once_with(expected_text)
 
-    @patch("talon.actions.user.stored_state_does_file_exist", new=lambda a, b: True)
     def test_loading_version_one_rectangle():
+        talon.actions.register_test_action("user", "stored_state_does_file_exist", lambda a, b: True)
         text = VERSION_ONE_RECTANGLE_TEXT
         with patch("builtins.open", mock_open(read_data=text)) as mock:
             rect = get_relative_rectangle("name")
