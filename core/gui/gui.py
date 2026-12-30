@@ -768,6 +768,7 @@ def _compute_absolute_coordinate(
         result = absolute_screen_extent * relative_coordinate
     return result
 
+
 @dataclass
 class Props:
     """Contains information on how to render the ui"""
