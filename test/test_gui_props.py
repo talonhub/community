@@ -65,9 +65,7 @@ if hasattr(talon, "test_mode"):
         relative_coordinate = 0.2
         screen_extent = 200
         assert (
-            _compute_absolute_coordinate(
-                relative_coordinate, 0, screen_extent, 2000000
-            )
+            _compute_absolute_coordinate(relative_coordinate, 0, screen_extent, 2000000)
             == relative_coordinate * screen_extent
         )
 
