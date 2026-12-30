@@ -218,6 +218,7 @@ if hasattr(talon, "test_mode"):
         talon.actions.register_test_action(
             "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
         )
+        talon.actions.register_test_action("app", "notify", MagicMock())
         text = INVALID_RECTANGLE_TEXT
         with patch("builtins.open", mock_open(read_data=text)) as mock:
             rect = get_relative_rectangle(RECTANGLE_FILE_NAME)
@@ -229,9 +230,9 @@ if hasattr(talon, "test_mode"):
             "user", "stored_state_does_file_exist", mock_stored_state_does_file_exist
         )
         mock_app_notify = MagicMock()
+        talon.actions.register_test_action("app", "notify", mock_app_notify)
         mock_logging_exception = MagicMock()
 
-        talon.actions.register_test_action("app", "notify", mock_app_notify)
         text = INVALID_RECTANGLE_TEXT
         with (
             patch("logging.exception", mock_logging_exception),
