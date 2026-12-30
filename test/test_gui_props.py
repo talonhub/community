@@ -29,18 +29,18 @@ if hasattr(talon, "test_mode"):
         RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT
     )
 
-    def test_absolute_coordinate_from_nothing():
-        assert _compute_absolute_coordinate(None, None) == 0.5
+    def test_absolute_coordinate_from_no_relative_coordinate_and_zero_extant():
+        assert _compute_absolute_coordinate(None, 0) == 0.5
 
-    def test_absolute_coordinate_from_screen_only():
+    def test_absolute_coordinate_from_screen_and_zero_extant():
         center = SCREEN_RECT.width * 3 / 2
         assert (
-            _compute_absolute_coordinate(None, None, SCREEN_RECT.width, center)
+            _compute_absolute_coordinate(None, 0, SCREEN_RECT.width, center)
             == center
         )
 
-    def test_absolute_coordinate_from_coordinate_only():
-        assert _compute_absolute_coordinate(RECTANGLE_X, None) == RECTANGLE_X
+    def test_absolute_coordinate_from_coordinate_and_zero_extant():
+        assert _compute_absolute_coordinate(RECTANGLE_X, 0) == RECTANGLE_X
 
     def test_absolute_coordinate_from_extent_only():
         assert (
