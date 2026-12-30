@@ -210,11 +210,14 @@ class Screen:
     Implements something like the Talon screen module
     """
 
+
 class Egui:
     """
     Implements something like the Talon egui module
     """
+
     Window = object
+
 
 actions = Actions()
 app = App
