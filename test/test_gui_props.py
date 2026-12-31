@@ -2,7 +2,6 @@ import talon
 
 if hasattr(talon, "test_mode"):
     import itertools
-    from dataclasses import dataclass
 
     import pytest
     from skia import Rect
