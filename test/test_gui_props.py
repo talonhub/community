@@ -153,14 +153,13 @@ if hasattr(talon, "test_mode"):
         assert props.will_auto_size()
 
     def test_width_property_returns_given_width():
-        assert RECTANGLE_WIDTH == RECTANGLE_PROPS.width
+        assert RECTANGLE_PROPS.width == RECTANGLE_WIDTH
 
     def test_width_property_returns_given_height():
-        assert RECTANGLE_HEIGHT == RECTANGLE_PROPS.height
+        assert RECTANGLE_PROPS.height == RECTANGLE_HEIGHT
 
     def test_width_property_gives_one_given_no_width():
-        assert 1.0 == NONE.width
+        assert NONE.width == 1.0
 
     def test_height_property_gives_one_given_no_height():
-        assert 1.0 == NONE.height
-
+        assert NONE.height == 1.0
