@@ -747,6 +747,7 @@ def open_gui(
 
     return open_inner
 
+
 class GUI:
     """Manages an egui window"""
 

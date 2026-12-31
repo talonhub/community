@@ -125,12 +125,8 @@ if hasattr(talon, "test_mode"):
 
         width = props.width * SCREEN_RECT.width
         height = props.height * SCREEN_RECT.height
-        expected_x = props.compute_absolute_x(
-            SCREEN_RECT, width
-        )
-        expected_y = props.compute_absolute_y(
-            SCREEN_RECT, height
-        )
+        expected_x = props.compute_absolute_x(SCREEN_RECT, width)
+        expected_y = props.compute_absolute_y(SCREEN_RECT, height)
         expected_x, expected_y = compute_clamped_rectangle_coordinates(
             Rect(expected_x, expected_y, width, height), SCREEN_RECT
         )
