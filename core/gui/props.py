@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from talon.egui import Window
 from talon.screen import Screen
+
 from .rectangle_storage import RelativeRectangle
 
 
@@ -23,7 +24,7 @@ def _compute_absolute_coordinate(
         result = absolute_screen_center - relative_rect_extent / 2
     # otherwise scale the coordinate by the relevant screen extent and add the start of the screen
     else:
-        screen_start = (absolute_screen_center - absolute_screen_extent/2)
+        screen_start = absolute_screen_center - absolute_screen_extent / 2
         result = absolute_screen_extent * relative_coordinate + screen_start
     return result
 

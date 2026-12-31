@@ -66,8 +66,10 @@ if hasattr(talon, "test_mode"):
         screen_extent = 200
         screen_center = 2000000
         assert (
-            _compute_absolute_coordinate(relative_coordinate, 0, screen_extent, screen_center)
-            == relative_coordinate * screen_extent + screen_center - screen_extent/2
+            _compute_absolute_coordinate(
+                relative_coordinate, 0, screen_extent, screen_center
+            )
+            == relative_coordinate * screen_extent + screen_center - screen_extent / 2
         )
 
     def test_none_props_absolute_coordinates():
