@@ -422,6 +422,30 @@ def focus_file_manager():
     if window and window != ui.active_window():
         actions.user.switcher_focus_window(window)
 
+def is_tag_missing():
+    return "user.file_manager" not in scope.get("tag")
+
+def hide_pickers_if_tag_missing():
+    global cached_path
+    if is_tag_missing():
+        actions.user.file_manager_hide_pickers()
+        clear_lists()
+        cached_path = None
+
+class HidePickersJob:
+    __slots__ = ('job',)
+    def __init__(self):
+        self.job = None
+
+    def reset_job(self):
+        if self.job:
+            cron.cancel(self.job)
+            self.job = None
+
+    def start_job(self):
+        self.reset_job()
+        self.job = cron.after("500ms", hide_pickers_if_tag_missing)
+hide_pickers_job = HidePickersJob()
 
 def win_event_handler(window):
     global cached_path, file_manager_window
@@ -429,11 +453,6 @@ def win_event_handler(window):
     # on windows, we get events from the clock
     # and such, so this check is important
     if not window.app.exe or window != ui.active_window():
-        return
-
-    is_tag_missing = "user.file_manager" not in scope.get("tag")
-
-    if window == file_manager_window and file_manager_window and is_tag_missing:
         return
 
     is_window_app_talon = window.app.name == "Talon"
@@ -444,16 +463,15 @@ def win_event_handler(window):
         focus_file_manager()
         return
 
-    if is_tag_missing:
+    if is_tag_missing():
         if is_mac and is_window_app_talon:
             # On Mac with Talon1.0, we could not get the window title reliably when the file manager windows are focused
             # leave them open if the current app is Talon for now
             return
-        actions.user.file_manager_hide_pickers()
-        clear_lists()
-        cached_path = None
+        hide_pickers_job.start_job()
         return
     file_manager_window = window
+    hide_pickers_job.reset_job()
 
     path = actions.user.file_manager_current_path()
 
