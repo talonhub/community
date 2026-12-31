@@ -98,29 +98,21 @@ if hasattr(talon, "test_mode"):
         """Return an iterator over every possible combination of n boolean values"""
         return itertools.product((True, False), repeat=n)
 
-    @dataclass
-    class RectangleCreationTestCase:
-        include_x: bool
-        include_y: bool
-        include_width: bool
-        include_height: bool
-
-    rectangle_creation_test_cases = [
-        RectangleCreationTestCase(*values) for values in enumerate_boolean_values(4)
-    ]
-
-    @pytest.mark.parametrize("test_case", rectangle_creation_test_cases)
-    def test_rectangle_creation_coordinates(test_case):
-        inclusions = [
-            test_case.include_x,
-            test_case.include_y,
-            test_case.include_width,
-            test_case.include_height,
-        ]
+    def _create_rectangle_creation_test_cases():
+        inclusion_cases = [list(enumerate_boolean_values(4))]
+        result = []
         values = [RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT]
-        zipping = zip(values, inclusions, strict=True)
-        arguments = [value if include else None for value, include in zipping]
-        props = _create_props(*arguments)
+        for case in inclusion_cases:
+            zipping = zip(values, case, strict=True)
+            arguments = [value if include else None for value, include in zipping]
+            props = _create_props(*arguments)
+            result.append(props)
+        return result
+
+    rectangle_creation_test_cases = _create_rectangle_creation_test_cases()
+
+    @pytest.mark.parametrize("props", rectangle_creation_test_cases)
+    def test_rectangle_creation_coordinates(props):
         actual = props.create_rectangle(SCREEN_RECT)
 
         width = props.width * SCREEN_RECT.width
@@ -132,6 +124,13 @@ if hasattr(talon, "test_mode"):
         )
         assert actual.x == expected_x
         assert actual.y == expected_y
+
+    @pytest.mark.parametrize("props", rectangle_creation_test_cases)
+    def test_rectangle_creation_extents(props):
+        actual = props.create_rectangle(SCREEN_RECT)
+        expected_width = props.width * SCREEN_RECT.width
+        expected_height = props.height * SCREEN_RECT.height
+        assert (actual.width, actual.height) == (expected_width, expected_height)
 
     def test_no_auto_sizing_with_height_and_width():
         assert not RECTANGLE_PROPS.will_auto_size()
