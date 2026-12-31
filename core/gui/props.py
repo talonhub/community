@@ -46,14 +46,14 @@ class Props:
 
     @property
     def width(self):
-        return 1.0 if self.width is None else self.width
+        return 1.0 if self._width is None else self._width
 
     @property
     def height(self):
-        return 1.0 if self.height is None else self.height
+        return 1.0 if self._height is None else self._height
 
     def will_auto_size(self):
-        return self.width is None or self.height is None
+        return self._width is None or self._height is None
 
     def create_window(self, callback):
         """Create a window for rendering the callback on a ui. This allows wrapping the render callable."""
