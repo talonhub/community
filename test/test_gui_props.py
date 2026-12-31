@@ -1,6 +1,7 @@
 import talon
 
 if hasattr(talon, "test_mode"):
+    from dataclasses import dataclass
     import itertools
 
     import pytest
@@ -33,48 +34,45 @@ if hasattr(talon, "test_mode"):
         RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT
     )
 
-    def test_absolute_coordinate_from_no_relative_coordinate_and_zero_extant():
-        assert _compute_absolute_coordinate(None, 0) == 0.5
+    @dataclass
+    class AbsoluteCoordinateTestCase:
+        expected: float
+        relative_coordinate: float | None = None
+        relative_rect_extent: float = 0
+        absolute_screen_extent: float | None = None
+        absolute_screen_center: float | None = None
+    
+    ARBITRARY_CENTER = SCREEN_RECT.width * 3 / 2
+    ARBITRARY_RELATIVE_COORDINATE = 0.75
+    ARBITRARY_SCREEN_EXTENT = 1000
 
-    def test_absolute_coordinate_from_screen_and_zero_extant():
-        center = SCREEN_RECT.width * 3 / 2
-        assert (
-            _compute_absolute_coordinate(None, 0, SCREEN_RECT.width, center) == center
-        )
+    PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE = 0.2
+    PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT = 200
+    PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER = 2000000
+    PLACEMENT_ONSCREEN_TEST_EXPECTED = PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE*PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT + PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER - PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT / 2
 
-    def test_absolute_coordinate_from_coordinate_and_zero_extant():
-        assert _compute_absolute_coordinate(RECTANGLE_X, 0) == RECTANGLE_X
+    absolute_coordinate_test_cases = [
+        AbsoluteCoordinateTestCase(0.5, None, 0),
+        AbsoluteCoordinateTestCase(ARBITRARY_CENTER, None, 0, SCREEN_RECT.width, ARBITRARY_CENTER),
+        AbsoluteCoordinateTestCase(RECTANGLE_X, RECTANGLE_X, 0),
+        AbsoluteCoordinateTestCase(0.5 - RECTANGLE_WIDTH / 2, None, RECTANGLE_WIDTH),
+        AbsoluteCoordinateTestCase(ARBITRARY_SCREEN_EXTENT*ARBITRARY_RELATIVE_COORDINATE, ARBITRARY_RELATIVE_COORDINATE, 999.0, ARBITRARY_SCREEN_EXTENT, 500),
+        AbsoluteCoordinateTestCase(0.5 - 0.1/2, 0.1, 1, 0.5),
+        AbsoluteCoordinateTestCase(PLACEMENT_ONSCREEN_TEST_EXPECTED, 0, PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT, PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER)
+    ]
 
-    def test_absolute_coordinate_from_extent_only():
-        assert (
-            _compute_absolute_coordinate(None, RECTANGLE_WIDTH)
-            == 0.5 - RECTANGLE_WIDTH / 2
-        )
-
-    def test_absolute_coordinate_relative_coordinate_takes_priority_over_extant():
-        relative_coordinate = 0.75
-        screen_extant = 1000
-        assert (
-            _compute_absolute_coordinate(relative_coordinate, 999.0, screen_extant, 500)
-            == relative_coordinate * screen_extant
-        )
-
-    def test_absolute_coordinate_centering_with_screen_information():
-        relative_extant = 0.1
-        screen_center = 0.5
-        result = _compute_absolute_coordinate(None, relative_extant, 1, screen_center)
-        assert result == screen_center - relative_extant / 2
-
-    def test_absolute_coordinate_placed_with_screen_information():
-        relative_coordinate = 0.2
-        screen_extent = 200
-        screen_center = 2000000
-        assert (
-            _compute_absolute_coordinate(
-                relative_coordinate, 0, screen_extent, screen_center
-            )
-            == relative_coordinate * screen_extent + screen_center - screen_extent / 2
-        )
+    @pytest.mark.parametrize("test_case", absolute_coordinate_test_cases)
+    def test_absolute_coordinate(test_case):
+        arguments = {
+            "relative_coordinate": test_case.relative_coordinate,
+            "relative_rect_extent": test_case.relative_rect_extent,
+        }
+        if test_case.absolute_screen_extent is not None:
+            arguments["absolute_screen_extent"] = test_case.absolute_screen_extent
+        if test_case.absolute_screen_center is not None:
+            arguments["absolute_screen_center"] = test_case.absolute_screen_center
+        actual = _compute_absolute_coordinate(**arguments)
+        assert actual == test_case.expected
 
     def test_none_props_absolute_coordinates():
         width = 400

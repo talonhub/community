@@ -191,7 +191,6 @@ if hasattr(talon, "test_mode"):
         mock.assert_called_once_with(NAME_RECTANGLE_PATH, "w")
         handle = mock()
         expected_text = VERSION_ONE_RECTANGLE_TEXT
-
         handle.write.assert_called_once_with(expected_text)
 
     def _assert_saving_rectangle_raises_exception(name, rectangle):
