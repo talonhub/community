@@ -3,7 +3,7 @@ import talon
 if hasattr(talon, "test_mode"):
     from skia import Rect
 
-    from core.gui.gui import Props, _compute_absolute_coordinate
+    from core.gui.props import Props, _compute_absolute_coordinate
 
     def _create_props(x=None, y=None, width=None, height=None):
         return Props(
