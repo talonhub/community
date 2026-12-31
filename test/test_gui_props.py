@@ -5,6 +5,10 @@ if hasattr(talon, "test_mode"):
 
     from core.gui.props import Props, _compute_absolute_coordinate
 
+    from dataclasses import dataclass
+
+    import pytest
+
     def _create_props(x=None, y=None, width=None, height=None):
         return Props(
             lambda _: None,
@@ -88,3 +92,35 @@ if hasattr(talon, "test_mode"):
         expected_x = SCREEN_RECT.width * RECTANGLE_PROPS.x + SCREEN_RECT.x
         expected_y = SCREEN_RECT.height * RECTANGLE_PROPS.y + SCREEN_RECT.y
         assert (actual_x, actual_y) == (expected_x, expected_y)
+
+    # cases for rectangle creation: 
+    # width is something and is none
+    # height is something and is none
+    # x is something and is none
+    # y is something and is none
+    # clamping
+    
+
+    @dataclass
+    class RectangleCreationTestCase:
+        include_x: bool
+        include_y: bool
+        include_width: bool
+        include_height: bool
+        expected: Rect
+
+    rectangle_creation_test_cases = [
+        RectangleCreationTestCase(False, False, False, False, SCREEN_RECT)
+    ]
+
+    @pytest.mark.parametrize("test_case", rectangle_creation_test_cases)
+    def test_rectangle_creation(test_case):
+        inclusions = [test_case.include_x, test_case.include_y, test_case.include_width, test_case.include_height]
+        values = [RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT]
+        zipping = zip(values, inclusions)
+        arguments = [value if include else None for value, include in zipping]
+        props = _create_props(
+            *arguments
+        )
+        actual = props.create_rectangle(SCREEN_RECT)
+        assert actual == test_case.expected

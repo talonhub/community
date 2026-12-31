@@ -71,7 +71,7 @@ class Props:
         )
 
     def create_rectangle(self, screen_rect):
-        """Create a rectangle on the screen based on the prop coordinates and extends"""
+        """Create a rectangle on the screen based on the prop coordinates and extents"""
         width = 1.0 if self.width is None else self.width
         height = 1.0 if self.height is None else self.height
 
