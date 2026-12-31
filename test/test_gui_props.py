@@ -42,18 +42,20 @@ if hasattr(talon, "test_mode"):
         absolute_screen_extent: float | None = None
         absolute_screen_center: float | None = None
 
+    # values for the absolute coordinate test cases
     ARBITRARY_CENTER = SCREEN_RECT.width * 3 / 2
     ARBITRARY_RELATIVE_COORDINATE = 0.75
     ARBITRARY_SCREEN_EXTENT = 1000
 
-    PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE = 0.2
-    PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT = 200
-    PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER = 2000000
-    PLACEMENT_ONSCREEN_TEST_EXPECTED = (
-        PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE
-        * PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT
-        + PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER
-        - PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT / 2
+    # values for testing putting a position on a screen with provided screen values
+    PLACEMENT_ON_SCREEN_TEST_RELATIVE_COORDINATE = 0.2
+    PLACEMENT_ON_SCREEN_TEST_SCREEN_EXTENT = 200
+    PLACEMENT_ON_SCREEN_TEST_SCREEN_CENTER = 2000000
+    PLACEMENT_ON_SCREEN_TEST_EXPECTED = (
+        PLACEMENT_ON_SCREEN_TEST_RELATIVE_COORDINATE
+        * PLACEMENT_ON_SCREEN_TEST_SCREEN_EXTENT
+        + PLACEMENT_ON_SCREEN_TEST_SCREEN_CENTER
+        - PLACEMENT_ON_SCREEN_TEST_SCREEN_EXTENT / 2
     )
 
     absolute_coordinate_test_cases = [
@@ -72,11 +74,11 @@ if hasattr(talon, "test_mode"):
         ),
         AbsoluteCoordinateTestCase(0.5 - 0.1 / 2, None, 0.1, 1, 0.5),
         AbsoluteCoordinateTestCase(
-            PLACEMENT_ONSCREEN_TEST_EXPECTED,
-            PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE,
+            PLACEMENT_ON_SCREEN_TEST_EXPECTED,
+            PLACEMENT_ON_SCREEN_TEST_RELATIVE_COORDINATE,
             0,
-            PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT,
-            PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER,
+            PLACEMENT_ON_SCREEN_TEST_SCREEN_EXTENT,
+            PLACEMENT_ON_SCREEN_TEST_SCREEN_CENTER,
         ),
     ]
 
@@ -110,17 +112,15 @@ if hasattr(talon, "test_mode"):
         expected_y = SCREEN_RECT.height * RECTANGLE_PROPS.y + SCREEN_RECT.y
         assert (actual_x, actual_y) == (expected_x, expected_y)
 
-    def enumerate_boolean_values(n):
-        """Return an iterator over every possible combination of n boolean values"""
-        return itertools.product((True, False), repeat=n)
-
     def _create_rectangle_creation_test_cases():
-        inclusion_cases = list(enumerate_boolean_values(4))
         result = []
         values = [RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT]
-        for case in inclusion_cases:
+        # iterate over every possible tuple of 4 boolean values
+        for case in itertools.product((True, False), repeat=4):
+            # for each value, use it if the corresponding boolean is true and otherwise use None
             zipping = zip(values, case, strict=True)
             arguments = [value if include else None for value, include in zipping]
+            
             props = _create_props(*arguments)
             result.append(props)
         return result
@@ -133,13 +133,15 @@ if hasattr(talon, "test_mode"):
 
         width = props.width * SCREEN_RECT.width
         height = props.height * SCREEN_RECT.height
+
+        # compute the clamped absolute x and y using already tested code
         expected_x = props.compute_absolute_x(SCREEN_RECT, width)
         expected_y = props.compute_absolute_y(SCREEN_RECT, height)
         expected_x, expected_y = compute_clamped_rectangle_coordinates(
             Rect(expected_x, expected_y, width, height), SCREEN_RECT
         )
-        assert actual.x == expected_x
-        assert actual.y == expected_y
+
+        assert (actual.x, actual.y) == (expected_x, expected_y)
 
     @pytest.mark.parametrize("props", rectangle_creation_test_cases)
     def test_rectangle_creation_extents(props):
