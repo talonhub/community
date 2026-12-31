@@ -1,8 +1,8 @@
 import talon
 
 if hasattr(talon, "test_mode"):
-    from dataclasses import dataclass
     import itertools
+    from dataclasses import dataclass
 
     import pytest
     from skia import Rect
@@ -103,7 +103,6 @@ if hasattr(talon, "test_mode"):
     def enumerate_boolean_values(n):
         """Return an iterator over every possible combination of n boolean values"""
         return itertools.product((True, False), repeat=n)
-
 
     @dataclass
     class RectangleCreationTestCase:
