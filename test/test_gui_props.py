@@ -1,8 +1,8 @@
 import talon
 
 if hasattr(talon, "test_mode"):
-    from dataclasses import dataclass
     import itertools
+    from dataclasses import dataclass
 
     import pytest
     from skia import Rect
@@ -41,7 +41,7 @@ if hasattr(talon, "test_mode"):
         relative_rect_extent: float = 0
         absolute_screen_extent: float | None = None
         absolute_screen_center: float | None = None
-    
+
     ARBITRARY_CENTER = SCREEN_RECT.width * 3 / 2
     ARBITRARY_RELATIVE_COORDINATE = 0.75
     ARBITRARY_SCREEN_EXTENT = 1000
@@ -49,16 +49,34 @@ if hasattr(talon, "test_mode"):
     PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE = 0.2
     PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT = 200
     PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER = 2000000
-    PLACEMENT_ONSCREEN_TEST_EXPECTED = PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE*PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT + PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER - PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT / 2
+    PLACEMENT_ONSCREEN_TEST_EXPECTED = (
+        PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE
+        * PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT
+        + PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER
+        - PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT / 2
+    )
 
     absolute_coordinate_test_cases = [
         AbsoluteCoordinateTestCase(0.5, None, 0),
-        AbsoluteCoordinateTestCase(ARBITRARY_CENTER, None, 0, SCREEN_RECT.width, ARBITRARY_CENTER),
+        AbsoluteCoordinateTestCase(
+            ARBITRARY_CENTER, None, 0, SCREEN_RECT.width, ARBITRARY_CENTER
+        ),
         AbsoluteCoordinateTestCase(RECTANGLE_X, RECTANGLE_X, 0),
         AbsoluteCoordinateTestCase(0.5 - RECTANGLE_WIDTH / 2, None, RECTANGLE_WIDTH),
-        AbsoluteCoordinateTestCase(ARBITRARY_SCREEN_EXTENT*ARBITRARY_RELATIVE_COORDINATE, ARBITRARY_RELATIVE_COORDINATE, 999.0, ARBITRARY_SCREEN_EXTENT, 500),
-        AbsoluteCoordinateTestCase(0.5 - 0.1/2, 0.1, 1, 0.5),
-        AbsoluteCoordinateTestCase(PLACEMENT_ONSCREEN_TEST_EXPECTED, 0, PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT, PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER)
+        AbsoluteCoordinateTestCase(
+            ARBITRARY_SCREEN_EXTENT * ARBITRARY_RELATIVE_COORDINATE,
+            ARBITRARY_RELATIVE_COORDINATE,
+            999.0,
+            ARBITRARY_SCREEN_EXTENT,
+            500,
+        ),
+        AbsoluteCoordinateTestCase(0.5 - 0.1 / 2, 0.1, 1, 0.5),
+        AbsoluteCoordinateTestCase(
+            PLACEMENT_ONSCREEN_TEST_EXPECTED,
+            0,
+            PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT,
+            PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER,
+        ),
     ]
 
     @pytest.mark.parametrize("test_case", absolute_coordinate_test_cases)
