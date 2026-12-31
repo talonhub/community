@@ -75,7 +75,12 @@ class TreeManager:
 expansion = None
 
 
-@open_gui(width=0.75, height=0.75, always_on_top=False, tag="user.spoken_form_expansion_showing")
+@open_gui(
+    width=0.75,
+    height=0.75,
+    always_on_top=False,
+    tag="user.spoken_form_expansion_showing",
+)
 async def gui_expansion(ui, ui_wrapper):
     if expansion:
         await expansion.render(ui, ui_wrapper)
@@ -85,6 +90,7 @@ mod = Module()
 mod.tag(
     "spoken_form_expansion_showing", desc="The spoken form expansion window is showing"
 )
+
 
 @mod.action_class
 class Actions:
