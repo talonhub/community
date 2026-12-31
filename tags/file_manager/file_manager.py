@@ -422,8 +422,10 @@ def focus_file_manager():
     if window and window != ui.active_window():
         actions.user.switcher_focus_window(window)
 
+
 def is_tag_missing():
     return "user.file_manager" not in scope.get("tag")
+
 
 def hide_pickers_if_tag_missing():
     global cached_path
@@ -432,8 +434,10 @@ def hide_pickers_if_tag_missing():
         clear_lists()
         cached_path = None
 
+
 class HidePickersJob:
-    __slots__ = ('job',)
+    __slots__ = ("job",)
+
     def __init__(self):
         self.job = None
 
@@ -445,7 +449,10 @@ class HidePickersJob:
     def start_job(self):
         self.reset_job()
         self.job = cron.after("500ms", hide_pickers_if_tag_missing)
+
+
 hide_pickers_job = HidePickersJob()
+
 
 def win_event_handler(window):
     global cached_path, file_manager_window
