@@ -61,12 +61,13 @@ if hasattr(talon, "test_mode"):
         result = _compute_absolute_coordinate(None, relative_extant, 1, screen_center)
         assert result == screen_center - relative_extant / 2
 
-    def test_absolute_coordinate_scaling_with_screen_information():
+    def test_absolute_coordinate_placed_with_screen_information():
         relative_coordinate = 0.2
         screen_extent = 200
+        screen_center = 2000000
         assert (
-            _compute_absolute_coordinate(relative_coordinate, 0, screen_extent, 2000000)
-            == relative_coordinate * screen_extent
+            _compute_absolute_coordinate(relative_coordinate, 0, screen_extent, screen_center)
+            == relative_coordinate * screen_extent + screen_center - screen_extent/2
         )
 
     def test_none_props_absolute_coordinates():
@@ -82,6 +83,6 @@ if hasattr(talon, "test_mode"):
     def test_rectangle_props_absolute_coordinates():
         actual_x = RECTANGLE_PROPS.compute_absolute_x(SCREEN_RECT, 200)
         actual_y = RECTANGLE_PROPS.compute_absolute_y(SCREEN_RECT, 300)
-        expected_x = SCREEN_RECT.x * RECTANGLE_PROPS.x
-        expected_y = SCREEN_RECT.y * RECTANGLE_PROPS.y
+        expected_x = SCREEN_RECT.width * RECTANGLE_PROPS.x + SCREEN_RECT.x
+        expected_y = SCREEN_RECT.height * RECTANGLE_PROPS.y + SCREEN_RECT.y
         assert (actual_x, actual_y) == (expected_x, expected_y)

@@ -6,6 +6,16 @@ class MockPoint2d:
     x: float
     y: float
 
+    def __getitem__(self, index):
+        if index == 0:
+            return self.x
+        elif index == 1:
+            return self.y
+        else:
+            raise IndexError(f"You tried to access index {index} of MockPoint2d, which are always length 2!")
+
+    def __len__(self):
+        return 2
 
 @dataclass
 class Rect:
