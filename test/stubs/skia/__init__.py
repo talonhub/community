@@ -1,5 +1,9 @@
 from dataclasses import dataclass
 
+@dataclass
+class MockPoint2d():
+    x: float
+    y: float
 
 @dataclass
 class Rect:
@@ -10,4 +14,4 @@ class Rect:
 
     @property
     def center(self):
-        return self.x + self.width / 2, self.y + self.height / 2
+        return MockPoint2d(self.x + self.width / 2, self.y + self.height / 2)
