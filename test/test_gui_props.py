@@ -8,6 +8,7 @@ if hasattr(talon, "test_mode"):
     from skia import Rect
 
     from core.gui.props import Props, _compute_absolute_coordinate
+    from core.gui.rectangle_storage import compute_clamped_rectangle_coordinates
 
     def _create_props(x=None, y=None, width=None, height=None):
         return Props(
@@ -128,9 +129,19 @@ if hasattr(talon, "test_mode"):
         arguments = [value if include else None for value, include in zipping]
         props = _create_props(*arguments)
         actual = props.create_rectangle(SCREEN_RECT)
-        assert actual.x == props.compute_absolute_x(
+
+        expected_x = props.width * SCREEN_RECT.width
+        expected_y = props.height * SCREEN_RECT.height
+        width = props.width * SCREEN_RECT.width
+        height = props.height * SCREEN_RECT.height
+        expected_x = props.compute_absolute_x(
             SCREEN_RECT, props.width * SCREEN_RECT.width
         )
-        assert actual.y == props.compute_absolute_y(
+        expected_y = props.compute_absolute_y(
             SCREEN_RECT, props.height * SCREEN_RECT.height
         )
+        expected_x, expected_y = compute_clamped_rectangle_coordinates(
+            Rect(expected_x, expected_y, width, height), SCREEN_RECT
+        )
+        assert actual.x == expected_x
+        assert actual.y == expected_y
