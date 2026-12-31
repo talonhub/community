@@ -1,5 +1,5 @@
 import egui
-from talon import Context, Module, actions
+from talon import Module, actions
 
 from ..gui.gui import (
     open_gui,
@@ -75,7 +75,7 @@ class TreeManager:
 expansion = None
 
 
-@open_gui(width=0.75, height=0.75, always_on_top=False)
+@open_gui(width=0.75, height=0.75, always_on_top=False, tag="user.spoken_form_expansion_showing")
 async def gui_expansion(ui, ui_wrapper):
     if expansion:
         await expansion.render(ui, ui_wrapper)
@@ -85,8 +85,6 @@ mod = Module()
 mod.tag(
     "spoken_form_expansion_showing", desc="The spoken form expansion window is showing"
 )
-ctx = Context()
-
 
 @mod.action_class
 class Actions:
@@ -97,7 +95,6 @@ class Actions:
         expansion = TreeManager(gui_expansion.refresh)
         expansion.set_root(text)
         gui_expansion.show()
-        ctx.tags = ["user.spoken_form_expansion_showing"]
 
     def spoken_form_expansion_hide():
         """Hide the spoken form expansion window"""
@@ -106,7 +103,6 @@ class Actions:
             gui_expansion.hide()
         if expansion:
             expansion = None
-        ctx.tags = []
 
     def spoken_form_expansion_show_help_for_list(number: int):
         """Show the help for the list with a given number in the spoken form expansion"""
