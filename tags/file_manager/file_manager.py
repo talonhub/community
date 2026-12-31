@@ -436,6 +436,7 @@ def hide_pickers_if_tag_missing():
 
 
 class HidePickersJob:
+    """Refocusing the file manager from an egui window has the problem that the tag is inactive when the event handler is called. This class handles this case by waiting half a second before closing the file manager to make sure the tag is still inactive"""
     __slots__ = ("job",)
 
     def __init__(self):
