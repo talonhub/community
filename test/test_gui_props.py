@@ -128,5 +128,5 @@ if hasattr(talon, "test_mode"):
         arguments = [value if include else None for value, include in zipping]
         props = _create_props(*arguments)
         actual = props.create_rectangle(SCREEN_RECT)
-        assert actual.x == props.compute_absolute_x(SCREEN_RECT, props.width)
-        assert actual.y == props.compute_absolute_y(SCREEN_RECT, props.height)
+        assert actual.x == props.compute_absolute_x(SCREEN_RECT, props.width*SCREEN_RECT.width)
+        assert actual.y == props.compute_absolute_y(SCREEN_RECT, props.height*SCREEN_RECT.height)
