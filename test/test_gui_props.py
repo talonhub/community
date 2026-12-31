@@ -143,3 +143,24 @@ if hasattr(talon, "test_mode"):
         )
         assert actual.x == expected_x
         assert actual.y == expected_y
+
+    def test_no_auto_sizing_with_height_and_width():
+        assert not RECTANGLE_PROPS.will_auto_size()
+
+    @pytest.mark.parametrize("test_case", ((0.5, None), (None, 0.2), (None, None)))
+    def test_auto_sizing_with_missing_width_or_height(test_case):
+        props = _create_props(*test_case)
+        assert props.will_auto_size()
+
+    def test_width_property_returns_given_width():
+        assert RECTANGLE_WIDTH == RECTANGLE_PROPS.width
+
+    def test_width_property_returns_given_height():
+        assert RECTANGLE_HEIGHT == RECTANGLE_PROPS.height
+
+    def test_width_property_gives_one_given_no_width():
+        assert 1.0 == NONE.width
+
+    def test_height_property_gives_one_given_no_height():
+        assert 1.0 == NONE.height
+
