@@ -7,6 +7,7 @@ from ..gui.gui import (
 from .spoken_form_expansion_computation import SpokenFormTree
 from .spoken_form_expansion_rendering import TreeRenderer
 
+
 class TreeManager:
     """Manages tree state"""
 

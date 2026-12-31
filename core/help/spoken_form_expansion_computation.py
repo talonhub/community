@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 
 from talon import registry
 
+
 class TalonList:
     """Information on a Talon list used to represent it graphically in the expansion"""
 

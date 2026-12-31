@@ -1,7 +1,6 @@
 import re
 
 import egui
-
 from talon import actions, cron
 
 from ..gui.gui import (
@@ -9,24 +8,29 @@ from ..gui.gui import (
     let_user_use_page_keys_to_scroll_scroll_area,
 )
 
+
 def _get_description_or_default(description):
     if not description:
         return "Could not find description"
     return description
+
 
 def _get_rule_or_default(rule):
     if not rule:
         return "Could not find rule"
     return rule
 
+
 def _find_curly_bracing_enclosed_pairs(text):
     """Return the start, end index pairs for text enclosed in curly braces including the braces"""
     pattern = r"\{([^}]*)\}"
     return [(match.start(), match.end()) for match in re.finditer(pattern, text)]
 
+
 def open_list_help(name):
     # doing this in the egui thread freezes Talon's egui windows
     cron.after("0ms", lambda: actions.user.help_list(name))
+
 
 class TreeRenderer:
     def __init__(
