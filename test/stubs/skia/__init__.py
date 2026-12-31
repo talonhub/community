@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 
+
 @dataclass
-class MockPoint2d():
+class MockPoint2d:
     x: float
     y: float
+
 
 @dataclass
 class Rect:
