@@ -1,8 +1,9 @@
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from talon.egui import Window
 from talon.screen import Screen
+
 
 def _compute_absolute_coordinate(
     relative_coordinate,
@@ -23,6 +24,7 @@ def _compute_absolute_coordinate(
     else:
         result = absolute_screen_extent * relative_coordinate
     return result
+
 
 @dataclass
 class Props:

@@ -17,13 +17,13 @@ from talon import Context, Module, actions, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
 
+from .props import Props
 from .rectangle_storage import (
     RelativeRectangle,
     compute_clamped_rectangle_coordinates,
     get_relative_rectangle,
     store_relative_rectangle,
 )
-from .props import Props
 
 mod = Module()
 
