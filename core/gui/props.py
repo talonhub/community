@@ -37,12 +37,20 @@ class Props:
     screen: Screen | None
     x: float | None
     y: float | None
-    width: float | None
-    height: float | None
+    _width: float | None
+    _height: float | None
     always_on_top: bool
     decorated: bool
     name: str
     title: str
+
+    @property
+    def width(self):
+        return 1.0 if self.width is None else self.width
+
+    @property
+    def height(self):
+        return 1.0 if self.height is None else self.height
 
     def will_auto_size(self):
         return self.width is None or self.height is None
@@ -72,8 +80,8 @@ class Props:
 
     def create_rectangle(self, screen_rect):
         """Create a rectangle on the screen based on the prop coordinates and extents"""
-        width = 1.0 if self.width is None else self.width
-        height = 1.0 if self.height is None else self.height
+        width = self.width
+        height = self.height
 
         x = _compute_absolute_coordinate(self.x, width)
         y = _compute_absolute_coordinate(self.y, height)

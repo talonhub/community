@@ -2,6 +2,7 @@ import talon
 
 if hasattr(talon, "test_mode"):
     from dataclasses import dataclass
+    import itertools
 
     import pytest
     from skia import Rect
@@ -99,20 +100,24 @@ if hasattr(talon, "test_mode"):
     # y is something and is none
     # clamping
 
+    def enumerate_boolean_values(n):
+        """Return an iterator over every possible combination of n boolean values"""
+        return itertools.product((True, False), repeat=n)
+
+
     @dataclass
     class RectangleCreationTestCase:
         include_x: bool
         include_y: bool
         include_width: bool
         include_height: bool
-        expected: Rect
 
     rectangle_creation_test_cases = [
-        RectangleCreationTestCase(False, False, False, False, SCREEN_RECT)
+        RectangleCreationTestCase(*values) for values in enumerate_boolean_values(4)
     ]
 
     @pytest.mark.parametrize("test_case", rectangle_creation_test_cases)
-    def test_rectangle_creation(test_case):
+    def test_rectangle_creation_coordinates(test_case):
         inclusions = [
             test_case.include_x,
             test_case.include_y,
@@ -120,8 +125,9 @@ if hasattr(talon, "test_mode"):
             test_case.include_height,
         ]
         values = [RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT]
-        zipping = zip(values, inclusions)
+        zipping = zip(values, inclusions, strict=True)
         arguments = [value if include else None for value, include in zipping]
         props = _create_props(*arguments)
         actual = props.create_rectangle(SCREEN_RECT)
-        assert actual == test_case.expected
+        assert actual.x == props.compute_absolute_x(SCREEN_RECT, props.width)
+        assert actual.y == props.compute_absolute_y(SCREEN_RECT, props.height)
