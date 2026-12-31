@@ -98,7 +98,7 @@ if hasattr(talon, "test_mode"):
         return itertools.product((True, False), repeat=n)
 
     def _create_rectangle_creation_test_cases():
-        inclusion_cases = [list(enumerate_boolean_values(4))]
+        inclusion_cases = list(enumerate_boolean_values(4))
         result = []
         values = [RECTANGLE_X, RECTANGLE_Y, RECTANGLE_WIDTH, RECTANGLE_HEIGHT]
         for case in inclusion_cases:
