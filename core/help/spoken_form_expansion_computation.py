@@ -11,13 +11,13 @@ class TalonList:
     def __init__(self, name: str, number: int):
         self.name = name
         self.id_number = number
-        self.is_in_registry = is_list_defined(self.name)
+        self.is_in_registry = _is_list_defined(self.name)
 
     def create_children(self, create_children_callback):
         """Lists have no children, so do nothing"""
 
 
-def is_list_defined(name: str):
+def _is_list_defined(name: str):
     return name in registry.lists
 
 
@@ -39,9 +39,9 @@ class TalonCapture:
 
     def __init__(self, name: str, number: int):
         self.name = name
-        self.description = get_capture_description(name)
+        self.description = _get_capture_description(name)
         self.id_number = number
-        self.rule = get_capture_rule(name)
+        self.rule = _get_capture_rule(name)
         self.children = SpokenFormChildren()
 
     def compute_talon_script_representation(self):
@@ -52,13 +52,13 @@ class TalonCapture:
             self.children = create_children_callback(self.rule)
 
 
-def get_capture_description(name):
+def _get_capture_description(name):
     if declaration := registry.decls.captures.get(name):
         return declaration.desc
     return None
 
 
-def get_capture_rule(name):
+def _get_capture_rule(name):
     capture_implementations = registry.captures.get(name)
     if not capture_implementations:
         return None
@@ -66,7 +66,7 @@ def get_capture_rule(name):
     return most_context_specific_implementation.rule.rule
 
 
-def do_delimiters_conflict(text: str):
+def _do_delimiters_conflict(text: str):
     # the only relevant delimiters are angle brackets and curly braces
     # this checks if the delimiters at the start and end match using that assumption
     a = text[0]
@@ -74,7 +74,7 @@ def do_delimiters_conflict(text: str):
     return (a == "{") != (b == "}")
 
 
-def compute_number_to_spoken_form_dictionary(forms):
+def _compute_number_to_spoken_form_dictionary(forms):
     return {f.id_number: f for f in forms.values()}
 
 
@@ -85,8 +85,8 @@ class SpokenFormTree:
         self._all_lists = {}
         self._all_captures = {}
         self.children = self._compute_spoken_forms(text)
-        self.number_to_list = compute_number_to_spoken_form_dictionary(self._all_lists)
-        self.number_to_capture = compute_number_to_spoken_form_dictionary(
+        self.number_to_list = _compute_number_to_spoken_form_dictionary(self._all_lists)
+        self.number_to_capture = _compute_number_to_spoken_form_dictionary(
             self._all_captures
         )
         # these were used for the calculations but are not needed after construction
@@ -110,7 +110,7 @@ class SpokenFormTree:
             )
         form_text = text[start : i + 1]
         name = form_text[1:-1]
-        if do_delimiters_conflict(form_text):
+        if _do_delimiters_conflict(form_text):
             raise ValueError(f"Delimiters did not match for {form_text}")
         # avoid redundancy at the current level. There is no point in listing a list or capture as the child of a spoken form multiple times just because it uses them multiple times.
         if form_text in encountered_at_this_level or i - start < 2:

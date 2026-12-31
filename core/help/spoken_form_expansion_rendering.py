@@ -27,7 +27,7 @@ def _find_curly_bracing_enclosed_pairs(text):
     return [(match.start(), match.end()) for match in re.finditer(pattern, text)]
 
 
-def open_list_help(name):
+def _open_list_help(name):
     # doing this in the egui thread freezes Talon's egui windows
     cron.after("0ms", lambda: actions.user.help_list(name))
 
@@ -55,7 +55,7 @@ class TreeRenderer:
             )
         )
         if self._ui_wrapper.button(button_text):
-            open_list_help(talon_list.name)
+            _open_list_help(talon_list.name)
 
     async def _render_list(self, name_to_list, list_text):
         l = name_to_list.get(list_text[1:-1])
