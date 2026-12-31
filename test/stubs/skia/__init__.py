@@ -12,7 +12,7 @@ class MockPoint2d:
         if index == 1:
             return self.y
         raise IndexError(
-            f"You tried to access index {index} of MockPoint2d, which are always length 2!"
+            f"You tried to access index {index} of a MockPoint2d, which are always length 2!"
         )
 
     def __len__(self):
