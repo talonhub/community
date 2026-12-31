@@ -94,13 +94,6 @@ if hasattr(talon, "test_mode"):
         expected_y = SCREEN_RECT.height * RECTANGLE_PROPS.y + SCREEN_RECT.y
         assert (actual_x, actual_y) == (expected_x, expected_y)
 
-    # cases for rectangle creation:
-    # width is something and is none
-    # height is something and is none
-    # x is something and is none
-    # y is something and is none
-    # clamping
-
     def enumerate_boolean_values(n):
         """Return an iterator over every possible combination of n boolean values"""
         return itertools.product((True, False), repeat=n)
