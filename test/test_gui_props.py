@@ -130,8 +130,6 @@ if hasattr(talon, "test_mode"):
         props = _create_props(*arguments)
         actual = props.create_rectangle(SCREEN_RECT)
 
-        expected_x = props.width * SCREEN_RECT.width
-        expected_y = props.height * SCREEN_RECT.height
         width = props.width * SCREEN_RECT.width
         height = props.height * SCREEN_RECT.height
         expected_x = props.compute_absolute_x(
