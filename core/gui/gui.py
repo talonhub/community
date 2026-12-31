@@ -747,11 +747,6 @@ def open_gui(
 
     return open_inner
 
-
-def _compute_translated_window_rectangle(window, x, y):
-    return Rect(x, y, window.rect.width, window.rect.height)
-
-
 class GUI:
     """Manages an egui window"""
 
