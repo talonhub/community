@@ -70,9 +70,10 @@ if hasattr(talon, "test_mode"):
             ARBITRARY_SCREEN_EXTENT,
             500,
         ),
-        AbsoluteCoordinateTestCase(0.5 - 0.1 / 2, 0.1, 1, 0.5),
+        AbsoluteCoordinateTestCase(0.5 - 0.1 / 2, None, 0.1, 1, 0.5),
         AbsoluteCoordinateTestCase(
             PLACEMENT_ONSCREEN_TEST_EXPECTED,
+            PLACEMENT_ONSCREEN_TEST_RELATIVE_COORDINATE,
             0,
             PLACEMENT_ONSCREEN_TEST_SCREEN_EXTENT,
             PLACEMENT_ONSCREEN_TEST_SCREEN_CENTER,
