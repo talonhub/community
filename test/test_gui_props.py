@@ -120,7 +120,7 @@ if hasattr(talon, "test_mode"):
             # for each value, use it if the corresponding boolean is true and otherwise use None
             zipping = zip(values, case, strict=True)
             arguments = [value if include else None for value, include in zipping]
-            
+
             props = _create_props(*arguments)
             result.append(props)
         return result
