@@ -3,6 +3,7 @@ This directory contains stubs of Talon APIs for use in tests. It is made availab
 The implementation of the stubs will mostly be noops, but some functionality (e.g. actions) are needed by tests and so are implemented to allow for easy introspection and changing.
 
 ## Actions
+
 Importing the file defining an action lets you use the action in a test file. To prevent the pre-commit from removing an unreferenced import, end the line with: `# noqa: F401`.
 
 Unreferenced Import Example:
