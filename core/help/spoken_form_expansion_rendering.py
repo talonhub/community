@@ -189,7 +189,7 @@ class TreeRenderer:
         async with self._ui.with_layout(egui.Layout.bottom_up(egui.Align.Center)):
             async with self._ui.horizontal_wrapped():
                 if self._ui.button(create_italic_text("expansion close")).clicked():
-                    actions.user.spoken_form_expansion_hide()
+                    actions.user.spoken_form_expansion_hide(block=False)
                 if self._ui_wrapper.button(create_italic_text("page down")):
                     actions.key("pagedown")
                 if self._ui_wrapper.button(create_italic_text("page up")):

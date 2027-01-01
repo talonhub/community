@@ -102,11 +102,13 @@ class Actions:
         expansion.set_root(text)
         gui_expansion.show()
 
-    def spoken_form_expansion_hide():
+    def spoken_form_expansion_hide(block: bool=True):
         """Hide the spoken form expansion window"""
         global expansion
         if gui_expansion.showing:
             gui_expansion.hide()
+            if block:
+                gui_expansion.wait_for_hide_to_finish()
         if expansion:
             expansion = None
 
