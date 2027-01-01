@@ -59,15 +59,31 @@ if hasattr(talon, "test_mode"):
         ):
             return SpokenFormTree(text)
 
+    @dataclass
+    class ExpectedList:
+        name: str
+        is_in_registry: bool = True
+
+    def assert_matches(self, talon_list):
+        assert self.name == talon_list.name
+        assert self.is_in_registry == talon_list.is_in_registry
+
+    def _assert_lists_matches_expected(tree_lists, expected):
+        assert len(tree_lists) == len(expected)
+        for l, e in zip(tree_lists, expected):
+            e.assert_matches(l)
+
+    def _assert_tree_missing_captures(tree):
+        assert not tree.children.captures
+        assert not tree.number_to_capture
+
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
+        expected_lists = [ExpectedList("user.bar")]
+        _assert_lists_matches_expected(tree.children.lists, expected_lists)
         assert not tree.is_empty()
-        assert not tree.children.captures
+        _assert_tree_missing_captures(tree)
         lists = tree.children.lists
-        assert len(lists) == 1
         actual = lists[0]
-        assert actual.is_in_registry
-        assert actual.name == "user.bar"
-        assert not tree.number_to_capture
         assert len(tree.number_to_list) == 1
         assert tree.number_to_list[1] == actual
