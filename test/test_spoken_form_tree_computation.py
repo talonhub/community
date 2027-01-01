@@ -70,20 +70,24 @@ if hasattr(talon, "test_mode"):
 
     def _assert_lists_matches_expected(tree_lists, expected):
         assert len(tree_lists) == len(expected)
-        for l, e in zip(tree_lists, expected):
+        for l, e in zip(tree_lists, expected, strict=True):
             e.assert_matches(l)
 
     def _assert_tree_missing_captures(tree):
         assert not tree.children.captures
         assert not tree.number_to_capture
 
+    def _assert_number_to_list_matches_expected(number_to_list, expected):
+        assert number_to_list.keys() == expected.keys()
+        for key in number_to_list:
+            expected.get(key).assert_matches(number_to_list.get(key))
+
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
-        expected_lists = [ExpectedList("user.bar")]
+        list_name = "user.bar"
+        expected_lists = [ExpectedList(list_name)]
+        expected_number_to_list = {1: list_name}
+        _assert_number_to_list_matches_expected(tree.number_to_list, expected_number_to_list)
         _assert_lists_matches_expected(tree.children.lists, expected_lists)
         assert not tree.is_empty()
         _assert_tree_missing_captures(tree)
-        lists = tree.children.lists
-        actual = lists[0]
-        assert len(tree.number_to_list) == 1
-        assert tree.number_to_list[1] == actual
