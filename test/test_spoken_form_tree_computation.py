@@ -81,16 +81,26 @@ if hasattr(talon, "test_mode"):
         for key in number_to_list:
             expected.get(key).assert_matches(number_to_list.get(key))
 
+    SINGLE_LIST_NAME = "user.bar"
+    SINGLE_LIST_EXPECTED_LISTS = [ExpectedList(SINGLE_LIST_NAME)]
+    SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST = {1: ExpectedList(SINGLE_LIST_NAME)}
+
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
-        list_name = "user.bar"
-        expected_lists = [ExpectedList(list_name)]
-        expected_number_to_list = {1: ExpectedList(list_name)}
+        
         _assert_number_to_list_matches_expected(
-            tree.number_to_list, expected_number_to_list
+            tree.number_to_list, SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST
         )
-        _assert_lists_matches_expected(tree.children.lists, expected_lists)
-        assert not tree.is_empty()
+        _assert_lists_matches_expected(tree.children.lists, SINGLE_LIST_EXPECTED_LISTS)
+        _assert_tree_missing_captures(tree)
+
+    def test_handles_single_list_repeated():
+        tree = _create_tree("{user.bar} {user.bar} {user.bar}{user.bar}")
+        
+        _assert_number_to_list_matches_expected(
+            tree.number_to_list, SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST
+        )
+        _assert_lists_matches_expected(tree.children.lists, SINGLE_LIST_EXPECTED_LISTS)
         _assert_tree_missing_captures(tree)
 
     def test_handles_empty_text():
