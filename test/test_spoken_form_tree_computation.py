@@ -1,7 +1,10 @@
 import talon
 
 if hasattr(talon, "test_mode"):
-    from core.spoken_form_expansion.tree_computation import SpokenFormTree, SpokenFormChildren
+    from core.spoken_form_expansion.tree_computation import (
+        SpokenFormChildren,
+        SpokenFormTree,
+    )
 
     def test_handles_empty_text():
         tree = SpokenFormTree("")
