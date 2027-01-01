@@ -87,7 +87,7 @@ if hasattr(talon, "test_mode"):
 
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
-        
+
         _assert_number_to_list_matches_expected(
             tree.number_to_list, SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST
         )
@@ -96,7 +96,7 @@ if hasattr(talon, "test_mode"):
 
     def test_handles_single_list_repeated():
         tree = _create_tree("{user.bar} {user.bar} {user.bar}{user.bar}")
-        
+
         _assert_number_to_list_matches_expected(
             tree.number_to_list, SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST
         )
