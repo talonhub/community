@@ -27,7 +27,7 @@ if hasattr(talon, "test_mode"):
         MockCapture("user.testing", "test ({user.bar}+ | {user.list}) "),
     ]
     MOCK_CAPTURES = {capture.name: capture for capture in MOCK_CAPTURES_LIST}
-    MOCK_LIST = set(["user.bar", "user.list"])
+    MOCK_LIST = {"user.bar", "user.list"}
 
     def _mock_is_list_defined(name):
         return name in MOCK_LIST
