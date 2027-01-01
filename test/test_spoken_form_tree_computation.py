@@ -87,7 +87,9 @@ if hasattr(talon, "test_mode"):
         list_name = "user.bar"
         expected_lists = [ExpectedList(list_name)]
         expected_number_to_list = {1: list_name}
-        _assert_number_to_list_matches_expected(tree.number_to_list, expected_number_to_list)
+        _assert_number_to_list_matches_expected(
+            tree.number_to_list, expected_number_to_list
+        )
         _assert_lists_matches_expected(tree.children.lists, expected_lists)
         assert not tree.is_empty()
         _assert_tree_missing_captures(tree)
