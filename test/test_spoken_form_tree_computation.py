@@ -16,8 +16,9 @@ if hasattr(talon, "test_mode"):
         description: str = ""
 
     MOCK_CAPTURES_LIST = [
-        MockCapture("user.foo", "{user.bar} <user.testing> {user.bar}"),
+        MockCapture("user.foo", "{user.bar} <user.testing> {user.bar} <user.missing> <user.simple>"),
         MockCapture("user.testing", "test ({user.bar}+ | {user.list}) "),
+        MockCapture("user.simple", "prefix <user.testing>"),
     ]
     MOCK_CAPTURES = {capture.name: capture for capture in MOCK_CAPTURES_LIST}
     MOCK_LIST = {"user.bar", "user.list"}
@@ -131,3 +132,9 @@ if hasattr(talon, "test_mode"):
             tree.number_to_list, expected_number_to_list
         )
         _assert_tree_missing_captures(tree)
+
+    def test_single_capture():
+        tree = _create_tree("<user.testing>")
+    
+    def test_nested_capture():
+        tree = _create_tree("<user.foo>")
