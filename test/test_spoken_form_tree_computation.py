@@ -66,5 +66,8 @@ if hasattr(talon, "test_mode"):
         lists = tree.children.lists
         assert len(lists) == 1
         actual = lists[0]
-        assert actual.is_in_the_registry
+        assert actual.is_in_registry
         assert actual.name == "user.bar"
+        assert not tree.number_to_capture
+        assert len(tree.number_to_list) == 1
+        assert tree.number_to_list[1] == actual
