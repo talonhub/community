@@ -9,13 +9,6 @@ if hasattr(talon, "test_mode"):
         SpokenFormTree,
     )
 
-    def test_handles_empty_text():
-        tree = SpokenFormTree("")
-        assert tree.number_to_list == {}
-        assert tree.number_to_capture == {}
-        assert tree.children == SpokenFormChildren()
-        assert tree.is_empty()
-
     @dataclass
     class MockCapture:
         name: str
@@ -42,7 +35,7 @@ if hasattr(talon, "test_mode"):
             return capture.rule
         return None
 
-    def _create_tree(text):
+    def _create_tree(text, expecting_empty=False):
         with (
             patch(
                 "core.spoken_form_expansion.tree_computation._get_capture_description",
@@ -57,7 +50,13 @@ if hasattr(talon, "test_mode"):
                 _mock_is_list_defined,
             ),
         ):
-            return SpokenFormTree(text)
+            tree = SpokenFormTree(text)
+            assert tree.is_empty() == expecting_empty
+            if expecting_empty:
+                assert tree.number_to_list == {}
+                assert tree.number_to_capture == {}
+                assert tree.children == SpokenFormChildren()
+            return tree
 
     @dataclass
     class ExpectedList:
@@ -93,3 +92,9 @@ if hasattr(talon, "test_mode"):
         _assert_lists_matches_expected(tree.children.lists, expected_lists)
         assert not tree.is_empty()
         _assert_tree_missing_captures(tree)
+
+    def test_handles_empty_text():
+        _create_tree("", expecting_empty=True)
+        
+    def test_handles_no_list_or_capture():
+        _create_tree("user.bar (user.list) | [user.testing]+ bar*", expecting_empty=True)
