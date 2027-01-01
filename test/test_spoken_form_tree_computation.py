@@ -86,7 +86,7 @@ if hasattr(talon, "test_mode"):
         tree = _create_tree("{user.bar}")
         list_name = "user.bar"
         expected_lists = [ExpectedList(list_name)]
-        expected_number_to_list = {1: list_name}
+        expected_number_to_list = {1: ExpectedList(list_name)}
         _assert_number_to_list_matches_expected(
             tree.number_to_list, expected_number_to_list
         )
