@@ -224,4 +224,4 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Formatting
 
-- Concatenate strings with the + operator. Our pre-commit formatter gives a vague error if you concatenate string implicitly. 
+- Concatenate strings with the + operator. Our pre-commit formatter gives a vague error if you use [string literal concatenation](https://docs.python.org/3/reference/expressions.html#string-concatenation).
