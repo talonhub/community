@@ -112,15 +112,20 @@ if hasattr(talon, "test_mode"):
         )
 
     def test_handles_multiple_lists():
-        tree = _create_tree("prefix {user.bar} | {user.un_prefixed_bar} | other prefix ({user.list} | {user.bar})")
+        tree = _create_tree(
+            "prefix {user.bar} | {user.un_prefixed_bar} | other prefix ({user.list} | {user.bar})"
+        )
 
         missing_list_name = "user.un_prefixed_bar"
         third_list_name = "user.list"
-        expected_lists = [ExpectedList(SINGLE_LIST_NAME), ExpectedList(missing_list_name, is_in_registry=False), ExpectedList(third_list_name)]
+        expected_lists = [
+            ExpectedList(SINGLE_LIST_NAME),
+            ExpectedList(missing_list_name, is_in_registry=False),
+            ExpectedList(third_list_name),
+        ]
         _assert_lists_matches_expected(tree.children.lists, expected_lists)
         expected_number_to_list = {
-            i+1: expected_lists[i]
-            for i in range(len(expected_lists))
+            i + 1: expected_lists[i] for i in range(len(expected_lists))
         }
         _assert_number_to_list_matches_expected(
             tree.number_to_list, expected_number_to_list
