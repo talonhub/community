@@ -776,6 +776,7 @@ class GUI:
     _refresh_period: str | None
     _last_height_taken: float | None
     _previous_height_taken: float | None
+    _auto_size_next_frame: bool
 
     def __init__(
         self,
@@ -814,6 +815,7 @@ class GUI:
             self.context = Context()
         self._on_close = on_close
         self._is_creating_window = True
+        self._auto_size_next_frame = False
 
     @property
     def showing(self) -> bool:
@@ -993,10 +995,16 @@ class GUI:
         if not window:
             return
 
+        # rely on Talon's own auto sizing for the next frame
+        if self._auto_size_next_frame:
+            self._auto_size_next_frame = False
+            self._last_height_taken = None
+            self._previous_height_taken = None
+            window.autosize = True
         # do our own auto sizing instead of the builtin for now
         # our own detection of the height is flawed unless we allow the auto sizing first
         # so when we detect a height change, temporarily re enable auto sizing
-        if self._last_height_taken is not None and self._props.will_auto_size():
+        elif self._last_height_taken is not None and self._props.will_auto_size():
             try:
                 current_height = window.rect.height
                 current_width = window.rect.width
@@ -1018,6 +1026,7 @@ class GUI:
                 if abs(current_height - self._last_height_taken) > INNER_MARGIN:
                     window.resize(int(current_width), int(self._last_height_taken))
             self._previous_height_taken = self._last_height_taken
+
         window.refresh()
 
     def refresh(self):
@@ -1025,8 +1034,4 @@ class GUI:
         cron.after("0s", self._refresh_unsafe)
 
     def auto_size_next_frame(self):
-        self._last_height_taken = None
-        self._previous_height_taken = None
-        window = self._window
-        if window:
-            window.autosize = True
+        self._auto_size_next_frame = True

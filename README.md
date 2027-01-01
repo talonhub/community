@@ -212,7 +212,7 @@ For the Windows command line, the `refresh title` command will force the title t
 
 Notes:
 
-- Both Windows Explorer and Finder hide certain files and folders by default, so it's often best to use the imgui to list the options before issuing commands.
+- Both Windows Explorer and Finder hide certain files and folders by default, so it's often best to use the egui to list the options before issuing commands.
 
 - If there no hidden files or folders, and the items are displayed in alphabetical order, you can typically issue the `follow <number>`, `file <number>` and `open <number>` commands based on the displayed order.
 
