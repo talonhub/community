@@ -178,6 +178,11 @@ def add_final_stop_to_snippet_body(body: str) -> str:
     if not body:
         return body
 
+    # An unpaired trailing backslash is literal text. Escape it so that it does
+    # not escape the final stop appended after it.
+    if count_trailing_backslashes(body) % 2 == 1:
+        body += "\\"
+
     final_stop_matches = find_variable_matches("0", body)
     # If there is already a final stop at the end, make no change
     if len(final_stop_matches) > 0 and final_stop_matches[-1].end() == len(body):

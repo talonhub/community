@@ -88,6 +88,21 @@ if hasattr(talon, "test_mode"):
         expected = "test$2 $1$0"
         assert_body_with_final_stop_added_as_expected(body, expected)
 
+    def test_trailing_backslash_does_not_escape_final_stop():
+        body = "C:\\"
+        expected = "C:\\\\$0"
+        assert_body_with_final_stop_added_as_expected(body, expected)
+
+    def test_trailing_backslash_after_replaced_final_stop():
+        body = "$1($0)\n\\"
+        expected = "$1($2)\n\\\\$0"
+        assert_body_with_final_stop_added_as_expected(body, expected)
+
+    def test_trailing_escaped_backslash_unchanged():
+        body = "C:\\\\"
+        expected = "C:\\\\$0"
+        assert_body_with_final_stop_added_as_expected(body, expected)
+
     def assert_snippet_body_matches_expected(body: str, expected: str):
         document = snippets_parser.SnippetDocument(
             "test.snippet", 1, 2 + body.count("\n")
