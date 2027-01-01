@@ -1,14 +1,13 @@
 import talon
 
 if hasattr(talon, "test_mode"):
+    from dataclasses import dataclass
     from unittest.mock import patch
 
     from core.spoken_form_expansion.tree_computation import (
         SpokenFormChildren,
         SpokenFormTree,
     )
-
-    from dataclasses import dataclass
 
     def test_handles_empty_text():
         tree = SpokenFormTree("")
@@ -25,14 +24,14 @@ if hasattr(talon, "test_mode"):
 
     MOCK_CAPTURES_LIST = [
         MockCapture("user.foo", "{user.bar} <user.testing> {user.bar}"),
-        MockCapture("user.testing", "test ({user.bar}+ | {user.list}) ")
-        ]
+        MockCapture("user.testing", "test ({user.bar}+ | {user.list}) "),
+    ]
     MOCK_CAPTURES = {capture.name: capture for capture in MOCK_CAPTURES_LIST}
     MOCK_LIST = set(["user.bar", "user.list"])
 
     def _mock_is_list_defined(name):
         return name in MOCK_LIST
-    
+
     def _mock_get_capture_description(name):
         if capture := MOCK_CAPTURES.get(name):
             return capture.description
@@ -42,15 +41,24 @@ if hasattr(talon, "test_mode"):
         if capture := MOCK_CAPTURES.get(name):
             return capture.rule
         return None
-    
+
     def _create_tree(text):
         with (
-            patch("core.spoken_form_expansion.tree_computation._get_capture_description", _mock_get_capture_description),
-            patch("core.spoken_form_expansion.tree_computation._get_capture_rule", _mock_get_capture_rule),
-            patch("core.spoken_form_expansion.tree_computation._is_list_defined", _mock_is_list_defined)
-            ) :
+            patch(
+                "core.spoken_form_expansion.tree_computation._get_capture_description",
+                _mock_get_capture_description,
+            ),
+            patch(
+                "core.spoken_form_expansion.tree_computation._get_capture_rule",
+                _mock_get_capture_rule,
+            ),
+            patch(
+                "core.spoken_form_expansion.tree_computation._is_list_defined",
+                _mock_is_list_defined,
+            ),
+        ):
             return SpokenFormTree(text)
-        
+
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
         assert not tree.is_empty()
