@@ -64,9 +64,9 @@ if hasattr(talon, "test_mode"):
         name: str
         is_in_registry: bool = True
 
-    def assert_matches(self, talon_list):
-        assert self.name == talon_list.name
-        assert self.is_in_registry == talon_list.is_in_registry
+        def assert_matches(self, talon_list):
+            assert self.name == talon_list.name
+            assert self.is_in_registry == talon_list.is_in_registry
 
     def _assert_lists_matches_expected(tree_lists, expected):
         assert len(tree_lists) == len(expected)
