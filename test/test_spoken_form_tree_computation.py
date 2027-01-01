@@ -62,3 +62,9 @@ if hasattr(talon, "test_mode"):
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
         assert not tree.is_empty()
+        assert not tree.children.captures
+        lists = tree.children.lists
+        assert len(lists) == 1
+        actual = lists[0]
+        assert actual.is_in_the_registry
+        assert actual.name == "user.bar"
