@@ -1,3 +1,11 @@
 This directory contains stubs of Talon APIs for use in tests. It is made available by pytest's pythonpath configuration, see pyproject.toml.
 
 The implementation of the stubs will mostly be noops, but some functionality (e.g. actions) are needed by tests and so are implemented to allow for easy introspection and changing.
+
+## Actions
+You need to import the file defining an action to be able to use it in a test file. To prevent the pre-commit from removing an unused import, end the line with: `# noqa: F401`. Example:
+
+```python
+import lang.tags.functions  # noqa: F401
+```
+
