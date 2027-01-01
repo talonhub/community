@@ -95,6 +95,8 @@ if hasattr(talon, "test_mode"):
 
     def test_handles_empty_text():
         _create_tree("", expecting_empty=True)
-        
+
     def test_handles_no_list_or_capture():
-        _create_tree("user.bar (user.list) | [user.testing]+ bar*", expecting_empty=True)
+        _create_tree(
+            "user.bar (user.list) | [user.testing]+ bar*", expecting_empty=True
+        )
