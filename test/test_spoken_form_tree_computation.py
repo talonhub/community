@@ -13,13 +13,15 @@ if hasattr(talon, "test_mode"):
     @dataclass
     class MockCapture:
         name: str
-        rule: str
-        description: str = ""
+        rule: str | None
+        description: str | None = ""
 
     FOO_CAPTURE = MockCapture(
         "user.foo",
         "{user.bar} <user.testing> {user.bar} <user.missing> <user.simple>",
     )
+    MISSING_CAPTURE = MockCapture("user.missing", None, None)
+
     testing_capture = MockCapture("user.testing", "test ({user.bar}+ | {user.list}) ")
     simple_capture = MockCapture("user.simple", "prefix <user.testing>")
     MOCK_CAPTURES_LIST = [
@@ -167,16 +169,36 @@ if hasattr(talon, "test_mode"):
         _assert_lists_matches_expected(actual_lists, expected_lists)
         _assert_captures_matches_expected(actual_captures, expected_captures)
 
-    def test_single_capture():
-        tree = _create_tree("<user.testing>")
-        expected = ExpectedCapture(
+    EXPECTED_TESTING_CAPTURE = ExpectedCapture(
             testing_capture,
             [EXPECTED_BAR_LIST, EXPECTED_LIST_LIST],
             [],
         )
+
+    def test_single_capture():
+        tree = _create_tree("<user.testing>")
         assert len(tree.children.captures) == 1
         assert not tree.children.lists
-        _assert_capture_matches_expected(tree.children.captures[0], expected)
+        _assert_capture_matches_expected(tree.children.captures[0], EXPECTED_TESTING_CAPTURE)
 
     def test_nested_capture():
         tree = _create_tree("<user.foo>")
+        expected = ExpectedCapture(
+            FOO_CAPTURE,
+            [EXPECTED_BAR_LIST],
+            [
+                EXPECTED_TESTING_CAPTURE,
+                ExpectedCapture(
+                    MISSING_CAPTURE,
+                    [],
+                    []
+                ),
+                ExpectedCapture(
+                    simple_capture,
+                    [],
+                    [EXPECTED_TESTING_CAPTURE]
+                )
+            ]
+        )
+        _assert_capture_matches_expected(tree.children.captures[0], expected)
+        assert not tree.children.lists
