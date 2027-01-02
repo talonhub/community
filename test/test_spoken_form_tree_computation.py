@@ -19,12 +19,16 @@ if hasattr(talon, "test_mode"):
     FOO_CAPTURE = MockCapture(
         "user.foo",
         "{user.bar} <user.testing> {user.bar} <user.missing> <user.simple>",
-        "foo!"
+        "foo!",
     )
     MISSING_CAPTURE = MockCapture("user.missing", None, None)
 
-    TESTING_CAPTURE = MockCapture("user.testing", "test ({user.bar}+ | {user.list}) ", "helps worth testing")
-    SIMPLE_CAPTURE = MockCapture("user.simple", "prefix <user.testing>", "for simple things")
+    TESTING_CAPTURE = MockCapture(
+        "user.testing", "test ({user.bar}+ | {user.list}) ", "helps worth testing"
+    )
+    SIMPLE_CAPTURE = MockCapture(
+        "user.simple", "prefix <user.testing>", "for simple things"
+    )
     MOCK_CAPTURES_LIST = [
         FOO_CAPTURE,
         TESTING_CAPTURE,
@@ -175,6 +179,7 @@ if hasattr(talon, "test_mode"):
         [EXPECTED_BAR_LIST, EXPECTED_LIST_LIST],
         [],
     )
+
     # note that the id numbers are assigned going across the current level and for each item doing depth first
     def test_single_capture():
         tree = _create_tree("<user.testing>")
@@ -212,7 +217,9 @@ if hasattr(talon, "test_mode"):
         _assert_children_match(tree.children, expected_captures, [])
 
     def test_multiple_lists_and_captures():
-        tree = _create_tree("{user.list} <user.foo> <user.testing> <user.foo> {user.bar}")
+        tree = _create_tree(
+            "{user.list} <user.foo> <user.testing> <user.foo> {user.bar}"
+        )
         expected_lists = [EXPECTED_LIST_LIST, EXPECTED_BAR_LIST]
         expected_captures = [EXPECTED_FOO_CAPTURE, EXPECTED_TESTING_CAPTURE]
         _assert_children_match(tree.children, expected_captures, expected_lists)
