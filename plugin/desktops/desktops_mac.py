@@ -1,5 +1,4 @@
 import contextlib
-import time
 
 from talon import Context, actions, ctrl, ui
 
@@ -21,7 +20,7 @@ def _drag_window_mac(win=None):
     ctrl.mouse_move(x, y)
     ctrl.mouse_click(button=0, down=True)
     yield
-    time.sleep(0.1)
+    actions.sleep(0.1)
     ctrl.mouse_click(button=0, up=True)
     ctrl.mouse_move(*previous_position)
 

@@ -123,3 +123,7 @@ class UserActions:
     def slack_toggle_right_sidebar():
         """Toggles the visibility of the right sidebar in Slack"""
         actions.key("cmd-.")
+
+    def messaging_open_new_message():
+        # cmd-n would open a new browser window when Slack runs in a browser
+        actions.key("cmd-shift-k")
