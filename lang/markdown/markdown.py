@@ -1,26 +1,12 @@
 from typing import Optional
 
-from talon import Context, Module, actions
+from talon import Module, actions
 
 mod = Module()
-ctx = Context()
-
-ctx.matches = r"""
-code.language: markdown
-"""
 
 mod.list("markdown_code_block_language", desc="Languages for code blocks")
-ctx.lists["user.markdown_code_block_language"] = {
-    "typescript": "typescript",
-    "python": "python",
-    "code": "",
-    "ruby": "ruby",
-    "shell": "shell",
-    "bash": "bash",
-    "json": "json",
-    "are": "r",
-    "markdown": "markdown",
-}
+
+community_language_ids_to_markdown_block_names = {"shellscript": "shell"}
 
 
 @mod.action_class
@@ -54,3 +40,10 @@ class Actions:
         # directly insert the snippet body.
         # Because the number of placeholders varies, we could not do this in a .snippet file.
         actions.user.insert_snippet(snippet_body)
+
+    def markdown_insert_code_block(language: str):
+        """Insert a markdown code block for the language"""
+        if replacement := community_language_ids_to_markdown_block_names.get(language):
+            language = replacement
+        substitutions = {"1": language}
+        actions.user.insert_snippet_by_name("codeQuoteLanguage", substitutions)
