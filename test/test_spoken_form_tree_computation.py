@@ -227,11 +227,11 @@ if hasattr(talon, "test_mode"):
     }
 
     FOO_EXPECTED_NUMBER_TO_CAPTURE = {
-            1: FOO_CAPTURE,
-            2: TESTING_CAPTURE,
-            3: MISSING_CAPTURE,
-            4: EXPECTED_SIMPLE_CAPTURE
-        }
+        1: FOO_CAPTURE,
+        2: TESTING_CAPTURE,
+        3: MISSING_CAPTURE,
+        4: EXPECTED_SIMPLE_CAPTURE,
+    }
 
     def test_nested_capture():
         tree = _create_tree("<user.foo>")
@@ -240,15 +240,23 @@ if hasattr(talon, "test_mode"):
         )
         assert len(tree.children.captures) == 1
         assert not tree.children.lists
-        _assert_number_to_list_matches_expected(tree.number_to_list, FOO_EXPECTED_NUMBER_TO_LIST)
-        _assert_number_to_capture_matches_expected(tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE)
+        _assert_number_to_list_matches_expected(
+            tree.number_to_list, FOO_EXPECTED_NUMBER_TO_LIST
+        )
+        _assert_number_to_capture_matches_expected(
+            tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE
+        )
 
     def test_multiple_captures():
         tree = _create_tree("<user.foo> <user.testing> <user.foo>")
         expected_captures = [EXPECTED_FOO_CAPTURE, EXPECTED_TESTING_CAPTURE]
         _assert_children_match(tree.children, expected_captures, [])
-        _assert_number_to_list_matches_expected(tree.number_to_list, FOO_EXPECTED_NUMBER_TO_LIST)
-        _assert_number_to_capture_matches_expected(tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE)
+        _assert_number_to_list_matches_expected(
+            tree.number_to_list, FOO_EXPECTED_NUMBER_TO_LIST
+        )
+        _assert_number_to_capture_matches_expected(
+            tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE
+        )
 
     def test_multiple_lists_and_captures():
         tree = _create_tree(
@@ -257,9 +265,10 @@ if hasattr(talon, "test_mode"):
         expected_lists = [EXPECTED_LIST_LIST, EXPECTED_BAR_LIST]
         expected_captures = [EXPECTED_FOO_CAPTURE, EXPECTED_TESTING_CAPTURE]
         _assert_children_match(tree.children, expected_captures, expected_lists)
-        _assert_number_to_capture_matches_expected(tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE)
-        expected_number_to_list = {
-            1: EXPECTED_LIST_LIST,
-            2: EXPECTED_BAR_LIST
-        }
-        _assert_number_to_list_matches_expected(tree.number_to_list, expected_number_to_list)
+        _assert_number_to_capture_matches_expected(
+            tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE
+        )
+        expected_number_to_list = {1: EXPECTED_LIST_LIST, 2: EXPECTED_BAR_LIST}
+        _assert_number_to_list_matches_expected(
+            tree.number_to_list, expected_number_to_list
+        )
