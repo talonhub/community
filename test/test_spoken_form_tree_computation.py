@@ -19,15 +19,16 @@ if hasattr(talon, "test_mode"):
     FOO_CAPTURE = MockCapture(
         "user.foo",
         "{user.bar} <user.testing> {user.bar} <user.missing> <user.simple>",
+        "foo!"
     )
     MISSING_CAPTURE = MockCapture("user.missing", None, None)
 
-    testing_capture = MockCapture("user.testing", "test ({user.bar}+ | {user.list}) ")
-    simple_capture = MockCapture("user.simple", "prefix <user.testing>")
+    TESTING_CAPTURE = MockCapture("user.testing", "test ({user.bar}+ | {user.list}) ", "helps worth testing")
+    SIMPLE_CAPTURE = MockCapture("user.simple", "prefix <user.testing>", "for simple things")
     MOCK_CAPTURES_LIST = [
         FOO_CAPTURE,
-        testing_capture,
-        simple_capture,
+        TESTING_CAPTURE,
+        SIMPLE_CAPTURE,
     ]
     MOCK_CAPTURES = {capture.name: capture for capture in MOCK_CAPTURES_LIST}
     MOCK_LIST = {"user.bar", "user.list"}
@@ -170,11 +171,11 @@ if hasattr(talon, "test_mode"):
         _assert_captures_matches_expected(actual_captures, expected_captures)
 
     EXPECTED_TESTING_CAPTURE = ExpectedCapture(
-        testing_capture,
+        TESTING_CAPTURE,
         [EXPECTED_BAR_LIST, EXPECTED_LIST_LIST],
         [],
     )
-
+    # note that the id numbers are assigned going across the current level and for each item doing depth first
     def test_single_capture():
         tree = _create_tree("<user.testing>")
         assert len(tree.children.captures) == 1
@@ -185,7 +186,7 @@ if hasattr(talon, "test_mode"):
 
     EXPECTED_MISSING_CAPTURE = ExpectedCapture(MISSING_CAPTURE, [], [])
     EXPECTED_SIMPLE_CAPTURE = ExpectedCapture(
-        simple_capture, [], [EXPECTED_TESTING_CAPTURE]
+        SIMPLE_CAPTURE, [], [EXPECTED_TESTING_CAPTURE]
     )
     EXPECTED_FOO_CAPTURE = ExpectedCapture(
         FOO_CAPTURE,
@@ -209,3 +210,9 @@ if hasattr(talon, "test_mode"):
         tree = _create_tree("<user.foo> <user.testing> <user.foo>")
         expected_captures = [EXPECTED_FOO_CAPTURE, EXPECTED_TESTING_CAPTURE]
         _assert_children_match(tree.children, expected_captures, [])
+
+    def test_multiple_lists_and_captures():
+        tree = _create_tree("{user.list} <user.foo> <user.testing> <user.foo> {user.bar}")
+        expected_lists = [EXPECTED_LIST_LIST, EXPECTED_BAR_LIST]
+        expected_captures = [EXPECTED_FOO_CAPTURE, EXPECTED_TESTING_CAPTURE]
+        _assert_children_match(tree.children, expected_captures, expected_lists)
