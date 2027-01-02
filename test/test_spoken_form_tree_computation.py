@@ -9,19 +9,24 @@ if hasattr(talon, "test_mode"):
         SpokenFormTree,
     )
 
+    from typing import Self
+
     @dataclass
     class MockCapture:
         name: str
         rule: str
         description: str = ""
 
+    FOO_CAPTURE = MockCapture(
+        "user.foo",
+        "{user.bar} <user.testing> {user.bar} <user.missing> <user.simple>",
+    )
+    testing_capture = MockCapture("user.testing", "test ({user.bar}+ | {user.list}) ")
+    simple_capture = MockCapture("user.simple", "prefix <user.testing>")
     MOCK_CAPTURES_LIST = [
-        MockCapture(
-            "user.foo",
-            "{user.bar} <user.testing> {user.bar} <user.missing> <user.simple>",
-        ),
-        MockCapture("user.testing", "test ({user.bar}+ | {user.list}) "),
-        MockCapture("user.simple", "prefix <user.testing>"),
+        FOO_CAPTURE,
+        testing_capture,
+        simple_capture,
     ]
     MOCK_CAPTURES = {capture.name: capture for capture in MOCK_CAPTURES_LIST}
     MOCK_LIST = {"user.bar", "user.list"}
@@ -71,6 +76,10 @@ if hasattr(talon, "test_mode"):
             assert self.name == talon_list.name
             assert self.is_in_registry == talon_list.is_in_registry
 
+    EXPECTED_BAR_LIST = ExpectedList("user.bar")
+    EXPECTED_MISSING_LIST = ExpectedList("user.missing", is_in_registry=False)
+    EXPECTED_LIST_LIST = ExpectedList("user.list")
+
     def _assert_lists_matches_expected(tree_lists, expected):
         assert len(tree_lists) == len(expected)
         for l, e in zip(tree_lists, expected, strict=True):
@@ -86,8 +95,8 @@ if hasattr(talon, "test_mode"):
             expected.get(key).assert_matches(number_to_list.get(key))
 
     SINGLE_LIST_NAME = "user.bar"
-    SINGLE_LIST_EXPECTED_LISTS = [ExpectedList(SINGLE_LIST_NAME)]
-    SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST = {1: ExpectedList(SINGLE_LIST_NAME)}
+    SINGLE_LIST_EXPECTED_LISTS = [EXPECTED_BAR_LIST]
+    SINGLE_LIST_EXPECTED_NUMBERED_TO_LIST = {1: EXPECTED_BAR_LIST}
 
     def test_handles_single_list():
         tree = _create_tree("{user.bar}")
@@ -121,11 +130,10 @@ if hasattr(talon, "test_mode"):
         )
 
         missing_list_name = "user.un_prefixed_bar"
-        third_list_name = "user.list"
         expected_lists = [
-            ExpectedList(SINGLE_LIST_NAME),
-            ExpectedList(missing_list_name, is_in_registry=False),
-            ExpectedList(third_list_name),
+            EXPECTED_BAR_LIST,
+            ExpectedList(missing_list_name),
+            EXPECTED_LIST_LIST,
         ]
         _assert_lists_matches_expected(tree.children.lists, expected_lists)
         expected_number_to_list = {
@@ -136,8 +144,41 @@ if hasattr(talon, "test_mode"):
         )
         _assert_tree_missing_captures(tree)
 
+    @dataclass
+    class ExpectedCapture:
+        expected_root: MockCapture
+        lists: list[ExpectedList]
+        captures: list[Self]
+
+    def _assert_capture_matches_expected(capture, expected: ExpectedCapture):
+        assert capture.name == expected.expected_root.name
+        assert capture.description == expected.expected_root.description
+        assert capture.rule == expected.expected_root.rule
+        if not capture.children.is_empty() or expected.lists or expected.captures:
+            _assert_children_match(capture.children, expected.captures, expected.lists)
+
+    def _assert_captures_matches_expected(captures, expected: list[ExpectedCapture]):
+        assert len(captures) == len(expected)
+        for c, e in zip(captures, expected, strict=True):
+            _assert_capture_matches_expected(c, e)
+
+    def _assert_children_match(children, expected_captures, expected_lists):
+        actual_captures = children.captures
+        actual_lists = children.lists
+        _assert_lists_matches_expected(actual_lists, expected_lists)
+        _assert_captures_matches_expected(actual_captures, expected_captures)
+            
+
     def test_single_capture():
         tree = _create_tree("<user.testing>")
+        expected = ExpectedCapture(
+            testing_capture,
+            [EXPECTED_BAR_LIST, EXPECTED_LIST_LIST],
+            [],
+        )
+        assert len(tree.children.captures) == 1
+        assert not tree.children.lists
+        _assert_capture_matches_expected(tree.children.captures[0], expected)
 
     def test_nested_capture():
         tree = _create_tree("<user.foo>")
