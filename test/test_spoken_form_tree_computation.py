@@ -258,6 +258,11 @@ if hasattr(talon, "test_mode"):
             tree.number_to_capture, FOO_EXPECTED_NUMBER_TO_CAPTURE
         )
 
+    def test_different_multiple_captures():
+        tree = _create_tree("<user.simple> <user.testing> <user.foo>")
+        expected_captures = [EXPECTED_SIMPLE_CAPTURE, EXPECTED_TESTING_CAPTURE, EXPECTED_FOO_CAPTURE]
+        _assert_children_match(tree.children, expected_captures, [])
+
     def test_multiple_lists_and_captures():
         tree = _create_tree(
             "{user.list} <user.foo> <user.testing> <user.foo> {user.bar}"
