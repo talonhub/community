@@ -19,6 +19,7 @@ This does not make [the contributing guidelines file](./CONTRIBUTING.md) obsolet
 - [GUI Practices](#gui-practices)
 - [Naming Practices](#naming-practices)
 - [Testing Practices](#testing)
+- [Formatting](#formatting)
 
 ## Directory Structure
 
@@ -219,3 +220,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 - If your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
 - If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
 - If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults.
+
+## Formatting
+
+- Concatenate strings with the + operator. Our pre-commit formatter gives a vague error if you use [string literal concatenation](https://docs.python.org/3/reference/expressions.html#string-concatenation).
