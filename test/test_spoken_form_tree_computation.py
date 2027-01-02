@@ -2,14 +2,13 @@ import talon
 
 if hasattr(talon, "test_mode"):
     from dataclasses import dataclass
+    from typing import Self
     from unittest.mock import patch
 
     from core.spoken_form_expansion.tree_computation import (
         SpokenFormChildren,
         SpokenFormTree,
     )
-
-    from typing import Self
 
     @dataclass
     class MockCapture:
@@ -167,7 +166,6 @@ if hasattr(talon, "test_mode"):
         actual_lists = children.lists
         _assert_lists_matches_expected(actual_lists, expected_lists)
         _assert_captures_matches_expected(actual_captures, expected_captures)
-            
 
     def test_single_capture():
         tree = _create_tree("<user.testing>")
