@@ -180,6 +180,13 @@ if hasattr(talon, "test_mode"):
         [],
     )
 
+    def _assert_number_to_capture_matches_expected(number_to_capture, expected):
+        assert number_to_capture.keys() == expected.keys()
+        for key in number_to_capture:
+            a = number_to_capture.get(key)
+            e = expected.get(key)
+            _assert_capture_matches_expected(a, e)
+
     # note that the id numbers are assigned going across the current level and for each item doing depth first
     def test_single_capture():
         tree = _create_tree("<user.testing>")
@@ -188,6 +195,14 @@ if hasattr(talon, "test_mode"):
         _assert_capture_matches_expected(
             tree.children.captures[0], EXPECTED_TESTING_CAPTURE
         )
+        expected_number_to_list = {
+            1: EXPECTED_BAR_LIST,
+            2: EXPECTED_LIST_LIST,
+        }
+        _assert_number_to_list_matches_expected(tree.number_to_list, expected_number_to_list)
+        expected_number_to_capture = {1: EXPECTED_TESTING_CAPTURE}
+        _assert_number_to_capture_matches_expected(tree.number_to_capture, expected_number_to_capture)
+
 
     EXPECTED_MISSING_CAPTURE = ExpectedCapture(MISSING_CAPTURE, [], [])
     EXPECTED_SIMPLE_CAPTURE = ExpectedCapture(
