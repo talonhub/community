@@ -205,6 +205,12 @@ class App:
     platform = "mac"
 
 
+class Cron:
+    """
+    Implements something like the Talon cron module
+    """
+
+
 actions = Actions()
 app = App
 clip = None
@@ -213,6 +219,7 @@ ui = UI()
 settings = Settings()
 resource = Resource()
 registry = Registry()
+cron = Cron()
 
 # Indicate to test files that they should load since we're running in test mode
 test_mode = True

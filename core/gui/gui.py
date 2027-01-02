@@ -9,7 +9,6 @@ import math
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from textwrap import wrap
 
 import egui
@@ -17,6 +16,14 @@ from skia import Rect
 from talon import Context, Module, actions, cron, settings, ui
 from talon.egui import Window
 from talon.screen import Screen
+
+from .props import Props
+from .rectangle_storage import (
+    RelativeRectangle,
+    compute_clamped_rectangle_coordinates,
+    get_relative_rectangle,
+    store_relative_rectangle,
+)
 
 mod = Module()
 
@@ -32,6 +39,8 @@ OUTLINE_COLOR_DARK_MODE = "#" + "88" * 3
 BUTTON_PADDING = egui.Vec2(5.0, 2.5)
 VERTICAL_ITEM_SPACING = 1.0
 INNER_MARGIN = 16.0
+# large x value for making a window go offscreen
+OFFSCREEN_X = 10000000
 
 DEFAULT_TEXT_SIZE = 12.0 / 1.3
 TABLE_HEADER_HEIGHT = 20
@@ -702,16 +711,18 @@ def open_gui(
     refresh_period: str | None = None,
     always_on_top: bool = True,
     decorated: bool = False,
+    name: str = "",
     title: str = "",
     tag: str = "",
     on_close: Callable | None = None,
 ):
     """Decorator for for an egui callback rendering function.
     screen: the screen to render the gui on.
-    x, y, width, height: location and dimensions of the gui window relative to the screen. The width and height are fractions of the screen width/height.
+    x, y, width, height: location and extents of the gui window relative to the screen. The width and height are fractions of the screen width/height.
     refresh_period: an optional string giving a cron time period for how often to refresh the gui. egui only updates a ui when the user interacts with it, so setting this causes a periodic refresh. If you only need to update the ui under specific conditions, call .refresh() on the GUI instead.
     always_on_top: decides if the ui should be rendered as the top level.
     decorated: decides if the gui should be rendered with window borders.
+    name: identifies the window. Can be used as the spoken form for referring to the window.
     title: the window title
     tag: an optional tag to activate when the window is rendered and deactivate when it is closed
     on_close: a call back to call when the window is closed
@@ -728,6 +739,7 @@ def open_gui(
             refresh_period=refresh_period,
             always_on_top=always_on_top,
             decorated=decorated,
+            name=name,
             title=title,
             tag=tag,
             on_close=on_close,
@@ -736,46 +748,16 @@ def open_gui(
     return open_inner
 
 
-@dataclass
-class Props:
-    """Contains information on how to render the ui"""
-
-    render: Callable
-    screen: Screen | None
-    x: float | None
-    y: float | None
-    width: float | None
-    height: float | None
-    always_on_top: bool
-    decorated: bool
-    title: str
-
-    def will_auto_size(self):
-        return self.width is None or self.height is None
-
-    def create_window(self, callback):
-        """Create a window for rendering the callback on a ui. This allows wrapping the render callable."""
-        window = Window()
-        if self.title:
-            window.title = self.title
-        window.draggable = True
-        window.autosize = self.will_auto_size()
-        window.decorated = self.decorated
-        window.toplevel = self.always_on_top
-        window.focusable = not self.always_on_top
-        window.set_content(callback)
-        return window
-
-
 class GUI:
     """Manages an egui window"""
 
     _props: Props
     _window: Window | None
-    _stored_rect: Rect | None
+    _stored_rect: RelativeRectangle | None
     _refresh_period: str | None
     _last_height_taken: float | None
     _previous_height_taken: float | None
+    _offscreen_render_count: int | None
 
     def __init__(
         self,
@@ -788,27 +770,36 @@ class GUI:
         refresh_period: str | None,
         always_on_top: bool,
         decorated: bool,
+        name: str,
         title: str,
         tag: str,
         on_close: Callable | None,
     ):
+        if not name:
+            raise ValueError(
+                "You created a GUI with no name! Give it a name so that the position and extents can be saved!"
+            )
+
         self._props = Props(
             render=render,
             screen=screen,
             x=x,
             y=y,
-            width=width,
-            height=height,
+            _width=width,
+            _height=height,
             always_on_top=always_on_top,
             decorated=decorated,
+            name=name,
             title=title,
         )
         self._window = None
         self._stored_rect = None
         self._refresh_period = refresh_period
         self._refresh_job = None
+        self._offscreen_render_job = None
         self._last_height_taken = None
         self._previous_height_taken = None
+        self._offscreen_render_count = None
         self.tag = tag
         if tag:
             self.context = Context()
@@ -835,17 +826,20 @@ class GUI:
         self._window = self._props.create_window(self._render)
         self._window.register("on_close", self._on_hide_cleanup)
 
-        if self._stored_rect is not None and not self._props.will_auto_size():
-            self._window.show()
-            self._window.rect = self._stored_rect
+        if self._stored_rect is None:
+            self._stored_rect = get_relative_rectangle(self._props.name)
+
+        # Do auto sizing offscreen. A stored rectangle will be used for the position but not extents
+        if self._props.will_auto_size():
+            self._move_window_offscreen()
+        # Otherwise, use the stored rectangle if present
+        elif self._stored_rect:
+            self._window.rect = self._compute_absolute_stored_rectangle()
+        # Otherwise create the rectangle from props
         else:
             screen = self._get_screen()
-            self._window.show()
-            rectangle = self._compute_rect_relative_to_screen(screen.rect)
-            if self._stored_rect is not None and self._props.will_auto_size():
-                rectangle.x = self._stored_rect.x
-                rectangle.y = self._stored_rect.y
-            self._window.rect = rectangle
+            self._window.rect = self._props.create_rectangle(screen.rect)
+        self._window.show()
 
         self._is_creating_window = False
 
@@ -854,10 +848,31 @@ class GUI:
                 self._refresh_period, self._refresh_unsafe
             )
 
+    def _compute_absolute_stored_rectangle(self):
+        """Convert the stored relative rectangle to an absolute rectangle on the current screen"""
+        screen = self._get_screen()
+        return self._stored_rect.compute_absolute_rectangle(screen.rect)
+
+    def _move_window_offscreen(self):
+        # because this is only called during setup, this code can assume that the window has not been closed
+        self._offscreen_render_count = 0
+        self._window.rect = Rect(
+            OFFSCREEN_X,
+            self._window.rect.y,
+            self._window.rect.width,
+            self._window.rect.height,
+        )
+
     def _cancel_refresh_job(self):
         if self._refresh_job:
             cron.cancel(self._refresh_job)
             self._refresh_job = None
+
+    def _cancel_offscreen_render(self):
+        if self._offscreen_render_job:
+            cron.cancel(self._offscreen_render_job)
+        self._offscreen_render_count = None
+        self._offscreen_render_job = None
 
     def hide(self):
         window = self._window
@@ -890,6 +905,7 @@ class GUI:
         if self.tag:
             self.context.tags = []
 
+        self._cancel_offscreen_render()
         self._cancel_refresh_job()
         if self._on_close:
             self._on_close()
@@ -907,18 +923,70 @@ class GUI:
         self._last_height_taken = (
             available_height - ui.available_height() + INNER_MARGIN
         )
-        cron.after("0s", self._handle_successful_render)
+        if self._offscreen_render_count is not None:
+            self._prepare_window_for_on_screen_render()
+        else:
+            cron.after("0ms", self._update_stored_rectangle)
 
-    def _handle_successful_render(self):
-        if not self._window or self._is_creating_window:
+    def _update_stored_rectangle(self):
+        window, rectangle = self._get_window_with_rectangle()
+        if not window:
             return
 
+        relative_rectangle = RelativeRectangle.from_rectangle(rectangle)
+        if relative_rectangle == self._stored_rect:
+            return
+
+        if self._offscreen_render_count is None and not self._is_creating_window:
+            self._stored_rect = relative_rectangle
+            store_relative_rectangle(self._props.name, self._stored_rect)
+
+    def _prepare_window_for_on_screen_render(self):
+        """The window might get moved offscreen so it can be sized correctly before the user sees it. Make sure the window gets refreshed enough frames for proper auto sizing and then move it onto the screen"""
+        if self._offscreen_render_count < 3:
+            self._offscreen_render_count += 1
+            self.refresh()
+        elif self._offscreen_render_count == 3:
+            self._offscreen_render_count += 1
+            # do this in another thread to avoid freezing Talon
+            self._offscreen_render_job = cron.after(
+                "0ms", self._move_window_onto_screen
+            )
+
+    def _move_window_onto_screen(self):
+        window, current_rectangle = self._get_window_with_rectangle()
+        if not window:
+            return
+        current_width = current_rectangle.width
+        current_height = current_rectangle.height
+
+        screen_rect = self._get_screen().rect
+        if self._stored_rect is not None:
+            absolute_stored_rectangle = self._compute_absolute_stored_rectangle()
+            x = absolute_stored_rectangle.x
+            y = absolute_stored_rectangle.y
+        else:
+            x = self._props.compute_absolute_x(screen_rect, current_width)
+            y = self._props.compute_absolute_y(screen_rect, current_height)
+        x, y = compute_clamped_rectangle_coordinates(
+            Rect(x, y, current_width, current_height), screen_rect
+        )
+        window.rect = Rect(x, y, current_width, current_height)
+        self._offscreen_render_count = None
+        self._offscreen_render_job = None
+        self.refresh()
+
+    def _get_window_with_rectangle(self):
+        """Return the current verson of the window alongside its width and height to avoid dealing with a stale version if the window is closed while this is running or during the client function"""
+        window = self._window
+        if not window:
+            return None, None
         try:
             rectangle = self._window.rect
         except RuntimeError:
-            # a runtime error occurs the frame this is closed
-            return
-        self._stored_rect = rectangle
+            # the window was closed
+            return None, None
+        return window, rectangle
 
     def _apply_theme(self, ui: egui.Ui) -> None:
         style = ui.style()
@@ -949,29 +1017,6 @@ class GUI:
         style.spacing = spacing
 
         ui.set_style(style)
-
-    def _compute_rect_relative_to_screen(self, screen: Rect) -> Rect:
-        """Compute the rectangle for the window relative to the screen location and dimensions."""
-        if self._window is None:
-            raise RuntimeError("Window is not initialized")
-
-        props = self._props
-        window = self._window.rect
-
-        width = window.width if props.width is None else screen.width * props.width
-        height = window.height if props.height is None else screen.height * props.height
-
-        if props.x is None:
-            x = screen.center.x - width / 2
-        else:
-            x = screen.x + screen.width * props.x
-
-        if props.y is None:
-            y = screen.center.y - height / 2
-        else:
-            y = screen.y + screen.height * props.y
-
-        return Rect(x, y, width, height)
 
     def _get_screen(self):
         if self._props.screen is not None:
