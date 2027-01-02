@@ -204,6 +204,10 @@ class App:
 
     platform = "mac"
 
+    @staticmethod
+    def register(*args, **kwargs):
+        pass
+
 
 actions = Actions()
 app = App

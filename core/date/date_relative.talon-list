@@ -1,0 +1,19 @@
+list: user.date_relative
+-
+
+# dates relative to today
+# Format: #days #months #years, or the name of a relative date defined in date.py
+today: 0 0 0
+now: 0 0 0
+tomorrow: 1 0 0
+yesterday: -1 0 0
+day after tomorrow: 2 0 0
+three days ago: -3 0 0
+next week: 7 0 0
+last week: -7 0 0
+next month: 0 1 0
+last month: 0 -1 0
+next year: 0 0 1
+last year: 0 0 -1
+first of the month: firstOfMonth
+last day of the month: lastOfMonth

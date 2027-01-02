@@ -7,6 +7,8 @@ and when the change was applied given the delay between changes being
 submitted and the time they were reviewed and merged.
 
 ---
+* 2026-12-16 Deprecate `date insert` voice command in favour of `date today`. Use `date today` or `date now` to insert today's date; `date insert` will be removed in a future release.
+* 2026-12-16 Deprecate `date insert UTC` voice command in favour of `date today UTC`. Use `date today UTC` to insert today's date in UTC; `date insert UTC` will be removed in a future release.
 * 2026-12-15 Deprecate a bunch of dictation mode edit and navigation commands in favor of the equivalent command mode spoken forms:
     "go up <number_small> (line | lines)" was deprecated in favor of "go <number_small> up".
     "go down <number_small> (line | lines)" was deprecated in favor of "go <number_small> down".
