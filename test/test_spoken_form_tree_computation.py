@@ -199,10 +199,13 @@ if hasattr(talon, "test_mode"):
             1: EXPECTED_BAR_LIST,
             2: EXPECTED_LIST_LIST,
         }
-        _assert_number_to_list_matches_expected(tree.number_to_list, expected_number_to_list)
+        _assert_number_to_list_matches_expected(
+            tree.number_to_list, expected_number_to_list
+        )
         expected_number_to_capture = {1: EXPECTED_TESTING_CAPTURE}
-        _assert_number_to_capture_matches_expected(tree.number_to_capture, expected_number_to_capture)
-
+        _assert_number_to_capture_matches_expected(
+            tree.number_to_capture, expected_number_to_capture
+        )
 
     EXPECTED_MISSING_CAPTURE = ExpectedCapture(MISSING_CAPTURE, [], [])
     EXPECTED_SIMPLE_CAPTURE = ExpectedCapture(
