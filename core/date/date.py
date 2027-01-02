@@ -27,7 +27,7 @@ mod.list("month", desc="Month names, mapped to month numbers (1-12)")
 
 mod.list(
     "weekday",
-    desc="Weekday names, mapped to python's weekday numbers (Monday is 0)",
+    desc="Weekday names, mapped to Python's weekday numbers (Monday is 0)",
 )
 mod.list(
     "date_relative",
@@ -49,7 +49,7 @@ ctx.lists["user.day"] = get_spoken_form_under_one_hundred(
 
 @dataclass(frozen=True)
 class PartialDate:
-    # python calendar month index, 1-12 (January is 1)
+    # Python calendar month index, 1-12 (January is 1)
     month: int
     # day of the month, 1-31. Unvalidated.
     day: int
