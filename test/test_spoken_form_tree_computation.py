@@ -183,16 +183,25 @@ if hasattr(talon, "test_mode"):
             tree.children.captures[0], EXPECTED_TESTING_CAPTURE
         )
 
-    def test_nested_capture():
-        tree = _create_tree("<user.foo>")
-        expected = ExpectedCapture(
+    EXPECTED_MISSING_CAPTURE = ExpectedCapture(MISSING_CAPTURE, [], [])
+    EXPECTED_SIMPLE_CAPTURE = ExpectedCapture(simple_capture, [], [EXPECTED_TESTING_CAPTURE])
+    EXPECTED_FOO_CAPTURE = ExpectedCapture(
             FOO_CAPTURE,
             [EXPECTED_BAR_LIST],
             [
                 EXPECTED_TESTING_CAPTURE,
-                ExpectedCapture(MISSING_CAPTURE, [], []),
-                ExpectedCapture(simple_capture, [], [EXPECTED_TESTING_CAPTURE]),
+                EXPECTED_MISSING_CAPTURE,
+                EXPECTED_SIMPLE_CAPTURE,
             ],
         )
-        _assert_capture_matches_expected(tree.children.captures[0], expected)
+
+    def test_nested_capture():
+        tree = _create_tree("<user.foo>")
+        _assert_capture_matches_expected(tree.children.captures[0], EXPECTED_FOO_CAPTURE)
+        assert len(tree.children.captures) == 1
         assert not tree.children.lists
+
+    def test_multiple_captures():
+        tree = _create_tree("<user.foo> <user.testing> <user.foo>")
+        expected_captures = [EXPECTED_FOO_CAPTURE, EXPECTED_TESTING_CAPTURE]
+        _assert_children_match(tree.children, expected_captures, [])
