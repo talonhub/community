@@ -132,7 +132,7 @@ if hasattr(talon, "test_mode"):
         missing_list_name = "user.un_prefixed_bar"
         expected_lists = [
             EXPECTED_BAR_LIST,
-            ExpectedList(missing_list_name),
+            ExpectedList(missing_list_name, is_in_registry=False),
             EXPECTED_LIST_LIST,
         ]
         _assert_lists_matches_expected(tree.children.lists, expected_lists)
